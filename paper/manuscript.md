@@ -5,7 +5,7 @@
 ^a Dalian Scientific Test and Control Technology Institute, Dalian, China
 ^b Research Institute, Dalian Neusoft University of Information, Dalian, China
 
-\* Corresponding author.
+\* Corresponding author: zhaolei@neusoft.edu.cn.
 
 ---
 
@@ -295,19 +295,7 @@ Average precision 0.44; QRS localisation recall 0.84 at 150 ms tolerance. Detect
 | C6 | Software code languages, tools and services used | Python 3.10+, NumPy, Matplotlib |
 | C7 | Compilation requirements, operating environments and dependencies | No compilation; Linux/macOS/Windows; `pip install -r requirements.txt` |
 | C8 | Link to developer documentation/manual | https://github.com/tyrone1979/stream-viz/blob/v1.1.0/README.md |
-| C9 | Support email for questions | (corresponding author) |
-
-**Table A2.** Software metadata.
-
-| Nr. | Software metadata description | Metadata |
-|---|---|---|
-| S1 | Current software version | v1.1.0 |
-| S2 | Permanent link to executables of this version | https://github.com/tyrone1979/stream-viz/tree/v1.1.0 (source distribution; no binary) |
-| S3 | Legal software licence | MIT |
-| S4 | Computing platforms/operating systems | Any platform with CPython 3.10+ |
-| S5 | Installation requirements and dependencies | NumPy ≥ 1.24; Matplotlib ≥ 3.7 for offline figures |
-| S6 | Link to user manual | https://github.com/tyrone1979/stream-viz/blob/v1.1.0/README.md |
-| S7 | Support email for questions | (corresponding author) |
+| C9 | Support email for questions | zhaolei@neusoft.edu.cn |
 
 ---
 
