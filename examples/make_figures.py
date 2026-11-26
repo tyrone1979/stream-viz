@@ -3,12 +3,13 @@
 Every number plotted here comes from an archived release artefact in
 ``measurements/``, not from a live run:
 
-    measurements/policy_ablation.json   (Fig. 2, Fig. 3)
-    measurements/extreme_scenario.json  (Fig. 5)
+    measurements/policy_ablation.json    (Fig. 2, Fig. 3)
+    measurements/extreme_scenario.json   (Fig. 5)
+    measurements/anomaly_detection.json  (Fig. 6)
 
 The scenario file was produced by ``examples/run_extreme_scenario.py``; the
-ablation file by ``examples/run_policy_ablation.py``. Run after any
-re-measurement:
+ablation file by ``examples/run_policy_ablation.py``; the detection/alert file
+by ``examples/run_anomaly_eval.py``. Run after any re-measurement:
 
     python examples/make_figures.py --output paper/figures
 """
@@ -269,10 +270,169 @@ def figure_gui_pair(shots: list[tuple[Path, str]], out: Path) -> Path:
     return path
 
 
+def figure_architecture(out: Path) -> Path:
+    """Fig. 1 -- the pipeline, the four policies, and where the meters sit.
+
+    Drawn rather than screenshotted so the two things a reviewer needs to see
+    are unambiguous: the policy lives on exactly one edge (the frame FIFO), and
+    the conservation chain spans all four stages while the staleness stamp sits
+    after the fold, not at arrival.
+    """
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(7.0, 3.3), layout="constrained")
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 50)
+    ax.axis("off")
+
+    def box(x, y, w, h, title, sub="", colour="#f4f6f8", edge="#4a5568"):
+        ax.add_patch(FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0.5,rounding_size=1.0",
+            facecolor=colour, edgecolor=edge, linewidth=0.9, zorder=2))
+        ax.text(x + w / 2, y + h * 0.66, title, ha="center", va="center",
+                fontsize=7.0, zorder=3)
+        if sub:
+            ax.text(x + w / 2, y + h * 0.26, sub, ha="center", va="center",
+                    fontsize=6.0, color="#4a5568", zorder=3)
+        return (x, y, w, h)
+
+    def arrow(p0, p1, style="-|>", colour="#4a5568"):
+        ax.add_patch(FancyArrowPatch(
+            p0, p1, arrowstyle=style, mutation_scale=9, linewidth=1.0,
+            color=colour, zorder=1, shrinkA=0, shrinkB=0))
+
+    producer = box(1, 33, 12, 10, "producer", "separate process")
+    source = box(24, 33, 15, 10, "source buffer", "raw datagrams")
+    parser = box(46, 33, 13, 10, "parser", "validate + type")
+    fifo = box(65, 33, 15, 10, "frame FIFO", "policy  ←  variable",
+               colour="#fdf1e7", edge="#c1440e")
+
+    arrow((producer[0] + producer[2], 38), (source[0], 38))
+    ax.text(18.5, 39.3, "UDP", ha="center", va="bottom", fontsize=5.6,
+            color="#4a5568")
+    ax.text(18.5, 36.6, "loopback", ha="center", va="top", fontsize=5.4,
+            color="#4a5568")
+    arrow((source[0] + source[2], 38), (parser[0], 38))
+    arrow((parser[0] + parser[2], 38), (fifo[0], 38))
+
+    display = box(50, 8, 15, 10, "display consumer", "fold, then render",
+                  colour="#eaf2f8", edge="#1b6ca8")
+    down = box(78, 8, 17, 10, "downstream", "consumer, no render",
+               colour="#eef5ee", edge="#2e7d32")
+    arrow((fifo[0] + fifo[2] / 2 - 3, fifo[1]), (display[0] + display[2] / 2, display[1] + display[3]))
+    arrow((fifo[0] + fifo[2] / 2 + 3, fifo[1]), (down[0] + down[2] / 2, down[1] + down[3]))
+
+    ax.text(50 + 15 / 2, 5.2, "staleness stamped here, after the fold",
+            ha="center", va="center", fontsize=5.9, color="#1b6ca8")
+
+    # The conservation chain, drawn under the four stages it spans.
+    chain_y = 28.0
+    ax.annotate("", xy=(80, chain_y), xytext=(1, chain_y),
+                arrowprops=dict(arrowstyle="-", lw=0.6, color="#8b95a5",
+                                linestyle=(0, (2, 2))))
+    for x, name in ((7.5, "sent"), (30.5, "received"), (52.5, "parsed"), (72.5, "displayed")):
+        ax.plot([x, x], [chain_y - 0.7, chain_y + 0.7], color="#8b95a5", lw=0.7)
+        ax.text(x, chain_y - 1.6, name, ha="center", va="top", fontsize=5.9,
+                color="#5b6472")
+    ax.text(1, chain_y + 1.2,
+            "conservation chain — a run whose chain does not close is reported broken",
+            fontsize=5.7, color="#5b6472", va="bottom")
+
+    ax.text(50, 47.0, "StreamViz: one pipeline, one variable, four measurable stages",
+            ha="center", va="center", fontsize=8.4)
+
+    path = out / "fig1_architecture.png"
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+def figure_outlier_alert(payload: dict, out: Path) -> Path:
+    """Fig. 6 -- what a downstream outlier consumer inherits from the policy.
+
+    (a) Detection quality at frame granularity, split by signal quality, so the
+        gap between the clean head and the degraded tail is visible rather than
+        averaged away.
+    (b) Alert delay per run: the age of the sample at the moment the flag is
+        raised.  Detection work is a flat ~1.7 ms; everything above it is the
+        admission policy.
+    """
+    det = payload["detection"]
+    runs = payload["replay"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0),
+                             gridspec_kw={"width_ratios": [1.0, 1.15]},
+                             layout="constrained")
+
+    # (a) precision / recall / F1 for the two segments.
+    ax = axes[0]
+    groups = [("clean head\n(first 25 min)", det["clean_head"], "#1b6ca8"),
+              ("degraded tail\n(last 5 min)", det["degraded_tail"], "#c1440e")]
+    metrics = ("precision", "recall", "f1")
+    width = 0.26
+    for gi, (label, block, colour) in enumerate(groups):
+        for mi, metric in enumerate(metrics):
+            x = gi + (mi - 1) * width
+            ax.bar(x, block[metric], width=width * 0.92, color=colour,
+                   alpha=1.0 - 0.25 * mi, edgecolor="white", linewidth=0.6)
+            ax.annotate(f"{block[metric]:.2f}", (x, block[metric]),
+                        textcoords="offset points", xytext=(0, 1.5),
+                        ha="center", fontsize=5.8)
+    ax.set_xticks(range(len(groups)))
+    ax.set_xticklabels([g[0] for g in groups], fontsize=6.5)
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("frame-level score")
+    ax.set_title(f"(a) fixed rule, no tuning (AP = {det['whole_record']['pr_auc']:.2f})")
+    for mi, metric in enumerate(metrics):
+        ax.bar([], [], color="#777777", alpha=1.0 - 0.25 * mi, label=metric)
+    ax.legend(loc="upper center", ncol=3, frameon=False, fontsize=6.2,
+              bbox_to_anchor=(0.5, -0.13))
+
+    # (b) alert delay: one marker per run, median as a horizontal bar.
+    ax = axes[1]
+    policies = [p for p in ("drop_oldest", "block")
+                if any(r["policy"] == p for r in runs)]
+    for i, policy in enumerate(policies):
+        st = STYLE[policy]
+        cells = [r for r in runs if r["policy"] == policy]
+        p50s = [c["alert_delay_ms"]["p50"] for c in cells]
+        p95s = [c["alert_delay_ms"]["p95"] for c in cells]
+        for j, v in enumerate(p50s):
+            ax.plot(i - 0.13 + 0.02 * j, v, marker="o", ms=3.2, color=st["color"],
+                    alpha=0.55, ls="none")
+        for j, v in enumerate(p95s):
+            ax.plot(i + 0.13 + 0.02 * j, v, marker="s", ms=3.2, color=st["color"],
+                    alpha=0.55, ls="none")
+        median_p50 = sorted(p50s)[len(p50s) // 2]
+        ax.plot([i - 0.28, i - 0.02], [median_p50, median_p50],
+                color=st["color"], lw=2.0, solid_capstyle="butt")
+    costs = [r["detector_cost_ms"]["p50"] for r in runs]
+    cost_med = sorted(costs)[len(costs) // 2]
+    ax.axhline(cost_med, color="#2e7d32", lw=0.9, ls=":")
+    ax.annotate(f"detection itself: {cost_med:.1f} ms", xy=(0.02, cost_med),
+                xycoords=("axes fraction", "data"), xytext=(2, 3),
+                textcoords="offset points", fontsize=6.2, color="#2e7d32")
+    ax.set_yscale("log")
+    ax.set_xticks(range(len(policies)))
+    ax.set_xticklabels([LABEL[p] for p in policies])
+    ax.set_xlim(-0.5, len(policies) - 0.5)
+    ax.set_ylim(cost_med * 0.45, None)
+    ax.set_ylabel("alert delay at flag time (ms)")
+    ax.set_title("(b) the policy, not the detector, sets the alarm delay")
+    ax.plot([], [], "o", color="#444444", ms=3.2, ls="none", label="p50")
+    ax.plot([], [], "s", color="#444444", ms=3.2, ls="none", label="p95")
+    ax.legend(loc="upper left", frameon=False, fontsize=6.2)
+
+    path = out / "fig6_outlier_alert.png"
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--ablation", default="measurements/policy_ablation.json")
     ap.add_argument("--scenario", default="measurements/extreme_scenario.json")
+    ap.add_argument("--anomaly", default="measurements/anomaly_detection.json")
     ap.add_argument("--output", default="paper/figures")
     args = ap.parse_args()
 
@@ -280,7 +440,9 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
 
     ablation = _load(Path(args.ablation))
-    made = [figure_staleness(ablation, out), figure_cost_of_keeping(ablation, out)]
+    made = [figure_architecture(out),
+            figure_staleness(ablation, out),
+            figure_cost_of_keeping(ablation, out)]
 
     scenario_path = Path(args.scenario)
     if scenario_path.exists():
@@ -299,6 +461,16 @@ def main() -> int:
     else:
         print("skip Fig. 4 plate: source screenshots are produced by "
               "tools/capture_gui.py (the composed plate is already committed)")
+
+    anomaly_path = Path(args.anomaly)
+    if anomaly_path.exists():
+        anomaly = _load(anomaly_path)
+        if "detection" in anomaly and anomaly.get("replay"):
+            made.append(figure_outlier_alert(anomaly, out))
+        else:
+            print("skip Fig. 6: run `python examples/run_anomaly_eval.py` first")
+    else:
+        print(f"skip Fig. 6: {anomaly_path} not found")
 
     for path in made:
         print(f"wrote {path} ({path.stat().st_size / 1024:.0f} KiB)")
