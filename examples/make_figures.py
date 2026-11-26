@@ -1,0 +1,305 @@
+"""Regenerate the paper figures from committed measurement JSON.
+
+Every number plotted here comes from a release artefact, not from a live run:
+
+    output/policy_ablation/policy_ablation.json   (Fig. 2, Fig. 3)
+    output/scenario/extreme_scenario.json         (Fig. 4)
+
+Run after any re-measurement:
+
+    python examples/make_figures.py --output paper/figures
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+POLICIES = ["drop_oldest", "drop_newest", "block", "unbounded"]
+LABEL = {
+    "drop_oldest": "drop-oldest",
+    "drop_newest": "drop-newest",
+    "block": "block",
+    "unbounded": "unbounded",
+}
+# Grayscale-safe and distinguishable when printed: marker shape carries the
+# identity, so the figure survives a monochrome reproduction.
+STYLE = {
+    "drop_oldest": dict(color="#1b6ca8", marker="o", ls="-", label="drop-oldest"),
+    "drop_newest": dict(color="#c1440e", marker="s", ls="--", label="drop-newest"),
+    "block": dict(color="#5b5b5b", marker="^", ls="-.", label="block"),
+    "unbounded": dict(color="#2e7d32", marker="D", ls=":", label="unbounded"),
+}
+DATASET_LABEL = {"mitdb": "MIT-BIH ECG (record 100)", "gwosc": "GW150914 strain"}
+
+plt.rcParams.update({
+    "font.size": 8,
+    "axes.labelsize": 8,
+    "axes.titlesize": 9,
+    "legend.fontsize": 7,
+    "xtick.labelsize": 7,
+    "ytick.labelsize": 7,
+    "axes.grid": True,
+    "grid.alpha": 0.25,
+    "grid.linewidth": 0.5,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "figure.dpi": 160,
+    "savefig.bbox": "tight",
+})
+
+
+def _load(path: Path) -> dict:
+    with path.open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _cell(payload: dict, dataset: str, policy: str, delay: float) -> dict | None:
+    for cell in payload["summary"]:
+        if (cell["dataset"] == dataset and cell["policy"] == policy
+                and abs(float(cell["consumer_delay_ms"]) - delay) < 0.5):
+            return cell
+    return None
+
+
+def _delays(payload: dict) -> list[float]:
+    return sorted({float(c["consumer_delay_ms"]) for c in payload["summary"]})
+
+
+def _band(ax, x, cell, key, **kw):
+    """Plot median with the observed min-max range as a band."""
+    stat = cell[key]
+    med, lo, hi = stat["median"], stat["min"], stat["max"]
+    ax.plot(x, med, **kw)
+    ax.fill_between([x - 0.5, x + 0.5], [lo, lo], [hi, hi],
+                    color=kw.get("color"), alpha=0.12, linewidth=0)
+
+
+def figure_staleness(payload: dict, out: Path) -> Path:
+    """Fig. 2 -- staleness against the render budget, one panel per domain."""
+    delays = _delays(payload)
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9), sharey=True)
+    for ax, dataset, tag in zip(axes, ("mitdb", "gwosc"), ("a", "b")):
+        for policy in POLICIES:
+            xs, meds, los, his = [], [], [], []
+            for d in delays:
+                cell = _cell(payload, dataset, policy, d)
+                if cell is None:
+                    continue
+                s = cell["latency.staleness_p95_ms"]
+                xs.append(d)
+                meds.append(s["median"])
+                los.append(s["min"])
+                his.append(s["max"])
+            st = STYLE[policy]
+            ax.plot(xs, meds, color=st["color"], marker=st["marker"],
+                    ls=st["ls"], ms=4, lw=1.3, label=st["label"])
+            ax.errorbar(xs, meds,
+                        yerr=[[m - l for m, l in zip(meds, los)],
+                              [h - m for m, h in zip(meds, his)]],
+                        fmt="none", ecolor=st["color"], elinewidth=0.8,
+                        capsize=2, alpha=0.8)
+        ax.set_yscale("log")
+        ax.set_xticks(delays)
+        ax.set_xlabel("injected render cost per frame (ms)")
+        ax.set_title(f"({tag}) {DATASET_LABEL[dataset]}")
+        ax.set_xlim(min(delays) - 8, max(delays) + 8)
+    axes[0].set_ylabel("staleness p95 at frame visibility (ms)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False,
+               bbox_to_anchor=(0.5, -0.02))
+    fig.suptitle("Same load, same discard count, different age of what is displayed",
+                 y=1.02, fontsize=9)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.98))
+    path = out / "fig2_staleness_vs_budget.png"
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+def figure_cost_of_keeping(payload: dict, out: Path) -> Path:
+    """Fig. 3 -- what each policy actually pays: discarded age and per-frame work."""
+    delays = _delays(payload)
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9))
+
+    # (a) discarded-age vs staleness: both axes are 'how old is the data'.
+    # Points on the diagonal discard data that is as old as what it keeps.
+    ax = axes[0]
+    zero_drop = []
+    for dataset, marker in (("mitdb", "o"), ("gwosc", "x")):
+        for policy in POLICIES:
+            cell = _cell(payload, dataset, policy, max(delays))
+            if cell is None:
+                continue
+            x = cell["latency.staleness_p95_ms"]["median"]
+            y = cell["discard.dropped_age_ms_p95"]["median"]
+            st = STYLE[policy]
+            if y <= 0:
+                # Nothing discarded: park the point at the axis floor and say so.
+                zero_drop.append((x, st["color"]))
+                continue
+            ax.plot(x, y, marker=marker, color=st["color"], ms=5, mew=1.1,
+                    ls="none",
+                    markerfacecolor="none" if marker == "x" else st["color"])
+            if dataset == "mitdb":
+                # Label once, under the point; the GW markers sit almost on top.
+                ax.annotate(st["label"], (x, y), textcoords="offset points",
+                            xytext=(3, -11), fontsize=6.5, color=st["color"])
+    for x, color in zero_drop:
+        ax.plot(x, 0.6, marker="d", color=color, ms=4, ls="none")
+    if zero_drop:
+        ax.annotate("unbounded:\nzero discards", (zero_drop[0][0], 0.6),
+                    textcoords="offset points", xytext=(6, 2), fontsize=6.2,
+                    color="#2e7d32", va="bottom")
+    lo, hi = 3.0, 4000.0
+    ax.plot([lo, hi], [lo, hi], color="#999999", lw=0.8, ls="--", zorder=0,
+            label="discarded age = displayed age")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlim(8, 4000)
+    ax.set_ylim(0.4, 4000)
+    ax.set_xlabel("staleness p95 (ms)")
+    ax.set_ylabel("age of discarded packets, p95 (ms)")
+    ax.set_title("(a) back-pressure discards stale data")
+    # Filled marker = ECG, cross = GW strain; the dashed line is the reference.
+    ax.plot([], [], "o", color="#444444", ms=5, ls="none", label="ECG")
+    ax.plot([], [], "x", color="#444444", ms=5, mew=1.1, ls="none", label="GW strain")
+    ax.legend(loc="upper left", frameon=False, fontsize=6.5)
+
+    # (b) per-frame work: the cost of never dropping anything.
+    ax = axes[1]
+    for policy in POLICIES:
+        xs, meds = [], []
+        for d in delays:
+            cell = _cell(payload, "mitdb", policy, d)
+            if cell is None:
+                continue
+            xs.append(d)
+            meds.append(cell["frame.packets_per_frame"])
+        st = STYLE[policy]
+        ax.plot(xs, meds, color=st["color"], marker=st["marker"], ls=st["ls"],
+                ms=4, lw=1.3, label=st["label"])
+    ax.set_xticks(delays)
+    ax.set_xlabel("injected render cost per frame (ms)")
+    ax.set_ylabel("packets folded per frame")
+    ax.set_title("(b) the price of losing nothing is work per frame")
+    ax.legend(loc="upper left", frameon=False)
+    ax.set_xlim(min(delays) - 8, max(delays) + 8)
+
+    fig.tight_layout()
+    path = out / "fig3_cost_of_keeping.png"
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+def _med(value):
+    """Cells are either a median/min/max dict or a plain scalar."""
+    return value["median"] if isinstance(value, dict) else float(value)
+
+
+def figure_scenario(payload: dict, out: Path) -> Path:
+    """Fig. 4 -- burst/outage deployment: staleness distribution per policy."""
+    cells = {c["policy"]: c for c in payload["summary"]}
+    fig, ax = plt.subplots(figsize=(3.6, 2.7))
+    xs, labels = [], []
+    for i, policy in enumerate(POLICIES):
+        cell = cells.get(policy)
+        if cell is None:
+            continue
+        p50 = _med(cell["latency.staleness_p50_ms"])
+        p95 = _med(cell["latency.staleness_p95_ms"])
+        mx = _med(cell["latency.staleness_max_ms"])
+        st = STYLE[policy]
+        ax.plot([i, i], [p50, mx], color=st["color"], lw=1.0)
+        ax.plot(i, p50, marker="o", ms=4, color=st["color"])
+        ax.plot(i, p95, marker=st["marker"], ms=5, color=st["color"])
+        ax.plot(i, mx, marker="_", ms=7, mew=1.2, color=st["color"])
+        xs.append(i)
+        labels.append(st["label"])
+    ax.set_yscale("log")
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labels, rotation=18, ha="right")
+    ax.set_ylabel("staleness (ms)")
+    ax.set_title("6 sensors, 3x burst, periodic outage", fontsize=8.5)
+    # Legend by shape rather than by colour, since colours are per policy.
+    ax.plot([], [], "o", color="#444444", ms=4, ls="none", label="p50")
+    ax.plot([], [], "s", color="#444444", ms=5, ls="none", label="p95")
+    ax.plot([], [], "_", color="#444444", ms=7, mew=1.2, ls="none", label="max")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=3,
+              frameon=False)
+    fig.tight_layout()
+    path = out / "fig5_burst_outage.png"
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+def figure_gui_pair(shots: list[tuple[Path, str]], out: Path) -> Path:
+    """Fig. 4 -- the two dashboard screenshots as one side-by-side plate."""
+    from PIL import Image, ImageDraw
+
+    images = [(Image.open(p).convert("RGB"), tag) for p, tag in shots if p.exists()]
+    if not images:
+        raise FileNotFoundError("no GUI screenshots to compose")
+    scale = 0.6
+    resized = [(im.resize((int(im.width * scale), int(im.height * scale)),
+                          Image.LANCZOS), tag) for im, tag in images]
+    pad, gap, strip = 8, 12, 18
+    width = sum(im.width for im, _ in resized) + gap * (len(resized) - 1) + 2 * pad
+    height = max(im.height for im, _ in resized) + strip + 2 * pad
+    plate = Image.new("RGB", (width, height), "white")
+    draw = ImageDraw.Draw(plate)
+    x = pad
+    for im, tag in resized:
+        plate.paste(im, (x, pad + strip))
+        draw.text((x + 4, pad + 4), tag, fill="#222222")
+        x += im.width + gap
+    path = out / "fig4_gui_policy_pair.png"
+    plate.save(path, optimize=True)
+    return path
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--ablation", default="output/policy_ablation/policy_ablation.json")
+    ap.add_argument("--scenario", default="output/scenario/extreme_scenario.json")
+    ap.add_argument("--output", default="paper/figures")
+    args = ap.parse_args()
+
+    out = Path(args.output)
+    out.mkdir(parents=True, exist_ok=True)
+
+    ablation = _load(Path(args.ablation))
+    made = [figure_staleness(ablation, out), figure_cost_of_keeping(ablation, out)]
+
+    scenario_path = Path(args.scenario)
+    if scenario_path.exists():
+        made.append(figure_scenario(_load(scenario_path), out))
+    else:
+        print(f"skip Fig. 5: {scenario_path} not found")
+
+    shots = [
+        (Path("output/figures/gui_policy_drop_oldest.png"),
+         "(a) drop-oldest: staleness p95 143.8 ms, 2111 FIFO drops"),
+        (Path("output/figures/gui_policy_block.png"),
+         "(b) block: staleness p95 5748.9 ms, 0 FIFO drops"),
+    ]
+    if all(p.exists() for p, _ in shots):
+        made.append(figure_gui_pair(shots, out))
+    else:
+        print("skip Fig. 4: GUI screenshots not found (run tools/capture_gui.py)")
+
+    for path in made:
+        print(f"wrote {path} ({path.stat().st_size / 1024:.0f} KiB)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

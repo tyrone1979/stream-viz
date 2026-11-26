@@ -201,24 +201,43 @@ All 12 runs closed their chain.
 
 ## Figure captions
 
-**Fig. 2.** Latency–freshness trade-off at 8 Mbit/s with an 8-frame display FIFO
-and three render budgets. Left: staleness p95 of the newest displayed packet;
-right: display-bound packets discarded. `drop_oldest` and `drop_newest` discard
-the same number of packets and differ by up to 4.9× in staleness. Workload:
-MIT-BIH record 100 (DOI 10.13026/C2F305) and GW150914 strain (DOI
-10.7935/82H3-HH23), offline replay.
+All figures are regenerated from the committed JSON by
+`python examples/make_figures.py`; none is a screenshot of a live run except
+Fig. 4, which is captured headlessly by `tools/capture_gui.py`.
 
-**Fig. 3.** Dashboard during the same overload (8 Mbit/s, 8-frame FIFO), with the
-full-buffer policy as the only changed input: (a) `drop_oldest`, frame staleness
-p95 = 143.8 ms, 2111 FIFO drops; (b) `block`, frame staleness p95 = 5748.9 ms,
-0 FIFO drops. Reproduce with `tools/capture_gui.py --policy ...` — one command
-per panel. Workload: MIT-BIH record 100 (DOI 10.13026/C2F305).
+**Fig. 2.** Staleness p95 at frame visibility against the injected render budget,
+at 8 Mbit/s with an 8-frame display FIFO. Error bars are the observed range over
+three runs. `drop_oldest` is flat across budgets; `drop_newest` tracks the
+budget; `block` is two orders of magnitude above both at every budget. The
+y-axis is logarithmic because the effect spans three decades. Workload: MIT-BIH
+record 100 (DOI 10.13026/C2F305) and GW150914 strain (DOI 10.7935/82H3-HH23),
+offline replay; strain panel acknowledgement: *This research has made use of
+data obtained from the Gravitational Wave Open Science Center (gwosc.org), a
+service of the LIGO Scientific Collaboration, the Virgo Collaboration and
+KAGRA.*
 
-**Fig. 4.** Burst/outage scenario: a 0.9 s broadband burst every 3 s with a
-0.4 s link outage. `block` reaches 7.5 s of staleness — longer than the burst —
-while discarding nearly as much as `drop_oldest`. Payloads are synthetic
-(`data_status: "synthetic"` in the report); they exercise the load profile, not
-a sensor.
+**Fig. 3.** What each policy pays, at the 80 ms budget. (a) Age of the discarded
+packets against staleness; both axes are "how old is the data", so points on the
+dashed line discard data as old as what they keep. `block` sits on it: it
+discards 1.2k packets that are already 2.2 s old. Filled markers: ECG; crosses:
+GW strain. (b) Packets folded per frame: the zero-loss policy processes three
+times the work of the others, and the cost grows with the budget. Same DOIs as
+Fig. 2.
+
+**Fig. 4.** The dashboard during identical overload (8 Mbit/s, 8-frame FIFO,
+`--capacity 8`), with the full-buffer policy as the only changed input:
+(a) `drop_oldest`, frame staleness p95 = 143.8 ms, 2111 FIFO drops;
+(b) `block`, frame staleness p95 = 5748.9 ms, 0 FIFO drops. The same 40×
+difference that the ablation measures is visible in the interface, which is the
+point of exposing the policy as a control. Reproduce with
+`tools/capture_gui.py --policy ...` — one command per panel. Workload: MIT-BIH
+record 100 (DOI 10.13026/C2F305).
+
+**Fig. 5.** Burst/outage scenario: a 0.9 s broadband burst every 3 s with a
+0.4 s link outage. Markers: p50 (circle), p95 (square), max (dash). `block`
+reaches 7.5 s of staleness — longer than the burst — while discarding nearly as
+much as `drop_oldest`. Payloads are synthetic (`data_status: "synthetic"` in the
+report); they exercise the load profile, not a sensor.
 
 **Acknowledgement required in every GWOSC-derived caption:** *This research has
 made use of data obtained from the Gravitational Wave Open Science Center
