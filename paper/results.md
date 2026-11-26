@@ -1,9 +1,10 @@
 # Results (draft, for SoftwareX)
 
-Numbers below are from `output/policy_ablation/policy_ablation.json` and
-`output/scenario/extreme_scenario.json` (median of three runs each; observed
-range in brackets). Every figure and table must carry the dataset DOI and the
-GWOSC acknowledgement listed in `README.md` → *Cross-domain data adapters*.
+Numbers below are from `measurements/policy_ablation.json` and
+`measurements/extreme_scenario.json` — the archived run artefacts, committed
+verbatim (median of three runs each; observed range in brackets). Every figure
+and table must carry the dataset DOI and the GWOSC acknowledgement listed in
+`README.md` → *Cross-domain data adapters*.
 
 ---
 
@@ -201,7 +202,7 @@ All 12 runs closed their chain.
 
 ## Figure captions
 
-All figures are regenerated from the committed JSON by
+All figures are regenerated from the archived JSON in `measurements/` by
 `python examples/make_figures.py`; none is a screenshot of a live run except
 Fig. 4, which is captured headlessly by `tools/capture_gui.py`.
 

@@ -1,7 +1,8 @@
 # Introduction and statement of need (draft, for SoftwareX)
 
 > Numbers cited here are the medians reported in `paper/results.md`
-> (§4, Tables 2–3), which in turn come from the committed JSON artefacts.
+> (§4, Tables 2–3), which in turn come from the archived artefacts in
+> `measurements/`.
 
 ## 1. The problem is not throughput, it is what the operator is looking at
 

@@ -1,11 +1,14 @@
 """Regenerate the paper figures from committed measurement JSON.
 
-Every number plotted here comes from a release artefact, not from a live run:
+Every number plotted here comes from an archived release artefact in
+``measurements/``, not from a live run:
 
-    output/policy_ablation/policy_ablation.json   (Fig. 2, Fig. 3)
-    output/scenario/extreme_scenario.json         (Fig. 4)
+    measurements/policy_ablation.json   (Fig. 2, Fig. 3)
+    measurements/extreme_scenario.json  (Fig. 5)
 
-Run after any re-measurement:
+The scenario file was produced by ``examples/run_extreme_scenario.py``; the
+ablation file by ``examples/run_policy_ablation.py``. Run after any
+re-measurement:
 
     python examples/make_figures.py --output paper/figures
 """
@@ -268,8 +271,8 @@ def figure_gui_pair(shots: list[tuple[Path, str]], out: Path) -> Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--ablation", default="output/policy_ablation/policy_ablation.json")
-    ap.add_argument("--scenario", default="output/scenario/extreme_scenario.json")
+    ap.add_argument("--ablation", default="measurements/policy_ablation.json")
+    ap.add_argument("--scenario", default="measurements/extreme_scenario.json")
     ap.add_argument("--output", default="paper/figures")
     args = ap.parse_args()
 
