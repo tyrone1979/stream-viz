@@ -10,7 +10,7 @@ checked rather than taken on trust.
 
 The software, the archived measurement outputs and the dataset download and
 verification tooling are available at
-<https://github.com/tyrone1979/stream-viz> (MIT licence). The two recordings
+<https://github.com/tyrone1979/stream-viz> (tag `v1.0.0`, MIT licence). The two recordings
 used as workloads are not redistributed: MIT-BIH Arrhythmia Database record 100
 is available from PhysioNet under ODC-By 1.0 (DOI 10.13026/C2F305) and the
 GW150914 strain series from the Gravitational Wave Open Science Center under
@@ -23,7 +23,7 @@ are access-restricted and are not redistributed or reconstructed.
 **Code availability**
 
 Source code, tests and the measurement harness are at
-<https://github.com/tyrone1979/stream-viz>. The manuscript text and its
+<https://github.com/tyrone1979/stream-viz> (tag `v1.0.0`). The manuscript text and its
 figure-generation script are kept in a separate repository and are not part of
 the archive above.
 
@@ -36,7 +36,8 @@ the archive above.
   which is what "code and data" means here.
 - `measurements/policy_ablation.json` and `measurements/extreme_scenario.json`
   are in the mirror, so "archived measurement outputs" is literal.
-- Add the Zenodo DOI to both sentences once a release is tagged; SoftwareX
-  prefers a citable identifier over a moving branch.
+- Add the release tag to both sentences (`v1.0.0`), so the statement points at a
+  fixed tree instead of a moving branch. No Zenodo DOI is being minted; the Git
+  tag is the stable identifier.
 - The access-restricted sentence must stay: without it, a reviewer may read the
   synthetic scenario as an undisclosed field deployment.
