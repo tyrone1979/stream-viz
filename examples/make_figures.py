@@ -297,7 +297,8 @@ def main() -> int:
     if all(p.exists() for p, _ in shots):
         made.append(figure_gui_pair(shots, out))
     else:
-        print("skip Fig. 4: GUI screenshots not found (run tools/capture_gui.py)")
+        print("skip Fig. 4 plate: source screenshots are produced by "
+              "tools/capture_gui.py (the composed plate is already committed)")
 
     for path in made:
         print(f"wrote {path} ({path.stat().st_size / 1024:.0f} KiB)")
