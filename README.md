@@ -720,9 +720,9 @@ control; `tools/desensitize_check.py` merges both lists, scans file contents
 *and* paths, and exits non-zero on a hit. Wire the check into CI before
 tagging a release.
 
-Authorship metadata is the one deliberate exception: `CITATION.cff` and
-`paper/frontmatter.md` name the authors and their affiliations, because a
-citation file that hides who wrote the software is worse than useless. The
+Authorship metadata is the one deliberate exception: `CITATION.cff` names
+the authors and their affiliations, because a citation file that hides who
+wrote the software is worse than useless. The
 technical content stays domain-neutral — no acquisition geometry, no platform
 parameters, no deployment identifiers — so the exception is confined to the
 author block and cannot leak into a measurement or a figure.
