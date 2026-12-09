@@ -13,26 +13,55 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
 
 \journal{Information and Software Technology}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\newcommand{\stab}[2]{%
+  \par\medskip
+  \refstepcounter{table}%
+  \noindent\textbf{Table~\thetable.} #1\label{#2}\par
+  \smallskip
+}
+
+\makeatletter
+\patchcmd{\MaketitleBox}{%
+    \hrule\vskip12pt
+    \ifvoid\absbox\else\unvbox\absbox\par\vskip10pt\fi
+    \ifvoid\keybox\else\unvbox\keybox\par\vskip10pt\fi
+    \hrule\vskip12pt
+}{%
+    \hrule\vskip12pt
+}{}{\errmessage{title rule patch failed}}
+\makeatother
 
 \begin{document}
 
 \begin{frontmatter}
-\title{Supplementary material: StreamViz cell-level results}
+\title{Supplementary material}
 \end{frontmatter}
 
-\noindent
-Each entry is the median of three executions of one configuration.
-Staleness is post-fold p95 in milliseconds.
+Each entry below is the median of three executions of one configuration.
+Staleness is the post-fold 95th percentile, in milliseconds.
 Discards are frame-FIFO packets.
-A slash separates staleness from discards.
-Ranges in brackets are the minimum and maximum of the three executions.
+Where a cell contains a slash, the first number is staleness and the second is the discard count.
+A range in brackets is the minimum and maximum of the three executions.
 
-\begin{table*}[t]
-\caption{Record 100, every E1 cell.}
-\label{tab:s1}
-\centering
+\section{Offered-load matrix}
+\label{sec:s1}
+
+Table~\ref{tab:s1} is the record-100 matrix.
+The rows are offered-load ratio and frame-FIFO capacity in packets.
+At a fixed ratio the configured arrival rate scales with capacity, so a larger FIFO in one row is not the same absolute rate as a smaller FIFO in the row above it.
+Through ratio 0.8 every policy discards nothing.
+From ratio 1.25 the staleness medians separate as drop-oldest, capped-growth, drop-newest, then block.
+
+\stab{Record 100, every offered-load cell.}{tab:s1}
+\begin{center}
 \footnotesize
 \begin{tabular}{rrrrrr}
 \toprule
@@ -61,15 +90,20 @@ Ratio & $C$ & Drop-oldest & Drop-newest & Block & Capped-growth \\
 3.00 & 32 & 7.4 / 974 & 18.2 / 980 & 210.6 / 896 & 12.2 / 0 \\
 \bottomrule
 \end{tabular}
-\vspace{2pt}
+\end{center}
 
-{\footnotesize At a fixed ratio the absolute rate scales with capacity $C$.\par}
-\end{table*}
+\section{Fixed arrival rate}
+\label{sec:s2}
 
-\begin{table*}[t]
-\caption{Record 100 at 11.776\,Mbit/s.}
-\label{tab:s2}
-\centering
+Table~\ref{tab:s2} is E1-B, executed independently of the offered-load matrix in Table~\ref{tab:s1}.
+It holds the producer at 11.776\,Mbit/s, the rate that realizes an offered-load ratio of 2 when the frame FIFO holds 8 packets, and changes only the capacity.
+The implied ratios are then 2, 1, and 0.5 at 8, 16, and 32 packets.
+The capacity-8 medians lie near the matrix cell at ratio 2 and capacity 8, and they come from this separate execution.
+Each run sends 3000 datagrams.
+At 32 packets the maximum occupancy is 18 and every policy discards nothing.
+
+\stab{Record 100 at a fixed 11.776\,Mbit/s.}{tab:s2}
+\begin{center}
 \footnotesize
 \begin{tabular}{llrr}
 \toprule
@@ -89,15 +123,20 @@ Capacity (packets) & Policy & Staleness p95 & FIFO discards \\
 32 & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] \\
 \bottomrule
 \end{tabular}
-\vspace{2pt}
+\end{center}
 
-{\footnotesize 3000 datagrams. The implied offered-load ratio is 2, 1, and 0.5 at capacities 8, 16, and 32.\par}
-\end{table*}
+\section{Burst seeds}
+\label{sec:s3}
 
-\begin{table*}[t]
-\caption{Burst results by seed.}
-\label{tab:s3}
-\centering
+Table~\ref{tab:s3} repeats one synthetic schedule on ten seeds.
+The burst is 0.9\,s and the outage is 0.4\,s on every seed.
+The seed changes the sample values and leaves the schedule fixed.
+The staleness order is drop-oldest, capped-growth, drop-newest, then block on all ten seeds.
+These rows and the burst figure in the main text are separate executions.
+Section~\ref{sec:repro} gives the script and the raw file for each.
+
+\stab{Burst results on ten seeds.}{tab:s3}
+\begin{center}
 \footnotesize
 \begin{tabular}{rrrrr}
 \toprule
@@ -115,15 +154,20 @@ Seed & Drop-oldest & Drop-newest & Block & Capped-growth \\
 149 & 5.5 / 4159 & 42.0 / 4160 & 5993.6 / 3633 & 7.0 / 0 \\
 \bottomrule
 \end{tabular}
-\vspace{2pt}
+\end{center}
 
-{\footnotesize Synthetic payloads. Burst 0.9\,s and outage 0.4\,s on every seed.\par}
-\end{table*}
+\section{Dashboard polling}
+\label{sec:s4}
 
-\begin{table*}[t]
-\caption{Dashboard polling on record 100.}
-\label{tab:s4}
-\centering
+Table~\ref{tab:s4} is the observer-effect grid on record 100.
+The replay is 8\,Mbit/s into a frame FIFO of 8 packets, for 6000 datagrams.
+CPU is process cores.
+Latency is the median request time in milliseconds, and is left blank when no poll was issued.
+The staleness median stays at 5.0\,ms in every cell.
+For drop-oldest, process CPU rises from 0.152 cores with no dashboard to 0.204 cores at 8\,Hz.
+
+\stab{Dashboard polling on record 100.}{tab:s4}
+\begin{center}
 \footnotesize
 \begin{tabular}{llrrrrr}
 \toprule
@@ -141,9 +185,396 @@ poll 4\,Hz & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] & 0.187 & 24
 poll 8\,Hz & capped-growth (50$\times$) & 5.0 [5.0, 6.0] & 0 [0, 0] & 0.203 & 47 & 5.5 \\
 \bottomrule
 \end{tabular}
-\vspace{2pt}
+\end{center}
 
-{\footnotesize 8\,Mbit/s, frame FIFO of 8 packets, 6000 datagrams. CPU is process cores. Latency is the median request time in milliseconds.\par}
-\end{table*}
+\section{Reproducing the reported runs}
+\label{sec:repro}
+
+The main text gives the repository address.
+This section names the files that correspond to the reported runs.
+The metadata of E1, E1-B, E2, E2-B, and E3 records the git head below, together with 23 dirty files.
+
+\noindent\texttt{aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929}
+The record stores SHA-256 digests of six source files and does not store the names of those 23 files.
+Checking out that head does not recover the tree that produced those batches.
+The budget-sweep file and the burst-figure file do not carry a commit field.
+Python 3.14.10 is the interpreter recorded in that metadata.
+Package floors are in \path{requirements.txt}.
+The host is the Dell Precision 7920 named in the main text.
+Table~\ref{tab:runners} names the runner and the raw record for each batch.
+
+\stab{Runner and raw record for each batch.}{tab:runners}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Batch & Runner & Raw record \\
+\midrule
+E1 & \path{experiments/ist/run_e1.py} & \path{measurements/ist/E1_rate_capacity/raw/} \\
+E1-B & \path{experiments/ist/run_e1b.py} & \path{measurements/ist/E1B_fixed_rate/raw/} \\
+E2 & \path{experiments/ist/run_e2.py} & \path{measurements/ist/E2_burst_robustness/raw/} \\
+E2-B & \path{experiments/ist/run_e2b.py} & \path{measurements/ist/E2B_burst_profiles/raw/} \\
+E3 & \path{experiments/ist/run_e3.py} & \path{measurements/ist/E3_observer_effect/raw/} \\
+Budget & \path{examples/run_policy_ablation.py} & \path{measurements/ist/budget_rerun/policy_ablation.json} \\
+Burst figure & \path{examples/run_extreme_scenario.py} & \path{measurements/ist/burst_rerun/extreme_scenario.json} \\
+E1C & \path{experiments/ist/run_e1_fixed.py} & \path{measurements/ist/E1C_fixed_duration/raw/} \\
+Oracle & \path{experiments/ist/run_e4.py} & \path{measurements/ist/E4_measurement_validation/oracle_results.json} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The oracle implementation is \path{tests/measurement_oracle/}.
+Cell medians of E1--E3 are recomputed by \path{experiments/ist/analyze.py}.
+The 30\,s medians are taken from the raw records in \path{measurements/ist/E1C_fixed_duration/raw/}.
+The budget and burst figures are drawn by \path{examples/make_figures.py}.
+The E2 seed-11 median and the burst-figure median come from the two files above.
+They are separate executions and are left as separate records.
+The address in the main text is \url{https://www.github.com/tyrone1979/stream-viz}.
+That host redirects to \url{https://github.com/tyrone1979/stream-viz}.
+The budget file records \path{seconds_per_run} as 30.0.
+Each of its 72 executions sent 3000 datagrams and lasted 3.26--3.37\,s.
+The six digests recorded for E1--E3, each printed in full, are:
+
+\noindent\texttt{\scriptsize src/buffers.py}\\
+\noindent\texttt{\scriptsize cd78df1ac074a3b3960dde1a7f6b3ebb}\\
+\noindent\texttt{\scriptsize d040dd07239cc58407afa32348664ead}
+
+\noindent\texttt{\scriptsize src/pipeline.py}\\
+\noindent\texttt{\scriptsize 1a9cf2e4c7d3e8edff586038ccf33aa2}\\
+\noindent\texttt{\scriptsize 61e8fb63fcf43032e7d6f13bc3c3ef31}
+
+\noindent\texttt{\scriptsize src/viewstate.py}\\
+\noindent\texttt{\scriptsize 005b467fc271c62f4e6ebc16d593b16d}\\
+\noindent\texttt{\scriptsize 25d9a17df4a11f534f52819f38672fbf}
+
+\noindent\texttt{\scriptsize src/parser.py}\\
+\noindent\texttt{\scriptsize efe466cbf25816d83cdae6b79d5856ef}\\
+\noindent\texttt{\scriptsize 4ee30ab50c1b19ac0b0c6269646229bd}
+
+\noindent\texttt{\scriptsize src/visualizer.py}\\
+\noindent\texttt{\scriptsize 7600e1761f92599aabfeaa0f97eb6a29}\\
+\noindent\texttt{\scriptsize 5fe1198b6ee616857eafd353ff287465}
+
+\noindent\texttt{\scriptsize src/gui.py}\\
+\noindent\texttt{\scriptsize 32b95bc5e100106da02ec3a366e3da41}\\
+\noindent\texttt{\scriptsize a20c5c6f5e8dbdb1be80924399cc4522}
+
+\section{Fold count, measured tick, and effective load}
+\label{sec:s6}
+
+Table~\ref{tab:s6} is every E1 cell.
+\(n\) is the median number of non-empty folds.
+The tick is the median of the mean interval between folds.
+Effective load is the nominal ratio scaled by the measured tick divided by the configured 20\,ms tick.
+The configured ratio is the value used to choose the sending rate.
+Cells that share it do not share a measured tick.
+
+\stab{Fold count, tick, and effective load for every E1 cell.}{tab:s6}
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrlrrr}
+\toprule
+Recording & Ratio & Capacity & Policy & \(n\) & Tick (ms) & Effective load \\
+\midrule
+GW150914 & 0.5 & 8 & drop-oldest & 372 & 21.7 & 0.54 \\
+GW150914 & 0.5 & 8 & drop-newest & 372 & 21.7 & 0.54 \\
+GW150914 & 0.5 & 8 & block & 372 & 21.7 & 0.54 \\
+GW150914 & 0.5 & 8 & capped-growth (50$\times$) & 373 & 21.7 & 0.54 \\
+GW150914 & 1 & 8 & drop-oldest & 186 & 23.3 & 1.17 \\
+GW150914 & 1 & 8 & drop-newest & 186 & 23.3 & 1.17 \\
+GW150914 & 1 & 8 & block & 187 & 23.2 & 1.16 \\
+GW150914 & 1 & 8 & capped-growth (50$\times$) & 186 & 23.3 & 1.17 \\
+GW150914 & 3 & 8 & drop-oldest & 62 & 29.6 & 4.44 \\
+GW150914 & 3 & 8 & drop-newest & 63 & 29.1 & 4.37 \\
+GW150914 & 3 & 8 & block & 63 & 29.1 & 4.36 \\
+GW150914 & 3 & 8 & capped-growth (50$\times$) & 63 & 29.1 & 4.36 \\
+record 100 & 0.5 & 8 & drop-oldest & 373 & 21.5 & 0.54 \\
+record 100 & 0.5 & 8 & drop-newest & 373 & 21.5 & 0.54 \\
+record 100 & 0.5 & 8 & block & 373 & 21.4 & 0.54 \\
+record 100 & 0.5 & 8 & capped-growth (50$\times$) & 373 & 21.4 & 0.54 \\
+record 100 & 0.5 & 16 & drop-oldest & 187 & 22.7 & 0.57 \\
+record 100 & 0.5 & 16 & drop-newest & 187 & 22.7 & 0.57 \\
+record 100 & 0.5 & 16 & block & 187 & 22.7 & 0.57 \\
+record 100 & 0.5 & 16 & capped-growth (50$\times$) & 187 & 22.7 & 0.57 \\
+record 100 & 0.5 & 32 & drop-oldest & 94 & 25.2 & 0.63 \\
+record 100 & 0.5 & 32 & drop-newest & 94 & 25.2 & 0.63 \\
+record 100 & 0.5 & 32 & block & 94 & 25.3 & 0.63 \\
+record 100 & 0.5 & 32 & capped-growth (50$\times$) & 94 & 25.2 & 0.63 \\
+record 100 & 0.8 & 8 & drop-oldest & 233 & 22.2 & 0.89 \\
+record 100 & 0.8 & 8 & drop-newest & 233 & 22.2 & 0.89 \\
+record 100 & 0.8 & 8 & block & 233 & 22.2 & 0.89 \\
+record 100 & 0.8 & 8 & capped-growth (50$\times$) & 233 & 22.3 & 0.89 \\
+record 100 & 0.8 & 16 & drop-oldest & 117 & 24.3 & 0.97 \\
+record 100 & 0.8 & 16 & drop-newest & 117 & 24.3 & 0.97 \\
+record 100 & 0.8 & 16 & block & 117 & 24.3 & 0.97 \\
+record 100 & 0.8 & 16 & capped-growth (50$\times$) & 117 & 24.3 & 0.97 \\
+record 100 & 0.8 & 32 & drop-oldest & 59 & 28.3 & 1.13 \\
+record 100 & 0.8 & 32 & drop-newest & 59 & 28.3 & 1.13 \\
+record 100 & 0.8 & 32 & block & 59 & 28.3 & 1.13 \\
+record 100 & 0.8 & 32 & capped-growth (50$\times$) & 59 & 28.3 & 1.13 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrlrrr}
+\toprule
+Recording & Ratio & Capacity & Policy & \(n\) & Tick (ms) & Effective load \\
+\midrule
+record 100 & 1 & 8 & drop-oldest & 187 & 22.7 & 1.14 \\
+record 100 & 1 & 8 & drop-newest & 187 & 22.7 & 1.14 \\
+record 100 & 1 & 8 & block & 187 & 22.7 & 1.14 \\
+record 100 & 1 & 8 & capped-growth (50$\times$) & 187 & 22.7 & 1.14 \\
+record 100 & 1 & 16 & drop-oldest & 94 & 25.3 & 1.26 \\
+record 100 & 1 & 16 & drop-newest & 94 & 25.3 & 1.26 \\
+record 100 & 1 & 16 & block & 94 & 25.2 & 1.26 \\
+record 100 & 1 & 16 & capped-growth (50$\times$) & 94 & 25.2 & 1.26 \\
+record 100 & 1 & 32 & drop-oldest & 48 & 30.0 & 1.50 \\
+record 100 & 1 & 32 & drop-newest & 48 & 30.0 & 1.50 \\
+record 100 & 1 & 32 & block & 48 & 29.9 & 1.50 \\
+record 100 & 1 & 32 & capped-growth (50$\times$) & 48 & 29.9 & 1.50 \\
+record 100 & 1.25 & 8 & drop-oldest & 150 & 23.3 & 1.46 \\
+record 100 & 1.25 & 8 & drop-newest & 150 & 23.4 & 1.46 \\
+record 100 & 1.25 & 8 & block & 150 & 23.4 & 1.46 \\
+record 100 & 1.25 & 8 & capped-growth (50$\times$) & 150 & 23.3 & 1.46 \\
+record 100 & 1.25 & 16 & drop-oldest & 75 & 26.7 & 1.67 \\
+record 100 & 1.25 & 16 & drop-newest & 75 & 26.8 & 1.68 \\
+record 100 & 1.25 & 16 & block & 75 & 26.8 & 1.68 \\
+record 100 & 1.25 & 16 & capped-growth (50$\times$) & 76 & 26.4 & 1.65 \\
+record 100 & 1.25 & 32 & drop-oldest & 38 & 33.2 & 2.08 \\
+record 100 & 1.25 & 32 & drop-newest & 38 & 33.3 & 2.08 \\
+record 100 & 1.25 & 32 & block & 38 & 33.2 & 2.08 \\
+record 100 & 1.25 & 32 & capped-growth (50$\times$) & 38 & 33.0 & 2.06 \\
+record 100 & 1.5 & 8 & drop-oldest & 125 & 24.1 & 1.81 \\
+record 100 & 1.5 & 8 & drop-newest & 125 & 24.1 & 1.81 \\
+record 100 & 1.5 & 8 & block & 125 & 24.1 & 1.81 \\
+record 100 & 1.5 & 8 & capped-growth (50$\times$) & 125 & 24.1 & 1.81 \\
+record 100 & 1.5 & 16 & drop-oldest & 63 & 28.0 & 2.10 \\
+record 100 & 1.5 & 16 & drop-newest & 63 & 27.9 & 2.09 \\
+record 100 & 1.5 & 16 & block & 63 & 28.0 & 2.10 \\
+record 100 & 1.5 & 16 & capped-growth (50$\times$) & 63 & 27.9 & 2.09 \\
+record 100 & 1.5 & 32 & drop-oldest & 32 & 35.2 & 2.64 \\
+record 100 & 1.5 & 32 & drop-newest & 32 & 35.5 & 2.66 \\
+record 100 & 1.5 & 32 & block & 32 & 35.1 & 2.64 \\
+record 100 & 1.5 & 32 & capped-growth (50$\times$) & 32 & 35.1 & 2.63 \\
+record 100 & 2 & 8 & drop-oldest & 94 & 25.3 & 2.53 \\
+record 100 & 2 & 8 & drop-newest & 94 & 25.4 & 2.54 \\
+record 100 & 2 & 8 & block & 94 & 25.4 & 2.54 \\
+record 100 & 2 & 8 & capped-growth (50$\times$) & 94 & 25.4 & 2.54 \\
+record 100 & 2 & 16 & drop-oldest & 47 & 30.8 & 3.08 \\
+record 100 & 2 & 16 & drop-newest & 47 & 30.8 & 3.08 \\
+record 100 & 2 & 16 & block & 47 & 30.7 & 3.07 \\
+record 100 & 2 & 16 & capped-growth (50$\times$) & 47 & 30.9 & 3.09 \\
+record 100 & 2 & 32 & drop-oldest & 24 & 40.8 & 4.08 \\
+record 100 & 2 & 32 & drop-newest & 24 & 40.3 & 4.03 \\
+record 100 & 2 & 32 & block & 24 & 40.3 & 4.03 \\
+record 100 & 2 & 32 & capped-growth (50$\times$) & 24 & 40.4 & 4.04 \\
+record 100 & 3 & 8 & drop-oldest & 63 & 27.7 & 4.16 \\
+record 100 & 3 & 8 & drop-newest & 63 & 27.8 & 4.17 \\
+record 100 & 3 & 8 & block & 63 & 27.8 & 4.16 \\
+record 100 & 3 & 8 & capped-growth (50$\times$) & 63 & 27.7 & 4.16 \\
+record 100 & 3 & 16 & drop-oldest & 32 & 35.2 & 5.28 \\
+record 100 & 3 & 16 & drop-newest & 32 & 35.1 & 5.26 \\
+record 100 & 3 & 16 & block & 32 & 35.2 & 5.28 \\
+record 100 & 3 & 16 & capped-growth (50$\times$) & 32 & 35.2 & 5.27 \\
+record 100 & 3 & 32 & drop-oldest & 17 & 47.8 & 7.17 \\
+record 100 & 3 & 32 & drop-newest & 17 & 47.9 & 7.18 \\
+record 100 & 3 & 32 & block & 17 & 47.9 & 7.18 \\
+record 100 & 3 & 32 & capped-growth (50$\times$) & 17 & 48.0 & 7.20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{GW150914 cells}
+\label{sec:s5}
+
+Table~\ref{tab:s5} is the capacity-8 subset of E1 on the 32\,s GW150914 excerpt.
+The same 3000-datagram runs and the same four policies are used.
+Ratios are 0.5, 1.0, and 3.0.
+
+\stab{GW150914 at capacity 8.}{tab:s5}
+\begin{center}
+\footnotesize
+\begin{tabular}{llrr}
+\toprule
+Ratio & Policy & Staleness p95 & FIFO discards \\
+\midrule
+0.5 & drop-oldest & 9.0 [9.0, 10.0] & 0 [0, 0] \\
+0.5 & drop-newest & 9.0 [9.0, 9.0] & 0 [0, 0] \\
+0.5 & block & 9.0 [9.0, 10.0] & 0 [0, 0] \\
+0.5 & capped-growth (50$\times$) & 9.0 [9.0, 9.0] & 0 [0, 0] \\
+1.0 & drop-oldest & 6.0 [6.0, 6.0] & 32 [27, 35] \\
+1.0 & drop-newest & 6.0 [5.0, 6.75] & 35 [31, 37] \\
+1.0 & block & 36.0 [36.0, 37.0] & 0 [0, 0] \\
+1.0 & capped-growth (50$\times$) & 6.0 [6.0, 6.0] & 0 [0, 0] \\
+3.0 & drop-oldest & 3.9 [3.0, 3.95] & 1004 [1000, 1004] \\
+3.0 & drop-newest & 17.0 [17.0, 17.0] & 1002 [1000, 1004] \\
+3.0 & block & 810.05 [797.7, 810.6] & 980 [980, 986] \\
+3.0 & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\section{The 30\,s matrix}
+\label{sec:s7}
+
+Table~\ref{tab:s7} is every cell of the 30\,s matrix.
+The source FIFO is drop-oldest with capacity 64, and only the frame FIFO changes policy.
+The two rows marked 800\,ms use an injected tick of 800\,ms at 11.776\,Mbit/s.
+Their nominal load at that tick is 80, and the effective-load column is the measured value.
+The runner is \path{experiments/ist/run_e1_fixed.py}.
+The host is the same Dell tower, on Python 3.14.10.
+The 126 runs were produced on a host that is not a git checkout.
+The metadata stamp on that host repeats the head and the \texttt{src/pipeline.py} digest printed above.
+The \texttt{src/pipeline.py} that produced these 126 runs has SHA-256\\
+\noindent\texttt{\scriptsize b7e83bc6066adff8f7b9e62f061800bd}\\
+\noindent\texttt{\scriptsize 669a1b04eaf652b36073da4660ac8387}
+
+\noindent The other five hashed files match the digests above.
+The same \texttt{src/pipeline.py} digest is the digest of \texttt{src/pipeline.py} in the repository.
+That file carries the source-policy argument and the growth factor passed into the frame FIFO.
+It is a different file from the \texttt{src/pipeline.py} digest stored for E1--E3.
+
+\stab{Fold count, tick, and effective load for every 30\,s cell.}{tab:s7}
+\begin{center}
+\footnotesize
+\begin{tabular}{llrrrr}
+\toprule
+Setting & Capacity & Policy & \(n\) & Tick (ms) & Effective load \\
+\midrule
+0.5 & 8 & block & 1487 & 20.5 & 0.51 \\
+0.5 & 8 & drop-newest & 1488 & 20.5 & 0.51 \\
+0.5 & 8 & drop-oldest & 1488 & 20.5 & 0.51 \\
+0.5 & 8 & capped-growth & 1487 & 20.5 & 0.51 \\
+1.25 & 8 & block & 1488 & 20.5 & 1.28 \\
+1.25 & 8 & drop-newest & 1489 & 20.5 & 1.28 \\
+1.25 & 8 & drop-oldest & 1487 & 20.5 & 1.28 \\
+1.25 & 8 & capped-growth & 1488 & 20.5 & 1.28 \\
+1.25 & 16 & block & 1488 & 20.5 & 1.28 \\
+1.25 & 16 & drop-newest & 1484 & 20.6 & 1.29 \\
+1.25 & 16 & drop-oldest & 1484 & 20.6 & 1.29 \\
+1.25 & 16 & capped-growth & 1486 & 20.6 & 1.29 \\
+1.25 & 32 & block & 1489 & 20.5 & 1.28 \\
+1.25 & 32 & drop-newest & 1488 & 20.5 & 1.28 \\
+1.25 & 32 & drop-oldest & 1489 & 20.5 & 1.28 \\
+1.25 & 32 & capped-growth & 1485 & 20.6 & 1.29 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{llrrrr}
+\toprule
+Setting & Capacity & Policy & \(n\) & Tick (ms) & Effective load \\
+\midrule
+1.5 & 8 & block & 1488 & 20.5 & 1.54 \\
+1.5 & 8 & drop-newest & 1488 & 20.5 & 1.54 \\
+1.5 & 8 & drop-oldest & 1488 & 20.5 & 1.54 \\
+1.5 & 8 & capped-growth & 1487 & 20.5 & 1.54 \\
+1.5 & 16 & block & 1489 & 20.5 & 1.54 \\
+1.5 & 16 & drop-newest & 1489 & 20.5 & 1.54 \\
+1.5 & 16 & drop-oldest & 1488 & 20.5 & 1.54 \\
+1.5 & 16 & capped-growth & 1488 & 20.5 & 1.54 \\
+1.5 & 32 & block & 1488 & 20.5 & 1.54 \\
+1.5 & 32 & drop-newest & 1488 & 20.5 & 1.54 \\
+1.5 & 32 & drop-oldest & 1485 & 20.6 & 1.54 \\
+1.5 & 32 & capped-growth & 1489 & 20.5 & 1.54 \\
+2 & 8 & block & 1488 & 20.5 & 2.05 \\
+2 & 8 & drop-newest & 1487 & 20.5 & 2.05 \\
+2 & 8 & drop-oldest & 1488 & 20.5 & 2.05 \\
+2 & 8 & capped-growth & 1487 & 20.5 & 2.05 \\
+2 & 16 & block & 1489 & 20.5 & 2.05 \\
+2 & 16 & drop-newest & 1488 & 20.5 & 2.05 \\
+2 & 16 & drop-oldest & 1487 & 20.5 & 2.05 \\
+2 & 16 & capped-growth & 1489 & 20.5 & 2.05 \\
+2 & 32 & block & 1489 & 20.5 & 2.05 \\
+2 & 32 & drop-newest & 1485 & 20.6 & 2.06 \\
+2 & 32 & drop-oldest & 1486 & 20.6 & 2.06 \\
+2 & 32 & capped-growth & 1481 & 20.6 & 2.06 \\
+800\,ms & 8 & drop-oldest & 37 & 825.7 & 82.57 \\
+800\,ms & 8 & capped-growth & 37 & 825.8 & 82.58 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\section{Staleness and discards in the 30\,s matrix}
+\label{sec:s8}
+
+Table~\ref{tab:s8} is every 20\,ms cell of the 30\,s matrix.
+Frame-FIFO discards are display packets.
+Source-FIFO discards are datagrams, including datagrams that do not enter the frame FIFO.
+On every run with source-FIFO discards, the display-bound count among them differs from half that count by at most two datagrams.
+That count is the complement described in the main text.
+The 800\,ms runs are reported in the main text.
+
+\stab{Staleness and discards for every 30\,s cell on the 20\,ms tick.}{tab:s8}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}w{l}{12mm}@{\hspace{1.6mm}}w{c}{17mm}@{\hspace{1.6mm}}w{l}{27mm}@{\hspace{1.6mm}}w{r}{17mm}@{\hspace{1.6mm}}w{r}{24mm}@{\hspace{1.6mm}}w{r}{30mm}@{}}
+\toprule
+Ratio & Capacity & Policy & Staleness &
+\shortstack[r]{Frame-FIFO\\discards\\(packets)} &
+\shortstack[r]{Source-FIFO\\discards\\(datagrams)} \\
+\midrule
+0.5 & 8 & drop-oldest & 10 & 0 & 0 \\
+0.5 & 8 & drop-newest & 9 & 0 & 0 \\
+0.5 & 8 & block & 10 & 0 & 0 \\
+0.5 & 8 & capped-growth & 9 & 0 & 0 \\
+1.25 & 8 & drop-oldest & 5 & 3114 & 0 \\
+1.25 & 8 & drop-newest & 9 & 3094 & 0 \\
+1.25 & 8 & block & 87 & 18 & 6130 \\
+1.25 & 8 & capped-growth & 5 & 0 & 0 \\
+1.25 & 16 & drop-oldest & 4 & 6266 & 0 \\
+1.25 & 16 & drop-newest & 9 & 6275 & 0 \\
+1.25 & 16 & block & 48 & 0 & 12340 \\
+1.25 & 16 & capped-growth & 5 & 0 & 0 \\
+1.25 & 32 & drop-oldest & 4 & 12386 & 0 \\
+1.25 & 32 & drop-newest & 9 & 12411 & 0 \\
+1.25 & 32 & block & 27 & 0 & 24759 \\
+1.25 & 32 & capped-growth & 5 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}w{l}{12mm}@{\hspace{1.6mm}}w{c}{17mm}@{\hspace{1.6mm}}w{l}{27mm}@{\hspace{1.6mm}}w{r}{17mm}@{\hspace{1.6mm}}w{r}{24mm}@{\hspace{1.6mm}}w{r}{30mm}@{}}
+\toprule
+Ratio & Capacity & Policy & Staleness &
+\shortstack[r]{Frame-FIFO\\discards\\(packets)} &
+\shortstack[r]{Source-FIFO\\discards\\(datagrams)} \\
+\midrule
+1.5 & 8 & drop-oldest & 5 & 6103 & 0 \\
+1.5 & 8 & drop-newest & 12 & 6100 & 0 \\
+1.5 & 8 & block & 90 & 16 & 12126 \\
+1.5 & 8 & capped-growth & 5 & 0 & 0 \\
+1.5 & 16 & drop-oldest & 5 & 12199 & 0 \\
+1.5 & 16 & drop-newest & 12 & 12188 & 0 \\
+1.5 & 16 & block & 44 & 0 & 24310 \\
+1.5 & 16 & capped-growth & 5 & 0 & 0 \\
+1.5 & 32 & drop-oldest & 4 & 24502 & 0 \\
+1.5 & 32 & drop-newest & 11 & 24413 & 0 \\
+1.5 & 32 & block & 26 & 0 & 48757 \\
+1.5 & 32 & capped-growth & 7 & 0 & 0 \\
+2 & 8 & drop-oldest & 5 & 12097 & 0 \\
+2 & 8 & drop-newest & 15 & 12106 & 0 \\
+2 & 8 & block & 88 & 28 & 24105 \\
+2 & 8 & capped-growth & 5 & 0 & 0 \\
+2 & 16 & drop-oldest & 5 & 24208 & 0 \\
+2 & 16 & drop-newest & 15 & 24203 & 0 \\
+2 & 16 & block & 45 & 0 & 48326 \\
+2 & 16 & capped-growth & 5 & 0 & 0 \\
+2 & 32 & drop-oldest & 6 & 48449 & 0 \\
+2 & 32 & drop-newest & 16 & 48509 & 0 \\
+2 & 32 & block & 26 & 0 & 96727 \\
+2 & 32 & capped-growth & 7 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \end{document}

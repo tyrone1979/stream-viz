@@ -270,81 +270,119 @@ def figure_gui_pair(shots: list[tuple[Path, str]], out: Path) -> Path:
 
 
 def figure_architecture(out: Path) -> Path:
-    """Fig. 1 -- the pipeline, the four policies, and where the meters sit.
+    """Fig. 1 -- the pipeline, the two source settings, and where counters sit.
 
-    Drawn rather than screenshotted so three facts stay visible: the same
-    overflow policy is installed on both FIFOs, one consumer drains the frame
-    FIFO, and the detector runs on that batch after the staleness stamp.
+    Drawn rather than screenshotted so four facts stay visible: the two FIFOs
+    are separate queues with their own discard counters, the counted unit
+    changes at the parser (datagrams before it, display packets after it),
+    one consumer drains the frame FIFO, and staleness is stamped after the
+    fold. Datagrams other than spectrum and waveform take no frame-FIFO slot
+    and are noted at the parser only.
     """
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-    fig, ax = plt.subplots(figsize=(7.0, 3.3), layout="constrained")
+    fig, ax = plt.subplots(figsize=(7.2, 4.0), layout="constrained")
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 50)
+    ax.set_ylim(0, 63)
     ax.axis("off")
 
-    def box(x, y, w, h, title, sub="", colour="#f4f6f8", edge="#4a5568"):
+    def box(x, y, w, h, title, lines=(), colour="#f4f6f8", edge="#4a5568"):
         ax.add_patch(FancyBboxPatch(
             (x, y), w, h, boxstyle="round,pad=0.5,rounding_size=1.0",
             facecolor=colour, edgecolor=edge, linewidth=0.9, zorder=2))
-        ax.text(x + w / 2, y + h * 0.66, title, ha="center", va="center",
+        ax.text(x + w / 2, y + h - 2.6, title, ha="center", va="center",
                 fontsize=7.0, zorder=3)
-        if sub:
-            ax.text(x + w / 2, y + h * 0.26, sub, ha="center", va="center",
-                    fontsize=6.0, color="#4a5568", zorder=3)
+        # Below the arrow line that enters each box at y + h - 6.
+        for i, line in enumerate(lines):
+            ax.text(x + w / 2, y + h - 6.9 - 2.5 * i, line, ha="center",
+                    va="center", fontsize=5.8, color="#4a5568", zorder=3)
         return (x, y, w, h)
 
-    def arrow(p0, p1, style="-|>", colour="#4a5568"):
+    def arrow(p0, p1, colour="#4a5568"):
         ax.add_patch(FancyArrowPatch(
-            p0, p1, arrowstyle=style, mutation_scale=9, linewidth=1.0,
+            p0, p1, arrowstyle="-|>", mutation_scale=9, linewidth=1.0,
             color=colour, zorder=1, shrinkA=0, shrinkB=0))
 
-    producer = box(1, 33, 12, 10, "producer", "separate process")
-    source = box(24, 33, 15, 10, "source FIFO", "same policy, cap. 4096",
-                 colour="#fdf1e7", edge="#c1440e")
-    parser = box(46, 33, 13, 10, "parser", "validate + type")
-    fifo = box(65, 33, 15, 10, "frame FIFO", "same policy, cap. tested",
-               colour="#fdf1e7", edge="#c1440e")
+    def tag(x, w, lines, edge, stem=None):
+        """A counter note attached above a box; stem is the box's centre."""
+        stem = x + w / 2 if stem is None else stem
+        ax.plot([stem, stem], [52.0, 53.4], color=edge, lw=0.6,
+                linestyle=(0, (2, 2)), zorder=1)
+        ax.add_patch(FancyBboxPatch(
+            (x, 53.4), w, 5.6, boxstyle="round,pad=0.3,rounding_size=0.8",
+            facecolor="white", edgecolor=edge, linewidth=0.6,
+            linestyle=(0, (3, 2)), zorder=2))
+        for i, line in enumerate(lines):
+            ax.text(x + w / 2, 57.4 - 2.3 * i, line, ha="center", va="center",
+                    fontsize=5.3, color="#5b6472", zorder=3)
 
-    arrow((producer[0] + producer[2], 38), (source[0], 38))
-    ax.text(18.5, 39.3, "UDP", ha="center", va="bottom", fontsize=5.6,
+    top, height = 40.0, 12.0
+    producer = box(1, top, 12, height, "producer", ["separate process"])
+    source = box(20, top, 26, height, "source FIFO", [
+        "3000-datagram matrix: same policy, 4096",
+        "30 s matrix: drop-oldest, 64",
+    ], colour="#fdf1e7", edge="#c1440e")
+    parser = box(50, top, 18, height, "parser", ["validate + type",
+                                               "datagrams in, packets out"])
+    fifo = box(73, top, 24, height, "frame FIFO", [
+        "policy under test",
+        "capacity C = 8, 16, or 32 packets",
+    ], colour="#fdf1e7", edge="#c1440e")
+
+    arrow((producer[0] + producer[2], top + 6), (source[0], top + 6))
+    ax.text(17, top + 8.0, "UDP", ha="center", va="bottom", fontsize=5.6,
             color="#4a5568")
-    ax.text(18.5, 36.6, "loopback", ha="center", va="top", fontsize=5.4,
+    ax.text(16.5, top + 4.2, "loopback", ha="center", va="top", fontsize=5.2,
             color="#4a5568")
-    arrow((source[0] + source[2], 38), (parser[0], 38))
-    arrow((parser[0] + parser[2], 38), (fifo[0], 38))
+    ax.text(16.5, top - 1.2, "sent $-$ received\n= UDP loss", ha="center",
+            va="top", fontsize=5.2, color="#5b6472")
+    arrow((source[0] + source[2], top + 6), (parser[0], top + 6))
+    arrow((parser[0] + parser[2], top + 6), (fifo[0], top + 6))
+    tag(source[0], source[2], [
+        "source_dropped · source_block_timeout",
+        "source_hard_cap  (datagrams)",
+    ], "#c1440e")
+    tag(parser[0] - 2.5, parser[2] + 5, [
+        "spectrum + waveform: one slot each",
+        "other datagrams: no slot",
+    ], "#4a5568", stem=parser[0] + parser[2] / 2)
+    tag(fifo[0], fifo[2], [
+        "frame_dropped · frame_block_timeout",
+        "frame_hard_cap  (display packets)",
+    ], "#c1440e")
 
-    consumer = box(54, 8, 22, 11, "consumer", "one drain of the FIFO",
-                   colour="#eaf2f8", edge="#1b6ca8")
-    detector = box(80, 8, 18, 11, "detector", "same batch, after stamp",
-                   colour="#eef5ee", edge="#2e7d32")
-    arrow((fifo[0] + fifo[2] / 2, fifo[1]),
-          (consumer[0] + consumer[2] / 2, consumer[1] + consumer[3]))
-    arrow((consumer[0] + consumer[2], consumer[1] + consumer[3] / 2),
-          (detector[0], detector[1] + detector[3] / 2))
+    # One consumer drains the frame FIFO; the dashboard reads a cached copy.
+    consumer = box(30, 9, 26, 15, "consumer (only reader)", [
+        "drain, then fold into the view",
+        "injected service time per tick",
+    ], colour="#eaf2f8", edge="#1b6ca8")
+    dashboard = box(62, 9, 28, 15, "dashboard", [
+        "when enabled, reads a",
+        "cached copy of the view",
+    ], colour="#eef5ee", edge="#2e7d32")
+    ax.plot([fifo[0] + 5, fifo[0] + 5, consumer[0] + 5],
+            [top, 31.5, 31.5], color="#4a5568", lw=1.0, zorder=1)
+    arrow((consumer[0] + 5, 31.5), (consumer[0] + 5, consumer[1] + consumer[3]))
+    arrow((consumer[0] + consumer[2], consumer[1] + 7.5),
+          (dashboard[0], dashboard[1] + 7.5))
 
-    ax.text(consumer[0] + consumer[2] / 2, 4.6,
+    ax.text(consumer[0] + consumer[2] / 2, 5.0,
             "staleness stamped when the fold finishes",
-            ha="center", va="center", fontsize=5.9, color="#1b6ca8")
+            ha="center", va="center", fontsize=6.0, color="#1b6ca8")
+    ax.text(50, 1.2,
+            "Frame-chain identity: in = displayed + discards + shutdown "
+            "discards + residual occupancy. A run that does not close is "
+            "excluded.",
+            ha="center", va="center", fontsize=5.4, color="#5b6472")
 
-    # The conservation chain, drawn under the four stages it spans.
-    chain_y = 28.0
-    ax.annotate("", xy=(80, chain_y), xytext=(1, chain_y),
-                arrowprops=dict(arrowstyle="-", lw=0.6, color="#8b95a5",
-                                linestyle=(0, (2, 2))))
-    for x, name in ((7.5, "sent"), (30.5, "received"), (52.5, "parsed"), (72.5, "displayed")):
-        ax.plot([x, x], [chain_y - 0.7, chain_y + 0.7], color="#8b95a5", lw=0.7)
-        ax.text(x, chain_y - 1.6, name, ha="center", va="top", fontsize=5.9,
-                color="#5b6472")
-    ax.text(1, chain_y + 1.2,
-            "conservation chain — a run whose chain does not close is reported broken",
-            fontsize=5.7, color="#5b6472", va="bottom")
-
-    ax.text(50, 47.0, "StreamViz: one policy on both FIFOs; staleness after the fold",
+    ax.text(50, 61.0,
+            "StreamViz pipeline: where loss is counted and freshness is stamped",
             ha="center", va="center", fontsize=8.0)
 
     path = out / "fig1_architecture.png"
-    fig.savefig(path)
+    fig.savefig(path, dpi=400)
+    # Vector copy for the manuscript; line art stays sharp at any print size.
+    fig.savefig(path.with_suffix(".pdf"))
     plt.close(fig)
     return path
 

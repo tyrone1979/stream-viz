@@ -162,23 +162,43 @@ def _e1(plt) -> list[str]:
     plt.close(fig)
 
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4))
-    for ax, metric, ylabel in (
-        (axes[0], "staleness_p95_median", "Post-fold staleness p95 (ms)"),
-        (axes[1], "discard_median", "Frame-FIFO discards"),
+    # E1 sends 3000 datagrams. At ratio 1.5 the run lasts 2.5, 1.25, and
+    # 0.625 s for capacities 8, 16, and 32. Panel (a) divides p95 by that
+    # length so a pure run-length effect is flat.
+    for policy in ORDER:
+        rate_pairs = []
+        drop_pairs = []
+        for row in primary:
+            if abs(float(row["offered_load_ratio"]) - 1.5) < 1e-6 and row["policy"] == policy:
+                capacity = int(row["frame_capacity"])
+                duration_s = 2.5 * (8 / capacity)
+                rate_pairs.append((capacity, float(row["staleness_p95_median"]) / duration_s))
+                drop_pairs.append((capacity, float(row["discard_median"])))
+        rate_pairs.sort()
+        drop_pairs.sort()
+        axes[0].plot(
+            [x for x, _ in rate_pairs], [y for _, y in rate_pairs],
+            marker="o", color=COLOR[policy], label=LABEL[policy],
+        )
+        axes[1].plot(
+            [x for x, _ in drop_pairs], [y for _, y in drop_pairs],
+            marker="o", color=COLOR[policy], label=LABEL[policy],
+        )
+    for ax, ylabel, title in (
+        (axes[0], "Staleness p95 / run length (ms/s)", "(a)"),
+        (axes[1], "Frame-FIFO discards", "(b)"),
     ):
-        for policy in ORDER:
-            xs, ys = [], []
-            for row in primary:
-                if abs(float(row["offered_load_ratio"]) - 1.5) < 1e-6 and row["policy"] == policy:
-                    xs.append(int(row["frame_capacity"]))
-                    ys.append(float(row[metric]))
-            ax.plot(xs, ys, marker="o", color=COLOR[policy], label=LABEL[policy])
-        ax.set_xlabel("FIFO capacity")
+        ax.set_xticks([8, 16, 32])
+        ax.set_xlabel("FIFO capacity (packets)")
         ax.set_ylabel(ylabel)
-        ax.set_title("Offered-load ratio 1.5")
-    axes[0].legend(fontsize=7)
-    fig.tight_layout()
-    fig.savefig(FIG / "Fig_E1_capacity.png", dpi=160)
+        ax.set_title(title)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles, labels, loc="lower center", ncol=4, frameon=False,
+        fontsize=7, bbox_to_anchor=(0.5, -0.02),
+    )
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.savefig(FIG / "Fig_E1_capacity.png", dpi=300)
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(6.2, 3.6))
