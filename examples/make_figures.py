@@ -270,119 +270,302 @@ def figure_gui_pair(shots: list[tuple[Path, str]], out: Path) -> Path:
 
 
 def figure_architecture(out: Path) -> Path:
-    """Fig. 1 -- the pipeline, the two source settings, and where counters sit.
+    """Fig. 1 -- the pipeline path, drawn in the plain box-and-arrow style.
 
-    Drawn rather than screenshotted so four facts stay visible: the two FIFOs
-    are separate queues with their own discard counters, the counted unit
-    changes at the parser (datagrams before it, display packets after it),
-    one consumer drains the frame FIFO, and staleness is stamped after the
-    fold. Datagrams other than spectrum and waveform take no frame-FIFO slot
-    and are noted at the parser only.
+    The figure shows only what Section 4.1 states: producer, loopback UDP,
+    the two FIFOs, the parser, one consumer, and the staleness stamp written
+    when the fold finishes. Buffer capacities and per-experiment settings are
+    left to the text.
     """
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-    fig, ax = plt.subplots(figsize=(7.2, 4.0), layout="constrained")
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 63)
+    mono = {"family": "monospace"}
+    fig, ax = plt.subplots(figsize=(10.8, 5.05))
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    ax.set_xlim(0, 1080)
+    ax.set_ylim(505, 0)
     ax.axis("off")
 
-    def box(x, y, w, h, title, lines=(), colour="#f4f6f8", edge="#4a5568"):
+    def box(x, y, w, h, title, sub, colour, edge):
         ax.add_patch(FancyBboxPatch(
-            (x, y), w, h, boxstyle="round,pad=0.5,rounding_size=1.0",
-            facecolor=colour, edgecolor=edge, linewidth=0.9, zorder=2))
-        ax.text(x + w / 2, y + h - 2.6, title, ha="center", va="center",
-                fontsize=7.0, zorder=3)
-        # Below the arrow line that enters each box at y + h - 6.
-        for i, line in enumerate(lines):
-            ax.text(x + w / 2, y + h - 6.9 - 2.5 * i, line, ha="center",
-                    va="center", fontsize=5.8, color="#4a5568", zorder=3)
-        return (x, y, w, h)
+            (x, y), w, h, boxstyle="round,pad=0,rounding_size=12",
+            facecolor=colour, edgecolor=edge, linewidth=1.2, zorder=2))
+        ax.text(x + w / 2, y + h * 0.38, title, ha="center", va="center",
+                fontsize=10.5, zorder=3, **mono)
+        if sub:
+            ax.text(x + w / 2, y + h * 0.79, sub, ha="center", va="center",
+                    fontsize=7.6, color="#4a5568", zorder=3, **mono)
 
     def arrow(p0, p1, colour="#4a5568"):
         ax.add_patch(FancyArrowPatch(
-            p0, p1, arrowstyle="-|>", mutation_scale=9, linewidth=1.0,
+            p0, p1, arrowstyle="-|>", mutation_scale=12, linewidth=1.2,
             color=colour, zorder=1, shrinkA=0, shrinkB=0))
 
-    def tag(x, w, lines, edge, stem=None):
-        """A counter note attached above a box; stem is the box's centre."""
-        stem = x + w / 2 if stem is None else stem
-        ax.plot([stem, stem], [52.0, 53.4], color=edge, lw=0.6,
-                linestyle=(0, (2, 2)), zorder=1)
-        ax.add_patch(FancyBboxPatch(
-            (x, 53.4), w, 5.6, boxstyle="round,pad=0.3,rounding_size=0.8",
-            facecolor="white", edgecolor=edge, linewidth=0.6,
-            linestyle=(0, (3, 2)), zorder=2))
-        for i, line in enumerate(lines):
-            ax.text(x + w / 2, 57.4 - 2.3 * i, line, ha="center", va="center",
-                    fontsize=5.3, color="#5b6472", zorder=3)
+    top, height = 77.0, 108.0
+    box(20, top, 137, height, "producer", "independent process",
+        "#f4f6f8", "#4a5568")
+    box(262, top, 168, height, "source FIFO", "incoming datagrams",
+        "#fdf1e7", "#c1440e")
+    box(494, top, 145, height, "parser", "validates datagrams",
+        "#f4f6f8", "#4a5568")
+    box(692, top, 169, height, "frame FIFO", "spectrum and waveform",
+        "#fdf1e7", "#c1440e")
 
-    top, height = 40.0, 12.0
-    producer = box(1, top, 12, height, "producer", ["separate process"])
-    source = box(20, top, 26, height, "source FIFO", [
-        "3000-datagram matrix: same policy, 4096",
-        "30 s matrix: drop-oldest, 64",
-    ], colour="#fdf1e7", edge="#c1440e")
-    parser = box(50, top, 18, height, "parser", ["validate + type",
-                                               "datagrams in, packets out"])
-    fifo = box(73, top, 24, height, "frame FIFO", [
-        "policy under test",
-        "capacity C = 8, 16, or 32 packets",
-    ], colour="#fdf1e7", edge="#c1440e")
+    arrow((157, 131), (261, 131))
+    ax.text(209, 113, "UDP", ha="center", va="center", fontsize=7.6,
+            color="#4a5568", **mono)
+    ax.text(209, 152, "loopback", ha="center", va="center", fontsize=7.6,
+            color="#4a5568", **mono)
+    arrow((430, 131), (493, 131))
+    arrow((639, 131), (691, 131))
 
-    arrow((producer[0] + producer[2], top + 6), (source[0], top + 6))
-    ax.text(17, top + 8.0, "UDP", ha="center", va="bottom", fontsize=5.6,
-            color="#4a5568")
-    ax.text(16.5, top + 4.2, "loopback", ha="center", va="top", fontsize=5.2,
-            color="#4a5568")
-    ax.text(16.5, top - 1.2, "sent $-$ received\n= UDP loss", ha="center",
-            va="top", fontsize=5.2, color="#5b6472")
-    arrow((source[0] + source[2], top + 6), (parser[0], top + 6))
-    arrow((parser[0] + parser[2], top + 6), (fifo[0], top + 6))
-    tag(source[0], source[2], [
-        "source_dropped · source_block_timeout",
-        "source_hard_cap  (datagrams)",
-    ], "#c1440e")
-    tag(parser[0] - 2.5, parser[2] + 5, [
-        "spectrum + waveform: one slot each",
-        "other datagrams: no slot",
-    ], "#4a5568", stem=parser[0] + parser[2] / 2)
-    tag(fifo[0], fifo[2], [
-        "frame_dropped · frame_block_timeout",
-        "frame_hard_cap  (display packets)",
-    ], "#c1440e")
+    # Conservation chain: one dashed line with the four counting points.
+    ax.text(27, 210, "conservation chain: a run whose chain does not close "
+            "is reported broken", ha="left", va="center", fontsize=7.6,
+            color="#4a5568", **mono)
+    ax.plot([30, 852], [230, 230], color="#8a94a3", lw=0.9,
+            linestyle=(0, (3, 3)), zorder=1)
+    for x, label in ((94, "sent"), (337, "received"), (566, "parsed"),
+                     (776, "displayed")):
+        ax.plot([x, x], [224, 236], color="#8a94a3", lw=0.9, zorder=1)
+        ax.text(x, 250, label, ha="center", va="center", fontsize=7.6,
+                color="#4a5568", **mono)
 
-    # One consumer drains the frame FIFO; the dashboard reads a cached copy.
-    consumer = box(30, 9, 26, 15, "consumer (only reader)", [
-        "drain, then fold into the view",
-        "injected service time per tick",
-    ], colour="#eaf2f8", edge="#1b6ca8")
-    dashboard = box(62, 9, 28, 15, "dashboard", [
-        "when enabled, reads a",
-        "cached copy of the view",
-    ], colour="#eef5ee", edge="#2e7d32")
-    ax.plot([fifo[0] + 5, fifo[0] + 5, consumer[0] + 5],
-            [top, 31.5, 31.5], color="#4a5568", lw=1.0, zorder=1)
-    arrow((consumer[0] + 5, 31.5), (consumer[0] + 5, consumer[1] + consumer[3]))
-    arrow((consumer[0] + consumer[2], consumer[1] + 7.5),
-          (dashboard[0], dashboard[1] + 7.5))
+    # One consumer drains the frame FIFO; a later reader sees the same batch.
+    arrow((772, 186), (703, 308))
+    box(577, 311, 243, 120, "consumer", "one drain of the FIFO",
+        "#eaf2f8", "#1b6ca8")
+    arrow((820, 371), (849, 371))
+    box(850, 311, 200, 120, "detector", "same batch, after stamp",
+        "#eef5ee", "#2e7d32")
+    ax.text(698, 457, "staleness stamped when the fold finishes",
+            ha="center", va="center", fontsize=8.0, color="#1b6ca8", **mono)
 
-    ax.text(consumer[0] + consumer[2] / 2, 5.0,
-            "staleness stamped when the fold finishes",
-            ha="center", va="center", fontsize=6.0, color="#1b6ca8")
-    ax.text(50, 1.2,
-            "Frame-chain identity: in = displayed + discards + shutdown "
-            "discards + residual occupancy. A run that does not close is "
-            "excluded.",
-            ha="center", va="center", fontsize=5.4, color="#5b6472")
-
-    ax.text(50, 61.0,
-            "StreamViz pipeline: where loss is counted and freshness is stamped",
-            ha="center", va="center", fontsize=8.0)
+    ax.text(540, 42, "StreamViz: the path from producer to display",
+            ha="center", va="center", fontsize=11.5, **mono)
 
     path = out / "fig1_architecture.png"
-    fig.savefig(path, dpi=400)
-    # Vector copy for the manuscript; line art stays sharp at any print size.
+    fig.savefig(path, dpi=200)
     fig.savefig(path.with_suffix(".pdf"))
+    plt.close(fig)
+    return path
+
+
+def figure_ratio_panels(root: Path, out: Path) -> Path:
+    """Four panels of post-fold staleness p95 for the E1 family of batches.
+
+    (a) record 100 against the offered-load ratio at capacity 8 (E1),
+    (b) GW150914 against the ratio at capacity 8 (the E1 subset),
+    (c) record 100 against capacity at a fixed 11.776 Mbit/s (E1-B),
+    (d) frame-FIFO discards against staleness for every E1 cell on record 100.
+
+    Sources: ``measurements/ist/E1_rate_capacity/summary.csv`` (cell medians
+    and ranges) and the raw JSON of ``measurements/ist/E1B_fixed_rate/raw``.
+    The vertical axis is logarithmic, because the drop policies sit at a few
+    milliseconds and block reaches several hundred.
+    """
+    import csv
+    import statistics
+
+    import numpy as np
+
+    order = ["drop_oldest", "drop_newest", "block", "unbounded"]
+    summary_path = root / "measurements" / "ist" / "E1_rate_capacity" / "summary.csv"
+    with summary_path.open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+
+    def series(dataset, metric):
+        for policy in order:
+            cells = [r for r in rows if r["dataset"] == dataset and r["policy"] == policy]
+            cells.sort(key=lambda r: float(r["offered_load_ratio"]))
+            yield policy, cells, metric
+
+    # E1-B: medians of the three executions in each cell.
+    raw_dir = root / "measurements" / "ist" / "E1B_fixed_rate" / "raw"
+    fixed = {p: {} for p in order}
+    for path in raw_dir.glob("*.json"):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        policy, capacity = record["policy"], int(record["frame_capacity"])
+        fixed[policy].setdefault(capacity, []).append(record)
+    fixed_x, fixed_lo, fixed_hi = [], None, None
+    for policy in order:
+        capacities = sorted(fixed[policy])
+        if not fixed_x:
+            fixed_x = capacities
+            fixed_lo = [min(r["latency"]["staleness_p95_ms"] for r in fixed[policy][c]) for c in capacities]
+            fixed_hi = [max(r["latency"]["staleness_p95_ms"] for r in fixed[policy][c]) for c in capacities]
+        assert capacities == fixed_x, (policy, capacities)
+    fixed_med = {
+        p: [statistics.median(r["latency"]["staleness_p95_ms"] for r in fixed[p][c]) for c in fixed_x]
+        for p in order
+    }
+    # cross-check against the values printed in the paper (Table 8 of the
+    # previous layout): staleness / frame-FIFO discards at 8, 16, 32 packets.
+    expected = {
+        "drop_oldest": [4.0, 5.0, 5.0], "drop_newest": [14.35, 5.0, 5.0],
+        "block": [903.5, 20.0, 5.0], "unbounded": [5.0, 5.0, 5.0],
+    }
+    for policy, values in expected.items():
+        assert fixed_med[policy] == values, (policy, fixed_med[policy])
+
+    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.0))
+    for ax, dataset, letter, title in (
+        (axes[0][0], "mitdb", "(a)", "Record 100, capacity 8"),
+        (axes[0][1], "gwosc", "(b)", "GW150914, capacity 8"),
+    ):
+        for policy, cells, _ in series(dataset, "staleness_p95_median"):
+            xs = [float(r["offered_load_ratio"]) for r in cells]
+            ys = [float(r["staleness_p95_median"]) for r in cells]
+            lo = [y - float(r["staleness_p95_min"]) for y, r in zip(ys, cells)]
+            hi = [float(r["staleness_p95_max"]) - y for y, r in zip(ys, cells)]
+            st = STYLE[policy]
+            ax.errorbar(xs, ys, yerr=[lo, hi], color=st["color"], marker=st["marker"],
+                        ls=st["ls"], ms=4, lw=1.0, capsize=2, elinewidth=0.8)
+        ax.set_yscale("log")
+        ax.set_xticks([0.5, 1.0, 1.5, 2.0, 2.5, 3.0])
+        ax.set_xticklabels(["0.5", "1", "1.5", "2", "2.5", "3"])
+        ax.set_xlabel("Offered-load ratio")
+        ax.set_title(f"{letter} {title}")
+
+    ax = axes[1][0]
+    for policy, values in fixed_med.items():
+        st = STYLE[policy]
+        ax.plot(fixed_x, values, color=st["color"], marker=st["marker"], ls=st["ls"], ms=4, lw=1.0)
+    ax.set_yscale("log")
+    ax.set_xticks(fixed_x)
+    ax.set_xticklabels([str(c) for c in fixed_x])
+    def implied(value):
+        values = np.asarray(value, dtype=float)
+        out = np.full_like(values, np.nan)
+        np.divide(16.0, values, out=out, where=values != 0)
+        return out
+
+    sec = ax.secondary_xaxis("top", functions=(implied, implied))
+    sec.set_xticks([16 / c for c in fixed_x])
+    sec.set_xticklabels([f"{16 / c:g}" for c in fixed_x])
+    sec.set_xlabel("Implied ratio")
+    sec.tick_params(labelsize=7)
+    ax.set_xlabel("Frame-FIFO capacity (packets)")
+    ax.set_title("(c) Record 100 at a fixed 11.776 Mbit/s")
+
+    ax = axes[1][1]
+    for policy, cells, _ in series("mitdb", "discard_median"):
+        st = STYLE[policy]
+        ax.scatter([float(r["discard_median"]) for r in cells],
+                   [float(r["staleness_p95_median"]) for r in cells],
+                   s=18, color=st["color"], marker=st["marker"])
+    ax.set_yscale("log")
+    ax.set_xlabel("Frame-FIFO discards (median)")
+    ax.set_title("(d) Every E1 cell on record 100")
+
+    for ax in (axes[0][0], axes[1][0]):
+        ax.set_ylabel("Post-fold staleness p95 (ms)")
+    axes[1][1].set_ylabel("Post-fold staleness p95 (ms)")
+
+    handles = [plt.Line2D([], [], color=STYLE[p]["color"], marker=STYLE[p]["marker"],
+                          ls=STYLE[p]["ls"], ms=4, lw=1.0, label=STYLE[p]["label"]) for p in order]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
+               bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    path = out / "fig_ratio_panels.png"
+    fig.savefig(path, dpi=400)
+    plt.close(fig)
+    return path
+
+
+def figure_budget_panels(payload: dict, out: Path) -> Path:
+    """Four panels of the budget sweep (E1 with the tick varied, 8 Mbit/s, 8 packets).
+
+    (a) post-fold staleness p95 against the injected budget, record 100,
+    (b) the same on GW150914,
+    (c) at 80 ms, p95 age of the discarded packets against post-fold staleness,
+    (d) packets folded per frame against the budget, record 100.
+
+    Source: ``measurements/ist/budget_rerun/policy_ablation.json``. Medians of
+    three executions; error bars are their ranges. Panels (a), (b) and (c) use
+    logarithmic axes.
+    """
+    delays = _delays(payload)
+    longest = max(delays)
+    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.0))
+
+    for ax, dataset, letter, title in (
+        (axes[0][0], "mitdb", "(a)", "Record 100"),
+        (axes[0][1], "gwosc", "(b)", "GW150914"),
+    ):
+        for policy in POLICIES:
+            xs, meds, lo, hi = [], [], [], []
+            for d in delays:
+                cell = _cell(payload, dataset, policy, d)
+                if cell is None:
+                    continue
+                s = cell["latency.staleness_p95_ms"]
+                xs.append(d)
+                meds.append(s["median"])
+                lo.append(s["median"] - s["min"])
+                hi.append(s["max"] - s["median"])
+            st = STYLE[policy]
+            ax.errorbar(xs, meds, yerr=[lo, hi], color=st["color"], marker=st["marker"],
+                        ls=st["ls"], ms=4, lw=1.0, capsize=2, elinewidth=0.8)
+        ax.set_yscale("log")
+        ax.set_xticks(delays)
+        ax.set_xlabel("Injected budget (ms)")
+        ax.set_title(f"{letter} {title}")
+
+    # (c) discarded age against staleness at the longest tick. Colour is the
+    # policy, the marker is the recording. A policy that discards nothing has
+    # no discarded age and is not plotted.
+    ax = axes[1][0]
+    for dataset, marker in (("mitdb", "o"), ("gwosc", "x")):
+        for policy in POLICIES:
+            cell = _cell(payload, dataset, policy, longest)
+            if cell is None:
+                continue
+            y = cell["discard.dropped_age_ms_p95"]["median"]
+            if y <= 0:
+                continue
+            ax.plot(cell["latency.staleness_p95_ms"]["median"], y, marker=marker,
+                    color=STYLE[policy]["color"], ms=5, mew=1.1, ls="none")
+    lim = (3.0, 4000.0)
+    ax.plot(lim, lim, color="#999999", lw=0.8, ls="--", zorder=0)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlim(*lim)
+    ax.set_ylim(1.5, 4000.0)
+    ax.set_xlabel("Post-fold staleness p95 (ms)")
+    ax.set_title(f"(c) At {longest:g} ms")
+    ax.plot([], [], "o", color="#444444", ms=5, ls="none", label="record 100")
+    ax.plot([], [], "x", color="#444444", ms=5, mew=1.1, ls="none", label="GW150914")
+    ax.plot([], [], color="#999999", lw=0.8, ls="--", label="equal ages")
+    ax.legend(loc="upper left", frameon=False, fontsize=6.5)
+
+    ax = axes[1][1]
+    for policy in POLICIES:
+        xs, ys = [], []
+        for d in delays:
+            cell = _cell(payload, "mitdb", policy, d)
+            if cell is None:
+                continue
+            xs.append(d)
+            ys.append(cell["frame.packets_per_frame"])
+        st = STYLE[policy]
+        ax.plot(xs, ys, color=st["color"], marker=st["marker"], ls=st["ls"], ms=4, lw=1.0)
+    ax.set_xticks(delays)
+    ax.set_xlabel("Injected budget (ms)")
+    ax.set_title("(d) Record 100")
+
+    axes[0][0].set_ylabel("Post-fold staleness p95 (ms)")
+    axes[0][1].set_ylabel("Post-fold staleness p95 (ms)")
+    axes[1][0].set_ylabel("Age of discarded packets, p95 (ms)")
+    axes[1][1].set_ylabel("Packets folded per frame")
+
+    handles = [plt.Line2D([], [], color=STYLE[p]["color"], marker=STYLE[p]["marker"],
+                          ls=STYLE[p]["ls"], ms=4, lw=1.0, label=STYLE[p]["label"]) for p in POLICIES]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
+               bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    path = out / "fig_budget_panels.png"
+    fig.savefig(path, dpi=400)
     plt.close(fig)
     return path
 

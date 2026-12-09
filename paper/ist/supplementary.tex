@@ -92,6 +92,16 @@ Ratio & $C$ & Drop-oldest & Drop-newest & Block & Capped-growth \\
 \end{tabular}
 \end{center}
 
+\par\medskip
+\noindent\begin{minipage}{\textwidth}
+\centering
+\refstepcounter{figure}%
+\includegraphics[width=0.6\textwidth]{Fig_E1_capacity.png}
+\par\smallskip
+\noindent\textbf{Figure~\thefigure.} Record 100 at nominal ratio 1.5 in Table~\ref{tab:s1}. (a)~Post-fold staleness p95 divided by run length. Block stays near 330\,ms/s at all three capacities. (b)~Frame-FIFO discards. Each marker is the median of three executions. Run lengths are 2.5, 1.25, and 0.625\,s.\label{fig:s-capacity}
+\end{minipage}
+\par\medskip
+
 \section{Fixed arrival rate}
 \label{sec:s2}
 
@@ -124,6 +134,29 @@ Capacity (packets) & Policy & Staleness p95 & FIFO discards \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\section{Budget sweep}
+\label{sec:s-budget}
+
+Table~\ref{tab:s-budget} is the budget sweep of the main text.
+The link is 8\,Mbit/s and the frame FIFO holds 8 packets.
+Each cell is the median of three executions.
+
+\stab{Budget sweep on record 100 at 8\,Mbit/s and 8 packets.}{tab:s-budget}
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Injected budget (ms) & Drop-oldest & Drop-newest & Block & Capped-growth & \shortstack[r]{Capped-growth\\packets per frame} \\
+\midrule
+20 & 5.0 / 402   & 10.0 / 404   & 715.5 / 380   & 5.0 / 0 & 10.9 \\
+40 & 5.0 / 945   & 30.0 / 946   & 1659.6 / 932  & 6.0 / 0 & 21.7 \\
+80 & 5.0 / 1212  & 70.0 / 1213  & 2125.8 / 1204 & 7.0 / 0 & 42.7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\par\smallskip
+{\footnotesize Post-fold staleness p95 in milliseconds, then frame-FIFO discards. The last column is the median number of packets folded per frame under capped-growth. Every block discard follows a block timeout, and capped-growth recorded no hard-cap discard.\par}
 
 \section{Burst seeds}
 \label{sec:s3}
@@ -192,6 +225,7 @@ poll 8\,Hz & capped-growth (50$\times$) & 5.0 [5.0, 6.0] & 0 [0, 0] & 0.203 & 47
 
 The main text gives the repository address.
 This section names the files that correspond to the reported runs.
+In the code, the policy called capped-growth in the main text is selected by the identifier \texttt{unbounded}, and that is also its stored policy name.
 The metadata of E1, E1-B, E2, E2-B, and E3 records the git head below, together with 23 dirty files.
 
 \noindent\texttt{aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929}
@@ -218,8 +252,8 @@ E2-B & \path{experiments/ist/run_e2b.py} & \path{measurements/ist/E2B_burst_prof
 E3 & \path{experiments/ist/run_e3.py} & \path{measurements/ist/E3_observer_effect/raw/} \\
 Budget & \path{examples/run_policy_ablation.py} & \path{measurements/ist/budget_rerun/policy_ablation.json} \\
 Burst figure & \path{examples/run_extreme_scenario.py} & \path{measurements/ist/burst_rerun/extreme_scenario.json} \\
-E1C & \path{experiments/ist/run_e1_fixed.py} & \path{measurements/ist/E1C_fixed_duration/raw/} \\
-Oracle & \path{experiments/ist/run_e4.py} & \path{measurements/ist/E4_measurement_validation/oracle_results.json} \\
+E1-C & \path{experiments/ist/run_e1_fixed.py} & \path{measurements/ist/E1C_fixed_duration/raw/} \\
+E4 & \path{experiments/ist/run_e4.py} & \path{measurements/ist/E4_measurement_validation/oracle_results.json} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -230,8 +264,7 @@ The 30\,s medians are taken from the raw records in \path{measurements/ist/E1C_f
 The budget and burst figures are drawn by \path{examples/make_figures.py}.
 The E2 seed-11 median and the burst-figure median come from the two files above.
 They are separate executions and are left as separate records.
-The address in the main text is \url{https://www.github.com/tyrone1979/stream-viz}.
-That host redirects to \url{https://github.com/tyrone1979/stream-viz}.
+The address in the main text is \url{https://github.com/tyrone1979/stream-viz}.
 The budget file records \path{seconds_per_run} as 30.0.
 Each of its 72 executions sent 3000 datagrams and lasted 3.26--3.37\,s.
 The six digests recorded for E1--E3, each printed in full, are:
