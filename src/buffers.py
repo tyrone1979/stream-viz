@@ -102,6 +102,7 @@ class BoundedFIFO(Generic[T]):
         self.dropped = 0
         self.dropped_block_timeout = 0
         self.dropped_hard_cap = 0
+        self.max_occupancy = 0
         self.dropped_age = LatencyMeter(capacity=20_000)
 
     # -- internals ---------------------------------------------------------
@@ -114,6 +115,11 @@ class BoundedFIFO(Generic[T]):
         if self.age_fn is not None:
             self.dropped_age.add(self.age_fn(item))
 
+    def _note_occupancy(self) -> None:
+        n = len(self._items)
+        if n > self.max_occupancy:
+            self.max_occupancy = n
+
     # -- producer side -----------------------------------------------------
     def push(self, item: T) -> bool:
         """Append one item; return True when the buffer is at capacity."""
@@ -123,6 +129,7 @@ class BoundedFIFO(Generic[T]):
             if (self.policy is OverflowPolicy.DROP_NEWEST
                     and len(self._items) >= self.capacity):
                 self._record_drop(item)
+                self._note_occupancy()
                 return True
 
             if self.policy is OverflowPolicy.BLOCK:
@@ -134,6 +141,7 @@ class BoundedFIFO(Generic[T]):
                         # wedge the receiver thread and make shutdown hang.
                         self._record_drop(item)
                         self.dropped_block_timeout += 1
+                        self._note_occupancy()
                         return True
                     started = time.perf_counter()
                     self._cond.wait(min(0.05, max(0.001, self.block_budget - waited)))
@@ -145,6 +153,7 @@ class BoundedFIFO(Generic[T]):
                 if self.policy is OverflowPolicy.UNBOUNDED:
                     self.dropped_hard_cap += 1
                 self._record_drop(victim)
+            self._note_occupancy()
             return len(self._items) >= self.capacity
 
     def push_many(self, items: List[T]) -> bool:
@@ -180,5 +189,6 @@ class BoundedFIFO(Generic[T]):
             "dropped_block_timeout": self.dropped_block_timeout,
             "dropped_hard_cap": self.dropped_hard_cap,
             "occupancy": occupancy,
+            "max_occupancy": self.max_occupancy,
             "dropped_age_ms": self.dropped_age.snapshot(),
         }

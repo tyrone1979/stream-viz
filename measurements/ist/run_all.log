@@ -1,0 +1,942 @@
+Dataset : GWTC-1 GW150914 strain (4 kHz R1, 32 s) (Gravitational-wave astronomy / astrophysics)
+License : Creative Commons Attribution 4.0 International (CC BY 4.0)
+DOI     : 10.7935/82H3-HH23
+Source  : https://gwosc.org/eventapi/json/GWTC-1-confident/GW150914/v3
+Target  : /home/zhaolei/stream-viz/data/gwosc
+
+[fetch]   https://gwosc.org/eventapi/json/GWTC-1-confident/GW150914/v3/H-H1_GWOSC_4KHZ_R1-1126259447-32.txt.gz
+[ok] H-H1_GWOSC_4KHZ_R1-1126259447-32.txt.gz: 1286320 bytes, sha256=fefe8717306109460b6c9cff74da6beb9e80ee624824b4b09bdd2c54ce9b4dfc
+[fetch]   https://gwosc.org/eventapi/json/GWTC-1-confident/GW150914/v3/L-L1_GWOSC_4KHZ_R1-1126259447-32.txt.gz
+[ok] L-L1_GWOSC_4KHZ_R1-1126259447-32.txt.gz: 1219514 bytes, sha256=43d30a710d6ed4a8f27d13f45182f3825cbe99f87287b518618c8ff0e25e0d7c
+
+Verified files:
+  H-H1_GWOSC_4KHZ_R1-1126259447-32.txt.gz  fefe8717306109460b6c9cff74da6beb9e80ee624824b4b09bdd2c54ce9b4dfc
+  L-L1_GWOSC_4KHZ_R1-1126259447-32.txt.gz  43d30a710d6ed4a8f27d13f45182f3825cbe99f87287b518618c8ff0e25e0d7c
+
+Cite this dataset in any publication using these measurements:
+  Abbott R, et al. (LIGO Scientific Collaboration and Virgo Collaboration). Open data from the first and second observing runs of Advanced LIGO and Advanced Virgo. SoftwareX. 2021;13:100658. doi:10.1016/j.softx.2021.100658. Dataset DOI 10.7935/82H3-HH23.
+  https://doi.org/10.7935/82H3-HH23
+  This research has made use of data obtained from the Gravitational Wave Open Science Center (gwosc.org), a service of the LIGO Scientific Collaboration, the Virgo Collaboration and KAGRA. Cite DOI 10.7935/82H3-HH23 and Abbott et al. (2021), SoftwareX 13:100658.
+
+========================================================================
+
+Dataset : MIT-BIH Arrhythmia Database (Biomedical / electrophysiology)
+License : Open Data Commons Attribution License v1.0 (ODC-By 1.0)
+DOI     : 10.13026/C2F305
+Source  : https://physionet.org/files/mitdb/1.0.0/
+Target  : /home/zhaolei/stream-viz/data/mitdb
+
+[fetch]   https://physionet.org/files/mitdb/1.0.0/100.hea
+[ok] 100.hea: 143 bytes, sha256=60ebc904c7bf3e04d142638d3fd5c903e8dc9f10f1ea3264e07926aa089ee75e
+[fetch]   https://physionet.org/files/mitdb/1.0.0/100.dat
+[ok] 100.dat: 1950000 bytes, sha256=b2ea3c250e56e48f4b7b90697832b8ecd1afa1e0bb31f2dcfea4ed6e1075a639
+[fetch]   https://physionet.org/files/mitdb/1.0.0/100.atr
+[ok] 100.atr: 4558 bytes, sha256=8d8a5349fb16638ebbf649f1779d12e96d91b736b2aafe59db43719ae583d471
+
+Verified files:
+  100.hea  60ebc904c7bf3e04d142638d3fd5c903e8dc9f10f1ea3264e07926aa089ee75e
+  100.dat  b2ea3c250e56e48f4b7b90697832b8ecd1afa1e0bb31f2dcfea4ed6e1075a639
+
+Cite this dataset in any publication using these measurements:
+  Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database. IEEE Engineering in Medicine and Biology Magazine. 2001;20(3):45-50.
+  https://doi.org/10.13026/C2F305
+  Cite Moody & Mark (2001) and DOI 10.13026/C2F305 in any figure caption using this record.
+wrote 84 rows to /home/zhaolei/stream-viz/research/ist_migration/baseline_inventory.csv
+E4 77 passed, 0 failed
+baseline mitdb drop_oldest 8.0 Mbit/s 20.0 ms
+baseline mitdb block 8.0 Mbit/s 20.0 ms
+# Baseline verification subset
+
+Two archived cells were run once with `examples/run_policy_ablation.py`. The archived `measurements/policy_ablation.json` was not modified.
+
+| Cell | Fresh staleness p95 | Archived rep 1 | Fresh frame discards | Archived | Chain |
+| --- | --- | --- | --- | --- | --- |
+| mitdb drop_oldest 8.0 Mbit/s 20.0 ms | 5.0 | 22.0 | 404 | 767 | closed |
+| mitdb block 8.0 Mbit/s 20.0 ms | 711.05 | 1374.75 | 384 | 748 | closed |
+
+E1 planned runs: 288 | tick 20.0 ms | avg packet 920.0 B
+[1/288] mitdb ratio 0.50 cap 8 drop_oldest rep 1 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[2/288] mitdb ratio 0.50 cap 8 drop_oldest rep 2 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[3/288] mitdb ratio 0.50 cap 8 drop_oldest rep 3 | 2.944 Mbit/s
+    stale p95 9.4 ms | frame discards 0 | chain ok
+[4/288] mitdb ratio 0.50 cap 8 drop_newest rep 1 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[5/288] mitdb ratio 0.50 cap 8 drop_newest rep 2 | 2.944 Mbit/s
+    stale p95 10.0 ms | frame discards 0 | chain ok
+[6/288] mitdb ratio 0.50 cap 8 drop_newest rep 3 | 2.944 Mbit/s
+    stale p95 10.0 ms | frame discards 0 | chain ok
+[7/288] mitdb ratio 0.50 cap 8 block rep 1 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[8/288] mitdb ratio 0.50 cap 8 block rep 2 | 2.944 Mbit/s
+    stale p95 10.0 ms | frame discards 0 | chain ok
+[9/288] mitdb ratio 0.50 cap 8 block rep 3 | 2.944 Mbit/s
+    stale p95 10.0 ms | frame discards 0 | chain ok
+[10/288] mitdb ratio 0.50 cap 8 unbounded rep 1 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[11/288] mitdb ratio 0.50 cap 8 unbounded rep 2 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[12/288] mitdb ratio 0.50 cap 8 unbounded rep 3 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[13/288] mitdb ratio 0.50 cap 16 drop_oldest rep 1 | 5.888 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[14/288] mitdb ratio 0.50 cap 16 drop_oldest rep 2 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[15/288] mitdb ratio 0.50 cap 16 drop_oldest rep 3 | 5.888 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[16/288] mitdb ratio 0.50 cap 16 drop_newest rep 1 | 5.888 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[17/288] mitdb ratio 0.50 cap 16 drop_newest rep 2 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[18/288] mitdb ratio 0.50 cap 16 drop_newest rep 3 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[19/288] mitdb ratio 0.50 cap 16 block rep 1 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[20/288] mitdb ratio 0.50 cap 16 block rep 2 | 5.888 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[21/288] mitdb ratio 0.50 cap 16 block rep 3 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[22/288] mitdb ratio 0.50 cap 16 unbounded rep 1 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[23/288] mitdb ratio 0.50 cap 16 unbounded rep 2 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[24/288] mitdb ratio 0.50 cap 16 unbounded rep 3 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[25/288] mitdb ratio 0.50 cap 32 drop_oldest rep 1 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[26/288] mitdb ratio 0.50 cap 32 drop_oldest rep 2 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[27/288] mitdb ratio 0.50 cap 32 drop_oldest rep 3 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[28/288] mitdb ratio 0.50 cap 32 drop_newest rep 1 | 11.776 Mbit/s
+    stale p95 4.0 ms | frame discards 0 | chain ok
+[29/288] mitdb ratio 0.50 cap 32 drop_newest rep 2 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[30/288] mitdb ratio 0.50 cap 32 drop_newest rep 3 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[31/288] mitdb ratio 0.50 cap 32 block rep 1 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[32/288] mitdb ratio 0.50 cap 32 block rep 2 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[33/288] mitdb ratio 0.50 cap 32 block rep 3 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[34/288] mitdb ratio 0.50 cap 32 unbounded rep 1 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[35/288] mitdb ratio 0.50 cap 32 unbounded rep 2 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[36/288] mitdb ratio 0.50 cap 32 unbounded rep 3 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[37/288] mitdb ratio 0.80 cap 8 drop_oldest rep 1 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[38/288] mitdb ratio 0.80 cap 8 drop_oldest rep 2 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[39/288] mitdb ratio 0.80 cap 8 drop_oldest rep 3 | 4.710 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[40/288] mitdb ratio 0.80 cap 8 drop_newest rep 1 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[41/288] mitdb ratio 0.80 cap 8 drop_newest rep 2 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[42/288] mitdb ratio 0.80 cap 8 drop_newest rep 3 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[43/288] mitdb ratio 0.80 cap 8 block rep 1 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[44/288] mitdb ratio 0.80 cap 8 block rep 2 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[45/288] mitdb ratio 0.80 cap 8 block rep 3 | 4.710 Mbit/s
+    stale p95 7.0 ms | frame discards 0 | chain ok
+[46/288] mitdb ratio 0.80 cap 8 unbounded rep 1 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[47/288] mitdb ratio 0.80 cap 8 unbounded rep 2 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[48/288] mitdb ratio 0.80 cap 8 unbounded rep 3 | 4.710 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[49/288] mitdb ratio 0.80 cap 16 drop_oldest rep 1 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[50/288] mitdb ratio 0.80 cap 16 drop_oldest rep 2 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[51/288] mitdb ratio 0.80 cap 16 drop_oldest rep 3 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[52/288] mitdb ratio 0.80 cap 16 drop_newest rep 1 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[53/288] mitdb ratio 0.80 cap 16 drop_newest rep 2 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[54/288] mitdb ratio 0.80 cap 16 drop_newest rep 3 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[55/288] mitdb ratio 0.80 cap 16 block rep 1 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[56/288] mitdb ratio 0.80 cap 16 block rep 2 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[57/288] mitdb ratio 0.80 cap 16 block rep 3 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[58/288] mitdb ratio 0.80 cap 16 unbounded rep 1 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[59/288] mitdb ratio 0.80 cap 16 unbounded rep 2 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[60/288] mitdb ratio 0.80 cap 16 unbounded rep 3 | 9.421 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[61/288] mitdb ratio 0.80 cap 32 drop_oldest rep 1 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[62/288] mitdb ratio 0.80 cap 32 drop_oldest rep 2 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[63/288] mitdb ratio 0.80 cap 32 drop_oldest rep 3 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[64/288] mitdb ratio 0.80 cap 32 drop_newest rep 1 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[65/288] mitdb ratio 0.80 cap 32 drop_newest rep 2 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[66/288] mitdb ratio 0.80 cap 32 drop_newest rep 3 | 18.842 Mbit/s
+    stale p95 5.1 ms | frame discards 0 | chain ok
+[67/288] mitdb ratio 0.80 cap 32 block rep 1 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[68/288] mitdb ratio 0.80 cap 32 block rep 2 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[69/288] mitdb ratio 0.80 cap 32 block rep 3 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[70/288] mitdb ratio 0.80 cap 32 unbounded rep 1 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[71/288] mitdb ratio 0.80 cap 32 unbounded rep 2 | 18.842 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[72/288] mitdb ratio 0.80 cap 32 unbounded rep 3 | 18.842 Mbit/s
+    stale p95 5.1 ms | frame discards 0 | chain ok
+[73/288] mitdb ratio 1.00 cap 8 drop_oldest rep 1 | 5.888 Mbit/s
+    stale p95 5.0 ms | frame discards 32 | chain ok
+[74/288] mitdb ratio 1.00 cap 8 drop_oldest rep 2 | 5.888 Mbit/s
+    stale p95 5.0 ms | frame discards 32 | chain ok
+[75/288] mitdb ratio 1.00 cap 8 drop_oldest rep 3 | 5.888 Mbit/s
+    stale p95 5.0 ms | frame discards 38 | chain ok
+[76/288] mitdb ratio 1.00 cap 8 drop_newest rep 1 | 5.888 Mbit/s
+    stale p95 7.0 ms | frame discards 39 | chain ok
+[77/288] mitdb ratio 1.00 cap 8 drop_newest rep 2 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 28 | chain ok
+[78/288] mitdb ratio 1.00 cap 8 drop_newest rep 3 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 34 | chain ok
+[79/288] mitdb ratio 1.00 cap 8 block rep 1 | 5.888 Mbit/s
+    stale p95 36.7 ms | frame discards 0 | chain ok
+[80/288] mitdb ratio 1.00 cap 8 block rep 2 | 5.888 Mbit/s
+    stale p95 35.0 ms | frame discards 0 | chain ok
+[81/288] mitdb ratio 1.00 cap 8 block rep 3 | 5.888 Mbit/s
+    stale p95 36.0 ms | frame discards 0 | chain ok
+[82/288] mitdb ratio 1.00 cap 8 unbounded rep 1 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[83/288] mitdb ratio 1.00 cap 8 unbounded rep 2 | 5.888 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[84/288] mitdb ratio 1.00 cap 8 unbounded rep 3 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[85/288] mitdb ratio 1.00 cap 16 drop_oldest rep 1 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 46 | chain ok
+[86/288] mitdb ratio 1.00 cap 16 drop_oldest rep 2 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 60 | chain ok
+[87/288] mitdb ratio 1.00 cap 16 drop_oldest rep 3 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 62 | chain ok
+[88/288] mitdb ratio 1.00 cap 16 drop_newest rep 1 | 11.776 Mbit/s
+    stale p95 6.0 ms | frame discards 59 | chain ok
+[89/288] mitdb ratio 1.00 cap 16 drop_newest rep 2 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 61 | chain ok
+[90/288] mitdb ratio 1.00 cap 16 drop_newest rep 3 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 58 | chain ok
+[91/288] mitdb ratio 1.00 cap 16 block rep 1 | 11.776 Mbit/s
+    stale p95 19.0 ms | frame discards 0 | chain ok
+[92/288] mitdb ratio 1.00 cap 16 block rep 2 | 11.776 Mbit/s
+    stale p95 20.35 ms | frame discards 0 | chain ok
+[93/288] mitdb ratio 1.00 cap 16 block rep 3 | 11.776 Mbit/s
+    stale p95 20.0 ms | frame discards 0 | chain ok
+[94/288] mitdb ratio 1.00 cap 16 unbounded rep 1 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[95/288] mitdb ratio 1.00 cap 16 unbounded rep 2 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[96/288] mitdb ratio 1.00 cap 16 unbounded rep 3 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[97/288] mitdb ratio 1.00 cap 32 drop_oldest rep 1 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 22 | chain ok
+[98/288] mitdb ratio 1.00 cap 32 drop_oldest rep 2 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 17 | chain ok
+[99/288] mitdb ratio 1.00 cap 32 drop_oldest rep 3 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 20 | chain ok
+[100/288] mitdb ratio 1.00 cap 32 drop_newest rep 1 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 24 | chain ok
+[101/288] mitdb ratio 1.00 cap 32 drop_newest rep 2 | 23.552 Mbit/s
+    stale p95 6.0 ms | frame discards 28 | chain ok
+[102/288] mitdb ratio 1.00 cap 32 drop_newest rep 3 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 24 | chain ok
+[103/288] mitdb ratio 1.00 cap 32 block rep 1 | 23.552 Mbit/s
+    stale p95 11.0 ms | frame discards 0 | chain ok
+[104/288] mitdb ratio 1.00 cap 32 block rep 2 | 23.552 Mbit/s
+    stale p95 12.0 ms | frame discards 0 | chain ok
+[105/288] mitdb ratio 1.00 cap 32 block rep 3 | 23.552 Mbit/s
+    stale p95 13.65 ms | frame discards 0 | chain ok
+[106/288] mitdb ratio 1.00 cap 32 unbounded rep 1 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[107/288] mitdb ratio 1.00 cap 32 unbounded rep 2 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[108/288] mitdb ratio 1.00 cap 32 unbounded rep 3 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[109/288] mitdb ratio 1.25 cap 8 drop_oldest rep 1 | 7.360 Mbit/s
+    stale p95 5.0 ms | frame discards 311 | chain ok
+[110/288] mitdb ratio 1.25 cap 8 drop_oldest rep 2 | 7.360 Mbit/s
+    stale p95 5.55 ms | frame discards 310 | chain ok
+[111/288] mitdb ratio 1.25 cap 8 drop_oldest rep 3 | 7.360 Mbit/s
+    stale p95 5.0 ms | frame discards 308 | chain ok
+[112/288] mitdb ratio 1.25 cap 8 drop_newest rep 1 | 7.360 Mbit/s
+    stale p95 10.0 ms | frame discards 310 | chain ok
+[113/288] mitdb ratio 1.25 cap 8 drop_newest rep 2 | 7.360 Mbit/s
+    stale p95 8.0 ms | frame discards 312 | chain ok
+[114/288] mitdb ratio 1.25 cap 8 drop_newest rep 3 | 7.360 Mbit/s
+    stale p95 9.55 ms | frame discards 310 | chain ok
+[115/288] mitdb ratio 1.25 cap 8 block rep 1 | 7.360 Mbit/s
+    stale p95 595.2 ms | frame discards 289 | chain ok
+[116/288] mitdb ratio 1.25 cap 8 block rep 2 | 7.360 Mbit/s
+    stale p95 598.2 ms | frame discards 284 | chain ok
+[117/288] mitdb ratio 1.25 cap 8 block rep 3 | 7.360 Mbit/s
+    stale p95 594.2 ms | frame discards 284 | chain ok
+[118/288] mitdb ratio 1.25 cap 8 unbounded rep 1 | 7.360 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[119/288] mitdb ratio 1.25 cap 8 unbounded rep 2 | 7.360 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[120/288] mitdb ratio 1.25 cap 8 unbounded rep 3 | 7.360 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[121/288] mitdb ratio 1.25 cap 16 drop_oldest rep 1 | 14.720 Mbit/s
+    stale p95 5.0 ms | frame discards 311 | chain ok
+[122/288] mitdb ratio 1.25 cap 16 drop_oldest rep 2 | 14.720 Mbit/s
+    stale p95 4.3 ms | frame discards 307 | chain ok
+[123/288] mitdb ratio 1.25 cap 16 drop_oldest rep 3 | 14.720 Mbit/s
+    stale p95 4.0 ms | frame discards 311 | chain ok
+[124/288] mitdb ratio 1.25 cap 16 drop_newest rep 1 | 14.720 Mbit/s
+    stale p95 9.0 ms | frame discards 310 | chain ok
+[125/288] mitdb ratio 1.25 cap 16 drop_newest rep 2 | 14.720 Mbit/s
+    stale p95 9.0 ms | frame discards 310 | chain ok
+[126/288] mitdb ratio 1.25 cap 16 drop_newest rep 3 | 14.720 Mbit/s
+    stale p95 9.3 ms | frame discards 309 | chain ok
+[127/288] mitdb ratio 1.25 cap 16 block rep 1 | 14.720 Mbit/s
+    stale p95 303.0 ms | frame discards 262 | chain ok
+[128/288] mitdb ratio 1.25 cap 16 block rep 2 | 14.720 Mbit/s
+    stale p95 298.2 ms | frame discards 272 | chain ok
+[129/288] mitdb ratio 1.25 cap 16 block rep 3 | 14.720 Mbit/s
+    stale p95 296.2 ms | frame discards 268 | chain ok
+[130/288] mitdb ratio 1.25 cap 16 unbounded rep 1 | 14.720 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[131/288] mitdb ratio 1.25 cap 16 unbounded rep 2 | 14.720 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[132/288] mitdb ratio 1.25 cap 16 unbounded rep 3 | 14.720 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[133/288] mitdb ratio 1.25 cap 32 drop_oldest rep 1 | 29.440 Mbit/s
+    stale p95 5.0 ms | frame discards 300 | chain ok
+[134/288] mitdb ratio 1.25 cap 32 drop_oldest rep 2 | 29.440 Mbit/s
+    stale p95 5.0 ms | frame discards 301 | chain ok
+[135/288] mitdb ratio 1.25 cap 32 drop_oldest rep 3 | 29.440 Mbit/s
+    stale p95 5.15 ms | frame discards 308 | chain ok
+[136/288] mitdb ratio 1.25 cap 32 drop_newest rep 1 | 29.440 Mbit/s
+    stale p95 8.0 ms | frame discards 308 | chain ok
+[137/288] mitdb ratio 1.25 cap 32 drop_newest rep 2 | 29.440 Mbit/s
+    stale p95 9.0 ms | frame discards 300 | chain ok
+[138/288] mitdb ratio 1.25 cap 32 drop_newest rep 3 | 29.440 Mbit/s
+    stale p95 9.0 ms | frame discards 304 | chain ok
+[139/288] mitdb ratio 1.25 cap 32 block rep 1 | 29.440 Mbit/s
+    stale p95 151.6 ms | frame discards 228 | chain ok
+[140/288] mitdb ratio 1.25 cap 32 block rep 2 | 29.440 Mbit/s
+    stale p95 155.5 ms | frame discards 211 | chain ok
+[141/288] mitdb ratio 1.25 cap 32 block rep 3 | 29.440 Mbit/s
+    stale p95 150.6 ms | frame discards 228 | chain ok
+[142/288] mitdb ratio 1.25 cap 32 unbounded rep 1 | 29.440 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[143/288] mitdb ratio 1.25 cap 32 unbounded rep 2 | 29.440 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[144/288] mitdb ratio 1.25 cap 32 unbounded rep 3 | 29.440 Mbit/s
+    stale p95 5.15 ms | frame discards 0 | chain ok
+[145/288] mitdb ratio 1.50 cap 8 drop_oldest rep 1 | 8.832 Mbit/s
+    stale p95 5.0 ms | frame discards 505 | chain ok
+[146/288] mitdb ratio 1.50 cap 8 drop_oldest rep 2 | 8.832 Mbit/s
+    stale p95 5.0 ms | frame discards 505 | chain ok
+[147/288] mitdb ratio 1.50 cap 8 drop_oldest rep 3 | 8.832 Mbit/s
+    stale p95 5.0 ms | frame discards 505 | chain ok
+[148/288] mitdb ratio 1.50 cap 8 drop_newest rep 1 | 8.832 Mbit/s
+    stale p95 12.0 ms | frame discards 506 | chain ok
+[149/288] mitdb ratio 1.50 cap 8 drop_newest rep 2 | 8.832 Mbit/s
+    stale p95 12.0 ms | frame discards 504 | chain ok
+[150/288] mitdb ratio 1.50 cap 8 drop_newest rep 3 | 8.832 Mbit/s
+    stale p95 12.0 ms | frame discards 504 | chain ok
+[151/288] mitdb ratio 1.50 cap 8 block rep 1 | 8.832 Mbit/s
+    stale p95 809.4 ms | frame discards 484 | chain ok
+[152/288] mitdb ratio 1.50 cap 8 block rep 2 | 8.832 Mbit/s
+    stale p95 812.4 ms | frame discards 490 | chain ok
+[153/288] mitdb ratio 1.50 cap 8 block rep 3 | 8.832 Mbit/s
+    stale p95 810.6 ms | frame discards 484 | chain ok
+[154/288] mitdb ratio 1.50 cap 8 unbounded rep 1 | 8.832 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[155/288] mitdb ratio 1.50 cap 8 unbounded rep 2 | 8.832 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[156/288] mitdb ratio 1.50 cap 8 unbounded rep 3 | 8.832 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[157/288] mitdb ratio 1.50 cap 16 drop_oldest rep 1 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 502 | chain ok
+[158/288] mitdb ratio 1.50 cap 16 drop_oldest rep 2 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 502 | chain ok
+[159/288] mitdb ratio 1.50 cap 16 drop_oldest rep 3 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 505 | chain ok
+[160/288] mitdb ratio 1.50 cap 16 drop_newest rep 1 | 17.664 Mbit/s
+    stale p95 12.0 ms | frame discards 505 | chain ok
+[161/288] mitdb ratio 1.50 cap 16 drop_newest rep 2 | 17.664 Mbit/s
+    stale p95 12.0 ms | frame discards 504 | chain ok
+[162/288] mitdb ratio 1.50 cap 16 drop_newest rep 3 | 17.664 Mbit/s
+    stale p95 12.0 ms | frame discards 506 | chain ok
+[163/288] mitdb ratio 1.50 cap 16 block rep 1 | 17.664 Mbit/s
+    stale p95 407.3 ms | frame discards 462 | chain ok
+[164/288] mitdb ratio 1.50 cap 16 block rep 2 | 17.664 Mbit/s
+    stale p95 405.4 ms | frame discards 468 | chain ok
+[165/288] mitdb ratio 1.50 cap 16 block rep 3 | 17.664 Mbit/s
+    stale p95 408.3 ms | frame discards 460 | chain ok
+[166/288] mitdb ratio 1.50 cap 16 unbounded rep 1 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[167/288] mitdb ratio 1.50 cap 16 unbounded rep 2 | 17.664 Mbit/s
+    stale p95 4.0 ms | frame discards 0 | chain ok
+[168/288] mitdb ratio 1.50 cap 16 unbounded rep 3 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[169/288] mitdb ratio 1.50 cap 32 drop_oldest rep 1 | 35.328 Mbit/s
+    stale p95 4.45 ms | frame discards 495 | chain ok
+[170/288] mitdb ratio 1.50 cap 32 drop_oldest rep 2 | 35.328 Mbit/s
+    stale p95 4.45 ms | frame discards 502 | chain ok
+[171/288] mitdb ratio 1.50 cap 32 drop_oldest rep 3 | 35.328 Mbit/s
+    stale p95 4.45 ms | frame discards 498 | chain ok
+[172/288] mitdb ratio 1.50 cap 32 drop_newest rep 1 | 35.328 Mbit/s
+    stale p95 11.0 ms | frame discards 495 | chain ok
+[173/288] mitdb ratio 1.50 cap 32 drop_newest rep 2 | 35.328 Mbit/s
+    stale p95 11.0 ms | frame discards 495 | chain ok
+[174/288] mitdb ratio 1.50 cap 32 drop_newest rep 3 | 35.328 Mbit/s
+    stale p95 12.0 ms | frame discards 501 | chain ok
+[175/288] mitdb ratio 1.50 cap 32 block rep 1 | 35.328 Mbit/s
+    stale p95 207.15 ms | frame discards 434 | chain ok
+[176/288] mitdb ratio 1.50 cap 32 block rep 2 | 35.328 Mbit/s
+    stale p95 207.25 ms | frame discards 432 | chain ok
+[177/288] mitdb ratio 1.50 cap 32 block rep 3 | 35.328 Mbit/s
+    stale p95 211.2 ms | frame discards 408 | chain ok
+[178/288] mitdb ratio 1.50 cap 32 unbounded rep 1 | 35.328 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[179/288] mitdb ratio 1.50 cap 32 unbounded rep 2 | 35.328 Mbit/s
+    stale p95 7.0 ms | frame discards 0 | chain ok
+[180/288] mitdb ratio 1.50 cap 32 unbounded rep 3 | 35.328 Mbit/s
+    stale p95 7.0 ms | frame discards 0 | chain ok
+[181/288] mitdb ratio 2.00 cap 8 drop_oldest rep 1 | 11.776 Mbit/s
+    stale p95 4.35 ms | frame discards 752 | chain ok
+[182/288] mitdb ratio 2.00 cap 8 drop_oldest rep 2 | 11.776 Mbit/s
+    stale p95 4.0 ms | frame discards 752 | chain ok
+[183/288] mitdb ratio 2.00 cap 8 drop_oldest rep 3 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 754 | chain ok
+[184/288] mitdb ratio 2.00 cap 8 drop_newest rep 1 | 11.776 Mbit/s
+    stale p95 14.0 ms | frame discards 752 | chain ok
+[185/288] mitdb ratio 2.00 cap 8 drop_newest rep 2 | 11.776 Mbit/s
+    stale p95 15.0 ms | frame discards 754 | chain ok
+[186/288] mitdb ratio 2.00 cap 8 drop_newest rep 3 | 11.776 Mbit/s
+    stale p95 15.0 ms | frame discards 752 | chain ok
+[187/288] mitdb ratio 2.00 cap 8 block rep 1 | 11.776 Mbit/s
+    stale p95 913.5 ms | frame discards 732 | chain ok
+[188/288] mitdb ratio 2.00 cap 8 block rep 2 | 11.776 Mbit/s
+    stale p95 904.5 ms | frame discards 732 | chain ok
+[189/288] mitdb ratio 2.00 cap 8 block rep 3 | 11.776 Mbit/s
+    stale p95 911.3 ms | frame discards 730 | chain ok
+[190/288] mitdb ratio 2.00 cap 8 unbounded rep 1 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[191/288] mitdb ratio 2.00 cap 8 unbounded rep 2 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[192/288] mitdb ratio 2.00 cap 8 unbounded rep 3 | 11.776 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[193/288] mitdb ratio 2.00 cap 16 drop_oldest rep 1 | 23.552 Mbit/s
+    stale p95 4.0 ms | frame discards 748 | chain ok
+[194/288] mitdb ratio 2.00 cap 16 drop_oldest rep 2 | 23.552 Mbit/s
+    stale p95 4.65 ms | frame discards 746 | chain ok
+[195/288] mitdb ratio 2.00 cap 16 drop_oldest rep 3 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 748 | chain ok
+[196/288] mitdb ratio 2.00 cap 16 drop_newest rep 1 | 23.552 Mbit/s
+    stale p95 15.0 ms | frame discards 748 | chain ok
+[197/288] mitdb ratio 2.00 cap 16 drop_newest rep 2 | 23.552 Mbit/s
+    stale p95 14.65 ms | frame discards 749 | chain ok
+[198/288] mitdb ratio 2.00 cap 16 drop_newest rep 3 | 23.552 Mbit/s
+    stale p95 15.0 ms | frame discards 748 | chain ok
+[199/288] mitdb ratio 2.00 cap 16 block rep 1 | 23.552 Mbit/s
+    stale p95 452.0 ms | frame discards 716 | chain ok
+[200/288] mitdb ratio 2.00 cap 16 block rep 2 | 23.552 Mbit/s
+    stale p95 459.0 ms | frame discards 716 | chain ok
+[201/288] mitdb ratio 2.00 cap 16 block rep 3 | 23.552 Mbit/s
+    stale p95 457.15 ms | frame discards 714 | chain ok
+[202/288] mitdb ratio 2.00 cap 16 unbounded rep 1 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[203/288] mitdb ratio 2.00 cap 16 unbounded rep 2 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[204/288] mitdb ratio 2.00 cap 16 unbounded rep 3 | 23.552 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[205/288] mitdb ratio 2.00 cap 32 drop_oldest rep 1 | 47.104 Mbit/s
+    stale p95 6.85 ms | frame discards 737 | chain ok
+[206/288] mitdb ratio 2.00 cap 32 drop_oldest rep 2 | 47.104 Mbit/s
+    stale p95 6.0 ms | frame discards 735 | chain ok
+[207/288] mitdb ratio 2.00 cap 32 drop_oldest rep 3 | 47.104 Mbit/s
+    stale p95 6.0 ms | frame discards 732 | chain ok
+[208/288] mitdb ratio 2.00 cap 32 drop_newest rep 1 | 47.104 Mbit/s
+    stale p95 16.0 ms | frame discards 758 | chain ok
+[209/288] mitdb ratio 2.00 cap 32 drop_newest rep 2 | 47.104 Mbit/s
+    stale p95 16.0 ms | frame discards 748 | chain ok
+[210/288] mitdb ratio 2.00 cap 32 drop_newest rep 3 | 47.104 Mbit/s
+    stale p95 15.0 ms | frame discards 744 | chain ok
+[211/288] mitdb ratio 2.00 cap 32 block rep 1 | 47.104 Mbit/s
+    stale p95 228.5 ms | frame discards 668 | chain ok
+[212/288] mitdb ratio 2.00 cap 32 block rep 2 | 47.104 Mbit/s
+    stale p95 227.65 ms | frame discards 680 | chain ok
+[213/288] mitdb ratio 2.00 cap 32 block rep 3 | 47.104 Mbit/s
+    stale p95 236.2 ms | frame discards 661 | chain ok
+[214/288] mitdb ratio 2.00 cap 32 unbounded rep 1 | 47.104 Mbit/s
+    stale p95 8.7 ms | frame discards 0 | chain ok
+[215/288] mitdb ratio 2.00 cap 32 unbounded rep 2 | 47.104 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[216/288] mitdb ratio 2.00 cap 32 unbounded rep 3 | 47.104 Mbit/s
+    stale p95 6.7 ms | frame discards 0 | chain ok
+[217/288] mitdb ratio 3.00 cap 8 drop_oldest rep 1 | 17.664 Mbit/s
+    stale p95 3.0 ms | frame discards 996 | chain ok
+[218/288] mitdb ratio 3.00 cap 8 drop_oldest rep 2 | 17.664 Mbit/s
+    stale p95 3.0 ms | frame discards 996 | chain ok
+[219/288] mitdb ratio 3.00 cap 8 drop_oldest rep 3 | 17.664 Mbit/s
+    stale p95 4.0 ms | frame discards 997 | chain ok
+[220/288] mitdb ratio 3.00 cap 8 drop_newest rep 1 | 17.664 Mbit/s
+    stale p95 17.0 ms | frame discards 999 | chain ok
+[221/288] mitdb ratio 3.00 cap 8 drop_newest rep 2 | 17.664 Mbit/s
+    stale p95 17.0 ms | frame discards 1002 | chain ok
+[222/288] mitdb ratio 3.00 cap 8 drop_newest rep 3 | 17.664 Mbit/s
+    stale p95 17.0 ms | frame discards 996 | chain ok
+[223/288] mitdb ratio 3.00 cap 8 block rep 1 | 17.664 Mbit/s
+    stale p95 798.7 ms | frame discards 980 | chain ok
+[224/288] mitdb ratio 3.00 cap 8 block rep 2 | 17.664 Mbit/s
+    stale p95 798.7 ms | frame discards 982 | chain ok
+[225/288] mitdb ratio 3.00 cap 8 block rep 3 | 17.664 Mbit/s
+    stale p95 799.7 ms | frame discards 980 | chain ok
+[226/288] mitdb ratio 3.00 cap 8 unbounded rep 1 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[227/288] mitdb ratio 3.00 cap 8 unbounded rep 2 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[228/288] mitdb ratio 3.00 cap 8 unbounded rep 3 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[229/288] mitdb ratio 3.00 cap 16 drop_oldest rep 1 | 35.328 Mbit/s
+    stale p95 4.0 ms | frame discards 996 | chain ok
+[230/288] mitdb ratio 3.00 cap 16 drop_oldest rep 2 | 35.328 Mbit/s
+    stale p95 3.0 ms | frame discards 1000 | chain ok
+[231/288] mitdb ratio 3.00 cap 16 drop_oldest rep 3 | 35.328 Mbit/s
+    stale p95 4.0 ms | frame discards 990 | chain ok
+[232/288] mitdb ratio 3.00 cap 16 drop_newest rep 1 | 35.328 Mbit/s
+    stale p95 17.0 ms | frame discards 988 | chain ok
+[233/288] mitdb ratio 3.00 cap 16 drop_newest rep 2 | 35.328 Mbit/s
+    stale p95 17.0 ms | frame discards 988 | chain ok
+[234/288] mitdb ratio 3.00 cap 16 drop_newest rep 3 | 35.328 Mbit/s
+    stale p95 17.0 ms | frame discards 988 | chain ok
+[235/288] mitdb ratio 3.00 cap 16 block rep 1 | 35.328 Mbit/s
+    stale p95 400.75 ms | frame discards 961 | chain ok
+[236/288] mitdb ratio 3.00 cap 16 block rep 2 | 35.328 Mbit/s
+    stale p95 400.3 ms | frame discards 958 | chain ok
+[237/288] mitdb ratio 3.00 cap 16 block rep 3 | 35.328 Mbit/s
+    stale p95 405.3 ms | frame discards 956 | chain ok
+[238/288] mitdb ratio 3.00 cap 16 unbounded rep 1 | 35.328 Mbit/s
+    stale p95 6.45 ms | frame discards 0 | chain ok
+[239/288] mitdb ratio 3.00 cap 16 unbounded rep 2 | 35.328 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[240/288] mitdb ratio 3.00 cap 16 unbounded rep 3 | 35.328 Mbit/s
+    stale p95 6.45 ms | frame discards 0 | chain ok
+[241/288] mitdb ratio 3.00 cap 32 drop_oldest rep 1 | 70.656 Mbit/s
+    stale p95 7.4 ms | frame discards 970 | chain ok
+[242/288] mitdb ratio 3.00 cap 32 drop_oldest rep 2 | 70.656 Mbit/s
+    stale p95 8.0 ms | frame discards 974 | chain ok
+[243/288] mitdb ratio 3.00 cap 32 drop_oldest rep 3 | 70.656 Mbit/s
+    stale p95 7.0 ms | frame discards 974 | chain ok
+[244/288] mitdb ratio 3.00 cap 32 drop_newest rep 1 | 70.656 Mbit/s
+    stale p95 18.2 ms | frame discards 982 | chain ok
+[245/288] mitdb ratio 3.00 cap 32 drop_newest rep 2 | 70.656 Mbit/s
+    stale p95 18.0 ms | frame discards 970 | chain ok
+[246/288] mitdb ratio 3.00 cap 32 drop_newest rep 3 | 70.656 Mbit/s
+    stale p95 18.6 ms | frame discards 980 | chain ok
+[247/288] mitdb ratio 3.00 cap 32 block rep 1 | 70.656 Mbit/s
+    stale p95 210.6 ms | frame discards 892 | chain ok
+[248/288] mitdb ratio 3.00 cap 32 block rep 2 | 70.656 Mbit/s
+    stale p95 210.8 ms | frame discards 896 | chain ok
+[249/288] mitdb ratio 3.00 cap 32 block rep 3 | 70.656 Mbit/s
+    stale p95 210.6 ms | frame discards 896 | chain ok
+[250/288] mitdb ratio 3.00 cap 32 unbounded rep 1 | 70.656 Mbit/s
+    stale p95 12.2 ms | frame discards 0 | chain ok
+[251/288] mitdb ratio 3.00 cap 32 unbounded rep 2 | 70.656 Mbit/s
+    stale p95 11.8 ms | frame discards 0 | chain ok
+[252/288] mitdb ratio 3.00 cap 32 unbounded rep 3 | 70.656 Mbit/s
+    stale p95 13.4 ms | frame discards 0 | chain ok
+[253/288] gwosc ratio 0.50 cap 8 drop_oldest rep 1 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[254/288] gwosc ratio 0.50 cap 8 drop_oldest rep 2 | 2.944 Mbit/s
+    stale p95 10.0 ms | frame discards 0 | chain ok
+[255/288] gwosc ratio 0.50 cap 8 drop_oldest rep 3 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[256/288] gwosc ratio 0.50 cap 8 drop_newest rep 1 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[257/288] gwosc ratio 0.50 cap 8 drop_newest rep 2 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[258/288] gwosc ratio 0.50 cap 8 drop_newest rep 3 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[259/288] gwosc ratio 0.50 cap 8 block rep 1 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[260/288] gwosc ratio 0.50 cap 8 block rep 2 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[261/288] gwosc ratio 0.50 cap 8 block rep 3 | 2.944 Mbit/s
+    stale p95 10.0 ms | frame discards 0 | chain ok
+[262/288] gwosc ratio 0.50 cap 8 unbounded rep 1 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[263/288] gwosc ratio 0.50 cap 8 unbounded rep 2 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[264/288] gwosc ratio 0.50 cap 8 unbounded rep 3 | 2.944 Mbit/s
+    stale p95 9.0 ms | frame discards 0 | chain ok
+[265/288] gwosc ratio 1.00 cap 8 drop_oldest rep 1 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 27 | chain ok
+[266/288] gwosc ratio 1.00 cap 8 drop_oldest rep 2 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 35 | chain ok
+[267/288] gwosc ratio 1.00 cap 8 drop_oldest rep 3 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 32 | chain ok
+[268/288] gwosc ratio 1.00 cap 8 drop_newest rep 1 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 35 | chain ok
+[269/288] gwosc ratio 1.00 cap 8 drop_newest rep 2 | 5.888 Mbit/s
+    stale p95 6.75 ms | frame discards 37 | chain ok
+[270/288] gwosc ratio 1.00 cap 8 drop_newest rep 3 | 5.888 Mbit/s
+    stale p95 5.0 ms | frame discards 31 | chain ok
+[271/288] gwosc ratio 1.00 cap 8 block rep 1 | 5.888 Mbit/s
+    stale p95 36.0 ms | frame discards 0 | chain ok
+[272/288] gwosc ratio 1.00 cap 8 block rep 2 | 5.888 Mbit/s
+    stale p95 36.0 ms | frame discards 0 | chain ok
+[273/288] gwosc ratio 1.00 cap 8 block rep 3 | 5.888 Mbit/s
+    stale p95 37.0 ms | frame discards 0 | chain ok
+[274/288] gwosc ratio 1.00 cap 8 unbounded rep 1 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[275/288] gwosc ratio 1.00 cap 8 unbounded rep 2 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[276/288] gwosc ratio 1.00 cap 8 unbounded rep 3 | 5.888 Mbit/s
+    stale p95 6.0 ms | frame discards 0 | chain ok
+[277/288] gwosc ratio 3.00 cap 8 drop_oldest rep 1 | 17.664 Mbit/s
+    stale p95 3.95 ms | frame discards 1004 | chain ok
+[278/288] gwosc ratio 3.00 cap 8 drop_oldest rep 2 | 17.664 Mbit/s
+    stale p95 3.9 ms | frame discards 1000 | chain ok
+[279/288] gwosc ratio 3.00 cap 8 drop_oldest rep 3 | 17.664 Mbit/s
+    stale p95 3.0 ms | frame discards 1004 | chain ok
+[280/288] gwosc ratio 3.00 cap 8 drop_newest rep 1 | 17.664 Mbit/s
+    stale p95 17.0 ms | frame discards 1000 | chain ok
+[281/288] gwosc ratio 3.00 cap 8 drop_newest rep 2 | 17.664 Mbit/s
+    stale p95 17.0 ms | frame discards 1004 | chain ok
+[282/288] gwosc ratio 3.00 cap 8 drop_newest rep 3 | 17.664 Mbit/s
+    stale p95 17.0 ms | frame discards 1002 | chain ok
+[283/288] gwosc ratio 3.00 cap 8 block rep 1 | 17.664 Mbit/s
+    stale p95 810.6 ms | frame discards 980 | chain ok
+[284/288] gwosc ratio 3.00 cap 8 block rep 2 | 17.664 Mbit/s
+    stale p95 810.05 ms | frame discards 986 | chain ok
+[285/288] gwosc ratio 3.00 cap 8 block rep 3 | 17.664 Mbit/s
+    stale p95 797.7 ms | frame discards 980 | chain ok
+[286/288] gwosc ratio 3.00 cap 8 unbounded rep 1 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[287/288] gwosc ratio 3.00 cap 8 unbounded rep 2 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+[288/288] gwosc ratio 3.00 cap 8 unbounded rep 3 | 17.664 Mbit/s
+    stale p95 5.0 ms | frame discards 0 | chain ok
+E1 raw files: 288 | invalid cells counted in summary
+E2 planned runs: 120
+[1/120] seed 11 drop_oldest rep 1
+    stale p95 5.0 ms | frame discards 4159
+[2/120] seed 11 drop_oldest rep 2
+    stale p95 6.0 ms | frame discards 4160
+[3/120] seed 11 drop_oldest rep 3
+    stale p95 5.0 ms | frame discards 4161
+[4/120] seed 11 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4161
+[5/120] seed 11 drop_newest rep 2
+    stale p95 42.0 ms | frame discards 4161
+[6/120] seed 11 drop_newest rep 3
+    stale p95 42.0 ms | frame discards 4159
+[7/120] seed 11 block rep 1
+    stale p95 5998.55 ms | frame discards 3634
+[8/120] seed 11 block rep 2
+    stale p95 6010.7 ms | frame discards 3646
+[9/120] seed 11 block rep 3
+    stale p95 5996.55 ms | frame discards 3633
+[10/120] seed 11 unbounded rep 1
+    stale p95 7.0 ms | frame discards 0
+[11/120] seed 11 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[12/120] seed 11 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+[13/120] seed 19 drop_oldest rep 1
+    stale p95 6.0 ms | frame discards 4159
+[14/120] seed 19 drop_oldest rep 2
+    stale p95 5.0 ms | frame discards 4158
+[15/120] seed 19 drop_oldest rep 3
+    stale p95 5.0 ms | frame discards 4158
+[16/120] seed 19 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4160
+[17/120] seed 19 drop_newest rep 2
+    stale p95 42.0 ms | frame discards 4160
+[18/120] seed 19 drop_newest rep 3
+    stale p95 42.0 ms | frame discards 4159
+[19/120] seed 19 block rep 1
+    stale p95 5996.55 ms | frame discards 3633
+[20/120] seed 19 block rep 2
+    stale p95 5997.5 ms | frame discards 3634
+[21/120] seed 19 block rep 3
+    stale p95 5994.55 ms | frame discards 3633
+[22/120] seed 19 unbounded rep 1
+    stale p95 8.0 ms | frame discards 0
+[23/120] seed 19 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[24/120] seed 19 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+[25/120] seed 29 drop_oldest rep 1
+    stale p95 5.0 ms | frame discards 4160
+[26/120] seed 29 drop_oldest rep 2
+    stale p95 6.0 ms | frame discards 4161
+[27/120] seed 29 drop_oldest rep 3
+    stale p95 6.0 ms | frame discards 4159
+[28/120] seed 29 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4158
+[29/120] seed 29 drop_newest rep 2
+    stale p95 42.0 ms | frame discards 4159
+[30/120] seed 29 drop_newest rep 3
+    stale p95 42.0 ms | frame discards 4161
+[31/120] seed 29 block rep 1
+    stale p95 5995.55 ms | frame discards 3633
+[32/120] seed 29 block rep 2
+    stale p95 5998.6 ms | frame discards 3633
+[33/120] seed 29 block rep 3
+    stale p95 5994.55 ms | frame discards 3633
+[34/120] seed 29 unbounded rep 1
+    stale p95 7.0 ms | frame discards 0
+[35/120] seed 29 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[36/120] seed 29 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+[37/120] seed 37 drop_oldest rep 1
+    stale p95 5.5 ms | frame discards 4160
+[38/120] seed 37 drop_oldest rep 2
+    stale p95 6.0 ms | frame discards 4159
+[39/120] seed 37 drop_oldest rep 3
+    stale p95 6.0 ms | frame discards 4160
+[40/120] seed 37 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4160
+[41/120] seed 37 drop_newest rep 2
+    stale p95 42.0 ms | frame discards 4159
+[42/120] seed 37 drop_newest rep 3
+    stale p95 42.0 ms | frame discards 4158
+[43/120] seed 37 block rep 1
+    stale p95 5998.55 ms | frame discards 3635
+[44/120] seed 37 block rep 2
+    stale p95 6000.6 ms | frame discards 3633
+[45/120] seed 37 block rep 3
+    stale p95 5996.55 ms | frame discards 3633
+[46/120] seed 37 unbounded rep 1
+    stale p95 7.0 ms | frame discards 0
+[47/120] seed 37 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[48/120] seed 37 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+[49/120] seed 53 drop_oldest rep 1
+    stale p95 5.0 ms | frame discards 4160
+[50/120] seed 53 drop_oldest rep 2
+    stale p95 6.0 ms | frame discards 4159
+[51/120] seed 53 drop_oldest rep 3
+    stale p95 6.0 ms | frame discards 4161
+[52/120] seed 53 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4151
+[53/120] seed 53 drop_newest rep 2
+    stale p95 42.0 ms | frame discards 4158
+[54/120] seed 53 drop_newest rep 3
+    stale p95 42.0 ms | frame discards 4159
+[55/120] seed 53 block rep 1
+    stale p95 5995.6 ms | frame discards 3633
+[56/120] seed 53 block rep 2
+    stale p95 5995.55 ms | frame discards 3632
+[57/120] seed 53 block rep 3
+    stale p95 5995.55 ms | frame discards 3633
+[58/120] seed 53 unbounded rep 1
+    stale p95 7.0 ms | frame discards 0
+[59/120] seed 53 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[60/120] seed 53 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+[61/120] seed 71 drop_oldest rep 1
+    stale p95 6.0 ms | frame discards 4160
+[62/120] seed 71 drop_oldest rep 2
+    stale p95 5.0 ms | frame discards 4160
+[63/120] seed 71 drop_oldest rep 3
+    stale p95 6.0 ms | frame discards 4159
+[64/120] seed 71 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4161
+[65/120] seed 71 drop_newest rep 2
+    stale p95 42.0 ms | frame discards 4161
+[66/120] seed 71 drop_newest rep 3
+    stale p95 41.0 ms | frame discards 4163
+[67/120] seed 71 block rep 1
+    stale p95 5993.6 ms | frame discards 3633
+[68/120] seed 71 block rep 2
+    stale p95 5994.55 ms | frame discards 3633
+[69/120] seed 71 block rep 3
+    stale p95 5994.5 ms | frame discards 3634
+[70/120] seed 71 unbounded rep 1
+    stale p95 7.0 ms | frame discards 0
+[71/120] seed 71 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[72/120] seed 71 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+[73/120] seed 89 drop_oldest rep 1
+    stale p95 6.0 ms | frame discards 4151
+[74/120] seed 89 drop_oldest rep 2
+    stale p95 6.0 ms | frame discards 4161
+[75/120] seed 89 drop_oldest rep 3
+    stale p95 6.0 ms | frame discards 4158
+[76/120] seed 89 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4158
+[77/120] seed 89 drop_newest rep 2
+    stale p95 42.0 ms | frame discards 4158
+[78/120] seed 89 drop_newest rep 3
+    stale p95 42.0 ms | frame discards 4162
+[79/120] seed 89 block rep 1
+    stale p95 5994.65 ms | frame discards 3633
+[80/120] seed 89 block rep 2
+    stale p95 5997.5 ms | frame discards 3634
+[81/120] seed 89 block rep 3
+    stale p95 5994.55 ms | frame discards 3634
+[82/120] seed 89 unbounded rep 1
+    stale p95 7.0 ms | frame discards 0
+[83/120] seed 89 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[84/120] seed 89 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+[85/120] seed 113 drop_oldest rep 1
+    stale p95 6.0 ms | frame discards 4160
+[86/120] seed 113 drop_oldest rep 2
+    stale p95 6.0 ms | frame discards 4159
+[87/120] seed 113 drop_oldest rep 3
+    stale p95 5.0 ms | frame discards 4160
+[88/120] seed 113 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4162
+[89/120] seed 113 drop_newest rep 2
+    stale p95 42.0 ms | frame discards 4160
+[90/120] seed 113 drop_newest rep 3
+    stale p95 42.0 ms | frame discards 4159
+[91/120] seed 113 block rep 1
+    stale p95 5998.55 ms | frame discards 3634
+[92/120] seed 113 block rep 2
+    stale p95 5993.55 ms | frame discards 3633
+[93/120] seed 113 block rep 3
+    stale p95 5997.6 ms | frame discards 3633
+[94/120] seed 113 unbounded rep 1
+    stale p95 7.0 ms | frame discards 0
+[95/120] seed 113 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[96/120] seed 113 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+[97/120] seed 131 drop_oldest rep 1
+    stale p95 5.0 ms | frame discards 4161
+[98/120] seed 131 drop_oldest rep 2
+    stale p95 5.0 ms | frame discards 4159
+[99/120] seed 131 drop_oldest rep 3
+    stale p95 5.5 ms | frame discards 4160
+[100/120] seed 131 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4160
+[101/120] seed 131 drop_newest rep 2
+    stale p95 41.0 ms | frame discards 4158
+[102/120] seed 131 drop_newest rep 3
+    stale p95 42.0 ms | frame discards 4160
+[103/120] seed 131 block rep 1
+    stale p95 5994.6 ms | frame discards 3633
+[104/120] seed 131 block rep 2
+    stale p95 6003.6 ms | frame discards 3634
+[105/120] seed 131 block rep 3
+    stale p95 5996.6 ms | frame discards 3634
+[106/120] seed 131 unbounded rep 1
+    stale p95 8.5 ms | frame discards 0
+[107/120] seed 131 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[108/120] seed 131 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+[109/120] seed 149 drop_oldest rep 1
+    stale p95 5.5 ms | frame discards 4159
+[110/120] seed 149 drop_oldest rep 2
+    stale p95 6.0 ms | frame discards 4160
+[111/120] seed 149 drop_oldest rep 3
+    stale p95 5.5 ms | frame discards 4159
+[112/120] seed 149 drop_newest rep 1
+    stale p95 42.0 ms | frame discards 4163
+[113/120] seed 149 drop_newest rep 2
+    stale p95 42.0 ms | frame discards 4160
+[114/120] seed 149 drop_newest rep 3
+    stale p95 42.0 ms | frame discards 4159
+[115/120] seed 149 block rep 1
+    stale p95 5993.5 ms | frame discards 3634
+[116/120] seed 149 block rep 2
+    stale p95 5996.55 ms | frame discards 3633
+[117/120] seed 149 block rep 3
+    stale p95 5993.55 ms | frame discards 3632
+[118/120] seed 149 unbounded rep 1
+    stale p95 7.0 ms | frame discards 0
+[119/120] seed 149 unbounded rep 2
+    stale p95 7.0 ms | frame discards 0
+[120/120] seed 149 unbounded rep 3
+    stale p95 7.0 ms | frame discards 0
+E2 raw files: 120
+E3 planned runs: 30
+[1/30] headless drop_oldest rep 1
+    stale p95 5.0 ms | discards 811 | polls 0
+[2/30] headless drop_oldest rep 2
+    stale p95 5.0 ms | discards 812 | polls 0
+[3/30] headless drop_oldest rep 3
+    stale p95 5.0 ms | discards 806 | polls 0
+[4/30] headless unbounded rep 1
+    stale p95 5.0 ms | discards 0 | polls 0
+[5/30] headless unbounded rep 2
+    stale p95 5.0 ms | discards 0 | polls 0
+[6/30] headless unbounded rep 3
+    stale p95 5.0 ms | discards 0 | polls 0
+[7/30] connected_idle drop_oldest rep 1
+    stale p95 5.0 ms | discards 809 | polls 2
+[8/30] connected_idle drop_oldest rep 2
+    stale p95 5.0 ms | discards 810 | polls 2
+[9/30] connected_idle drop_oldest rep 3
+    stale p95 5.0 ms | discards 813 | polls 2
+[10/30] connected_idle unbounded rep 1
+    stale p95 5.0 ms | discards 0 | polls 2
+[11/30] connected_idle unbounded rep 2
+    stale p95 5.0 ms | discards 0 | polls 2
+[12/30] connected_idle unbounded rep 3
+    stale p95 5.0 ms | discards 0 | polls 2
+[13/30] poll_1hz drop_oldest rep 1
+    stale p95 5.0 ms | discards 812 | polls 6
+[14/30] poll_1hz drop_oldest rep 2
+    stale p95 5.0 ms | discards 813 | polls 6
+[15/30] poll_1hz drop_oldest rep 3
+    stale p95 5.0 ms | discards 808 | polls 6
+[16/30] poll_1hz unbounded rep 1
+    stale p95 5.0 ms | discards 0 | polls 6
+[17/30] poll_1hz unbounded rep 2
+    stale p95 5.3 ms | discards 0 | polls 6
+[18/30] poll_1hz unbounded rep 3
+    stale p95 5.0 ms | discards 0 | polls 6
+[19/30] poll_4hz drop_oldest rep 1
+    stale p95 5.0 ms | discards 811 | polls 24
+[20/30] poll_4hz drop_oldest rep 2
+    stale p95 5.0 ms | discards 811 | polls 24
+[21/30] poll_4hz drop_oldest rep 3
+    stale p95 5.0 ms | discards 811 | polls 24
+[22/30] poll_4hz unbounded rep 1
+    stale p95 5.0 ms | discards 0 | polls 24
+[23/30] poll_4hz unbounded rep 2
+    stale p95 5.0 ms | discards 0 | polls 24
+[24/30] poll_4hz unbounded rep 3
+    stale p95 5.0 ms | discards 0 | polls 24
+[25/30] poll_8hz drop_oldest rep 1
+    stale p95 5.0 ms | discards 813 | polls 47
+[26/30] poll_8hz drop_oldest rep 2
+    stale p95 5.0 ms | discards 814 | polls 47
+[27/30] poll_8hz drop_oldest rep 3
+    stale p95 5.0 ms | discards 810 | polls 48
+[28/30] poll_8hz unbounded rep 1
+    stale p95 5.0 ms | discards 0 | polls 47
+[29/30] poll_8hz unbounded rep 2
+    stale p95 6.0 ms | discards 0 | polls 47
+[30/30] poll_8hz unbounded rep 3
+    stale p95 5.0 ms | discards 0 | polls 47
+E3 raw files: 30
+wrote E1_analysis.md
+wrote E2_analysis.md
+wrote E3_analysis.md
+analysis done

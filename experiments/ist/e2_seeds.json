@@ -1,0 +1,18 @@
+{
+  "note": "Pre-registered before any E2 run. Seed 11 is the original ArrayScenarioSpec baseline. Repeats of one seed are executions, not independent workloads. The burst/outage schedule is a function of time and does not use the seed; the seed changes the synthesized sample values and transient draws.",
+  "seeds": [11, 19, 29, 37, 53, 71, 89, 113, 131, 149],
+  "repeats_per_seed": 3,
+  "policies": ["drop_oldest", "drop_newest", "block", "unbounded"],
+  "scenario": {
+    "n_sensors": 6,
+    "base_rate_mbps": 3.0,
+    "burst_gain": 3.0,
+    "burst_s": 0.9,
+    "cycle_s": 3.0,
+    "outage_s": 0.4,
+    "frame_capacity": 16,
+    "refresh_hz": 20.0,
+    "duration_s": 12.0,
+    "data_status": "synthetic"
+  }
+}
