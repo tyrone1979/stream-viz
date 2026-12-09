@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+import time
 import unittest
 from types import SimpleNamespace
 
@@ -116,6 +118,39 @@ class OracleContractTests(unittest.TestCase):
         ages = latency.snapshot()
         self.assertEqual(ages["count"], 2)
         self.assertEqual(ages["max_ms"], 50_000 - 40_000)
+
+    def test_block_with_a_positive_budget_waits_for_the_consumer(self):
+        fifo = BoundedFIFO(capacity=1, overflow_policy="block", block_budget=1.0)
+        fifo.push(_Item(1, 1000))
+        released = threading.Event()
+
+        def producer():
+            fifo.push(_Item(2, 2000))
+            released.set()
+
+        thread = threading.Thread(target=producer, daemon=True)
+        thread.start()
+        time.sleep(0.05)
+        self.assertTrue(thread.is_alive())
+        self.assertEqual([item.seq for item in fifo.drain()], [1])
+        thread.join(timeout=1.0)
+        self.assertTrue(released.is_set())
+        self.assertEqual([item.seq for item in fifo.drain()], [2])
+        self.assertEqual(fifo.stats()["dropped"], 0)
+
+    def test_block_with_a_positive_budget_drops_after_the_timeout(self):
+        fifo = BoundedFIFO(capacity=1, overflow_policy="block", block_budget=0.1)
+        fifo.push(_Item(1, 1000))
+        started = time.perf_counter()
+        accepted = fifo.push(_Item(2, 2000))
+        waited = time.perf_counter() - started
+        self.assertGreaterEqual(waited, 0.09)
+        self.assertLess(waited, 0.6)
+        self.assertTrue(accepted)
+        stats = fifo.stats()
+        self.assertEqual(stats["dropped"], 1)
+        self.assertEqual(stats["dropped_block_timeout"], 1)
+        self.assertEqual([item.seq for item in fifo.drain()], [1])
 
 
 if __name__ == "__main__":

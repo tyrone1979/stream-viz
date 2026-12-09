@@ -41,6 +41,7 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from src.datasets import (  # noqa: E402
+    REGISTRY,
     DatasetSpec,
     RealRecord,
     display_scale,
@@ -165,16 +166,41 @@ MY_SPEC = DatasetSpec(
 #    prove the contract is satisfiable, not to stand in for data.
 # ---------------------------------------------------------------------------
 
-def _fixture_record() -> RealRecord:
+def _fixture_spec() -> DatasetSpec:
+    """Provenance for the synthetic fixture. Fields are fixture text, not a dataset."""
+    return DatasetSpec(
+        key="adapter_fixture",
+        label="Synthetic adapter fixture",
+        domain="synthetic fixture",
+        name="adapter contract fixture",
+        version="0",
+        publisher="StreamViz",
+        license="synthetic fixture, not a published dataset",
+        doi="not-applicable: synthetic fixture",
+        url="https://github.com/tyrone1979/stream-viz",
+        citation="synthetic fixture for the adapter checker",
+        acknowledgement="synthetic fixture",
+        physical_units="fixture units",
+        preprocessing="per-channel median removal and 99th-percentile scaling",
+        download_base="",
+        files={},
+        required_files=(),
+        data_dir=_ROOT / "data" / "adapter_fixture",
+        loader=lambda _path: _fixture_record(),
+    )
+
+
+def _fixture_record(spec: DatasetSpec | None = None) -> RealRecord:
     """A structural fixture (three channels of noise) used only by --check."""
+    spec = spec or _fixture_spec()
     rng = np.random.default_rng(0)
     n, ch = 4096, 3
     physical = rng.normal(size=(n, ch)).astype(np.float32) * np.array(
         [1e-3, 1.0, 1e5], dtype=np.float32)   # deliberately different magnitudes
     signals = display_scale(physical)
     return RealRecord(
-        dataset_key=MY_SPEC.key,
-        dataset=MY_SPEC.metadata,
+        dataset_key=spec.key,
+        dataset=spec.metadata,
         record="fixture",
         fs=1000,
         n_samples=n,
@@ -182,35 +208,70 @@ def _fixture_record() -> RealRecord:
         signals_physical=physical,
         signals=signals,
         spectrum_reference=spectral_reference(signals),
-        physical_units="fixture units",
-        preprocessing=MY_SPEC.preprocessing,
+        physical_units=spec.physical_units,
+        preprocessing=spec.preprocessing,
         checksums={"fixture": "0" * 64},
     )
 
 
 def _check(data_dir: Path) -> int:
+    used_fixture = False
     if data_dir.is_dir():
         print(f"Checking your loader against {data_dir} ...")
         try:
             rec = load_my_recording(data_dir)
+            spec = None
         except Exception as exc:  # noqa: BLE001 - the message is the point
             print(f"  loader raised {type(exc).__name__}: {exc}")
             print("  falling back to the structural fixture")
-            rec = _fixture_record()
+            spec = _fixture_spec()
+            rec = _fixture_record(spec)
+            used_fixture = True
     else:
         print(f"{data_dir} does not exist; checking the structural fixture only.")
-        print("This proves the contract is satisfiable, NOT that your loader works.\n")
-        rec = _fixture_record()
+        spec = _fixture_spec()
+        rec = _fixture_record(spec)
+        used_fixture = True
 
-    problems = validate_record(rec, check_registry=False)
+    if used_fixture and spec is not None:
+        register(spec)
+        problems = validate_record(rec, check_registry=True)
+    else:
+        problems = validate_record(rec, check_registry=False)
+
     print(f"  record: {rec.n_samples} samples x {rec.n_channels} channels, "
           f"{rec.fs} Hz ({rec.n_samples / rec.fs:.3f} s), {rec.physical_units}")
     print(f"  spectrum_reference: {rec.spectrum_reference:.6g}")
+    if used_fixture:
+        print(f"  registered key: {rec.dataset_key}")
+
+    report = {
+        "generated_by": "third_party_adapter_template.py --check",
+        "fixture": used_fixture,
+        "registered_key": rec.dataset_key if used_fixture else None,
+        "in_registry": rec.dataset_key in REGISTRY if used_fixture else False,
+        "problems": problems,
+        "n_samples": rec.n_samples,
+        "n_channels": int(np.asarray(rec.signals).shape[1]) if np.asarray(rec.signals).ndim == 2 else 0,
+        "fs_hz": rec.fs,
+        "physical_units": rec.physical_units,
+        "display_abs_peak": float(np.max(np.abs(rec.signals))) if np.asarray(rec.signals).size else None,
+        "physical_abs_peak": float(np.max(np.abs(rec.signals_physical))) if np.asarray(rec.signals_physical).size else None,
+        "signals_physical_retained": tuple(np.asarray(rec.signals_physical).shape) == tuple(np.asarray(rec.signals).shape),
+    }
+    out = _ROOT / "measurements" / "adapter_contract.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"  wrote {out}")
+
     if not problems:
         print("\nPASS — the record satisfies the adapter contract.")
-        print("Next: fill in MY_SPEC, call register(MY_SPEC) in your own module,")
-        print("then run `python examples/run_policy_ablation.py "
-              "--dataset my_domain`.")
+        if used_fixture:
+            print("The fixture is synthetic and is not one of the paper's workloads.")
+        else:
+            print("Next: fill in MY_SPEC, call register(MY_SPEC) in your own module,")
+            print("then run `python examples/run_policy_ablation.py "
+                  "--dataset my_domain`.")
         return 0
     print("\nFAIL — fix these before registering the adapter:")
     for problem in problems:

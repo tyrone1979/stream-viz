@@ -39,6 +39,8 @@ class PipelineConfig:
     source_capacity: int = 4096
     frame_capacity: int = 64
     overflow_policy: str = "drop_oldest"
+    source_policy: str | None = None  # None uses overflow_policy on both FIFOs
+    unbounded_growth: int = 50
     recv_buf_bytes: int = 0          # 0 keeps the OS default (SO_RCVBUF)
     consumer_delay_ms: float = 0.0   # injected per-tick cost of a real front-end
     archive_audio: bool = True
@@ -68,21 +70,24 @@ class StreamPipeline:
         self.staleness = LatencyMeter()
         self.stop_event = threading.Event()
 
-        policy = OverflowPolicy(cfg.overflow_policy)
+        frame_policy = OverflowPolicy(cfg.overflow_policy)
+        source_policy = OverflowPolicy(cfg.source_policy or cfg.overflow_policy)
         # The source buffer holds raw datagrams, so the only age available is
         # queueing time since arrival.  The frame buffer holds decoded packets,
         # so its age is the true staleness of the sample at discard time.
         self.source_buffer: BoundedFIFO[Datagram] = BoundedFIFO(
             cfg.source_capacity,
-            overflow_policy=policy,
+            overflow_policy=source_policy,
             age_fn=lambda d: max(0, now_ms() - d.received_ms),
             stop_event=self.stop_event,
+            unbounded_growth=cfg.unbounded_growth,
         )
         self.frame_buffer: BoundedFIFO = BoundedFIFO(
             cfg.frame_capacity,
-            overflow_policy=policy,
+            overflow_policy=frame_policy,
             age_fn=lambda p: max(0, now_ms() - p.timestamp_ms),
             stop_event=self.stop_event,
+            unbounded_growth=cfg.unbounded_growth,
         )
         self.ready_signal = Signal()
         self.audio_archive = AudioArchive(

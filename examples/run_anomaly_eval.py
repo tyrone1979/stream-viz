@@ -8,11 +8,12 @@ display consumer shows) plus beat-level QRS localisation, and split into the
 clean and degraded segments of the recording so a reader can see that the
 detector's errors are the recording's, not a claim that quietly excludes them.
 
-**Part 2 -- what does the buffer policy cost it?**  The same detector runs as a
-downstream consumer of a live UDP replay under two admission policies.  The
-measured quantity is the *alert delay*: the age, at the moment the flag is
-raised, of the sample that triggered it.  Detection work is a few hundred
-microseconds; the rest of the delay is frame staleness, which is the policy.
+**Part 2 -- what does the buffer policy cost it?**  The same detector runs
+inside the consumer thread, on the batch just folded, during a live UDP replay
+under two admission policies.  The stored age is the view-state time minus the
+triggering sample's source timestamp.  ``now_ms()`` is taken when the fold
+finishes and before ``observe`` runs, so detection time is metered separately
+and is not part of that age.
 
     python examples/run_anomaly_eval.py                  # both parts
     python examples/run_anomaly_eval.py --part detection # offline only
@@ -193,6 +194,8 @@ class AnomalyConsumer(DrainThread):
             return False
         self.state.ingest(packets, self.latency, self.counters, self.staleness)
         self.frames_rendered += 1
+        # After the fold, before detection. The stored age is the sample's
+        # age at this view-state update. Detection time is ``self.costs``.
         visible = now_ms()
 
         began = time.perf_counter()
@@ -202,9 +205,6 @@ class AnomalyConsumer(DrainThread):
             self.windows_seen += 1
             verdict = self.detector.observe(pkt.values, stride=self.stride)
             if verdict.flagged:
-                # The alert delay is measured from the *source* timestamp of
-                # the packet that raised it: how old was the data at the
-                # moment the operator could have been told?
                 self.alerts.append({
                     "delay_ms": int(visible - pkt.timestamp_ms),
                     "score": round(verdict.score, 4),
