@@ -101,6 +101,24 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(stats["policy"], "drop_oldest")
         self.assertEqual(stats["occupancy"], 2)
 
+    def test_source_fifo_can_use_a_different_policy(self):
+        from src.pipeline import PipelineConfig, StreamPipeline
+
+        with tempfile.TemporaryDirectory() as directory:
+            pipeline = StreamPipeline(PipelineConfig(
+                port=9,
+                frame_capacity=8,
+                overflow_policy="block",
+                source_policy="drop_oldest",
+                unbounded_growth=4,
+                output_dir=Path(directory),
+                enable_display=False,
+            ))
+        self.assertIs(pipeline.source_buffer.policy, OverflowPolicy.DROP_OLDEST)
+        self.assertIs(pipeline.frame_buffer.policy, OverflowPolicy.BLOCK)
+        self.assertEqual(pipeline.frame_buffer.unbounded_limit, 32)
+        self.assertEqual(pipeline.source_buffer.unbounded_limit, 4096 * 4)
+
 
 class DeliveryAccountingTests(unittest.TestCase):
     """The conservation chain counts accepted work, not rendered pixels."""

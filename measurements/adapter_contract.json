@@ -1,0 +1,14 @@
+{
+  "generated_by": "third_party_adapter_template.py --check",
+  "fixture": true,
+  "registered_key": "adapter_fixture",
+  "in_registry": true,
+  "problems": [],
+  "n_samples": 4096,
+  "n_channels": 3,
+  "fs_hz": 1000,
+  "physical_units": "fixture units",
+  "display_abs_peak": 1.5,
+  "physical_abs_peak": 348183.71875,
+  "signals_physical_retained": true
+}

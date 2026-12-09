@@ -186,6 +186,9 @@ def run_replay(
     output_dir: Path,
     duration_cap_s: float,
     display_factory=tracing_factory,
+    source_policy: Optional[str] = None,
+    unbounded_growth: int = 50,
+    source_capacity: Optional[int] = None,
 ) -> dict:
     from src.open_dataset import ReplaySpec
 
@@ -193,6 +196,9 @@ def run_replay(
         port=port,
         frame_capacity=capacity,
         overflow_policy=policy,
+        source_policy=source_policy,
+        source_capacity=source_capacity or 4096,
+        unbounded_growth=unbounded_growth,
         refresh_hz=refresh_hz,
         consumer_delay_ms=consumer_delay_ms,
         archive_audio=False,
@@ -225,6 +231,9 @@ def run_replay(
         "display_refresh_hz": refresh_hz,
         "consumer_delay_ms": consumer_delay_ms,
         "packets": packets,
+        "source_policy": source_policy or policy,
+        "source_capacity": source_capacity or 4096,
+        "unbounded_growth": unbounded_growth,
     })
     return result
 

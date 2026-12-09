@@ -1,0 +1,393 @@
+{
+  "sender_error": null,
+  "sender": {
+    "sent_packets": 48001,
+    "sent_malformed": 0,
+    "duration_s": 30.001,
+    "average_packet_bytes": 920.0,
+    "achieved_mbps": 11.7759,
+    "provenance": {
+      "key": "mitdb",
+      "label": "MIT-BIH ECG \u2014 real open data",
+      "domain": "Biomedical / electrophysiology",
+      "name": "MIT-BIH Arrhythmia Database",
+      "version": "1.0.0",
+      "publisher": "PhysioNet",
+      "license": "Open Data Commons Attribution License v1.0 (ODC-By 1.0)",
+      "doi": "10.13026/C2F305",
+      "url": "https://physionet.org/files/mitdb/1.0.0/",
+      "citation": "Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database. IEEE Engineering in Medicine and Biology Magazine. 2001;20(3):45-50.",
+      "acknowledgement": "Cite Moody & Mark (2001) and DOI 10.13026/C2F305 in any figure caption using this record.",
+      "physical_units": "mV (ECG lead potential)",
+      "preprocessing": "per-lead median removal and 99th-percentile amplitude scaling",
+      "record": "100",
+      "sampling_rate_hz": 360,
+      "samples_per_channel": 650000,
+      "channels": [
+        "MLII",
+        "V5"
+      ],
+      "duration_s": 1805.556,
+      "sha256": {
+        "100.hea": "60ebc904c7bf3e04d142638d3fd5c903e8dc9f10f1ea3264e07926aa089ee75e",
+        "100.dat": "b2ea3c250e56e48f4b7b90697832b8ecd1afa1e0bb31f2dcfea4ed6e1075a639"
+      }
+    },
+    "profile": null
+  },
+  "conservation": {
+    "sent": 48001,
+    "udp_received": 48001,
+    "udp_loss": 0,
+    "parsed": 48001,
+    "delivered_to_consumer": 14766,
+    "udp_delivery_ratio": 1.0,
+    "parse_yield": 1.0,
+    "sequence_gaps": 0,
+    "duplicate_or_reorder": 0,
+    "malformed_or_parse_discards": 0,
+    "shutdown_discards": 400,
+    "frame_buffer_in": 24001,
+    "frame_buffer_out": 24001,
+    "conservation_closed": true
+  },
+  "discard": {
+    "source_dropped": 0,
+    "source_block_timeout": 0,
+    "source_hard_cap": 0,
+    "source_max_occupancy": 38,
+    "frame_dropped": 8835,
+    "frame_block_timeout": 0,
+    "frame_hard_cap": 8835,
+    "frame_occupancy": 0,
+    "frame_max_occupancy": 400,
+    "dropped_age_ms_p50": 501.0,
+    "dropped_age_ms_p95": 502.0,
+    "dropped_age_ms_max": 503.0
+  },
+  "latency": {
+    "e2e_p50_ms": 271.0,
+    "e2e_p95_ms": 496.0,
+    "ingest_p95_ms": 0.0,
+    "staleness_p50_ms": 22.0,
+    "staleness_p95_ms": 25.0,
+    "staleness_max_ms": 26.0,
+    "fold_ms_p50": 20.455,
+    "fold_ms_p95": 23.005
+  },
+  "throughput_mbps": 11.776,
+  "active_receive_s": 30.0,
+  "parser_packets_per_s": 1600.033,
+  "frame": {
+    "rounds": 37,
+    "packets_per_frame": 399.081,
+    "mean_interval_ms": 825.926
+  },
+  "ticks": [
+    {
+      "t_ms": 0.7,
+      "occupancy_before": 0,
+      "packets": 0,
+      "fold_ms": 0.011
+    },
+    {
+      "t_ms": 800.9,
+      "occupancy_before": 366,
+      "packets": 366,
+      "fold_ms": 20.454,
+      "staleness_ms": 21.0
+    },
+    {
+      "t_ms": 1601.0,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.962,
+      "staleness_ms": 25.0
+    },
+    {
+      "t_ms": 2401.3,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 21.182,
+      "staleness_ms": 22.0
+    },
+    {
+      "t_ms": 3201.4,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 21.255,
+      "staleness_ms": 22.0
+    },
+    {
+      "t_ms": 4001.6,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.839,
+      "staleness_ms": 22.0
+    },
+    {
+      "t_ms": 4801.7,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 18.445,
+      "staleness_ms": 20.0
+    },
+    {
+      "t_ms": 5601.9,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 22.991,
+      "staleness_ms": 25.0
+    },
+    {
+      "t_ms": 6402.1,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 21.584,
+      "staleness_ms": 23.0
+    },
+    {
+      "t_ms": 7202.2,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.299,
+      "staleness_ms": 20.0
+    },
+    {
+      "t_ms": 8002.5,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 15.206,
+      "staleness_ms": 16.0
+    },
+    {
+      "t_ms": 8802.7,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 23.247,
+      "staleness_ms": 26.0
+    },
+    {
+      "t_ms": 9602.9,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 19.998,
+      "staleness_ms": 23.0
+    },
+    {
+      "t_ms": 10403.0,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 21.804,
+      "staleness_ms": 25.0
+    },
+    {
+      "t_ms": 11203.2,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 21.592,
+      "staleness_ms": 25.0
+    },
+    {
+      "t_ms": 12003.5,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.38,
+      "staleness_ms": 22.0
+    },
+    {
+      "t_ms": 12803.7,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.969,
+      "staleness_ms": 22.0
+    },
+    {
+      "t_ms": 13603.9,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 22.149,
+      "staleness_ms": 24.0
+    },
+    {
+      "t_ms": 14404.2,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.314,
+      "staleness_ms": 22.0
+    },
+    {
+      "t_ms": 15204.3,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 18.572,
+      "staleness_ms": 21.0
+    },
+    {
+      "t_ms": 16004.4,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 21.871,
+      "staleness_ms": 24.0
+    },
+    {
+      "t_ms": 16804.6,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.879,
+      "staleness_ms": 21.0
+    },
+    {
+      "t_ms": 17604.8,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 19.533,
+      "staleness_ms": 20.0
+    },
+    {
+      "t_ms": 18405.0,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 22.226,
+      "staleness_ms": 23.0
+    },
+    {
+      "t_ms": 19205.1,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.45,
+      "staleness_ms": 23.0
+    },
+    {
+      "t_ms": 20005.2,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.854,
+      "staleness_ms": 24.0
+    },
+    {
+      "t_ms": 20805.4,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 22.264,
+      "staleness_ms": 23.0
+    },
+    {
+      "t_ms": 21605.5,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.266,
+      "staleness_ms": 24.0
+    },
+    {
+      "t_ms": 22405.7,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 19.941,
+      "staleness_ms": 21.0
+    },
+    {
+      "t_ms": 23205.9,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 14.971,
+      "staleness_ms": 19.0
+    },
+    {
+      "t_ms": 24006.0,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 20.455,
+      "staleness_ms": 22.0
+    },
+    {
+      "t_ms": 24806.2,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 19.974,
+      "staleness_ms": 22.0
+    },
+    {
+      "t_ms": 25606.3,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 21.501,
+      "staleness_ms": 24.0
+    },
+    {
+      "t_ms": 26406.5,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 23.06,
+      "staleness_ms": 24.0
+    },
+    {
+      "t_ms": 27206.7,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 19.889,
+      "staleness_ms": 21.0
+    },
+    {
+      "t_ms": 28006.8,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 18.876,
+      "staleness_ms": 21.0
+    },
+    {
+      "t_ms": 28807.0,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 17.312,
+      "staleness_ms": 19.0
+    },
+    {
+      "t_ms": 29607.1,
+      "occupancy_before": 400,
+      "packets": 400,
+      "fold_ms": 18.836,
+      "staleness_ms": 21.0
+    }
+  ],
+  "valid": true,
+  "dataset": "mitdb",
+  "policy": "unbounded",
+  "target_rate_mbps": 11.776,
+  "frame_capacity": 8,
+  "display_refresh_hz": 50.0,
+  "consumer_delay_ms": 800.0,
+  "packets": 0,
+  "source_policy": "drop_oldest",
+  "source_capacity": 64,
+  "unbounded_growth": 50,
+  "kind": "cap",
+  "offered_load_ratio": 80.0,
+  "configured_rate_mbps": 11.776,
+  "tick_s": 0.8,
+  "service_frame_pps": 10.0,
+  "average_packet_bytes_nominal": 920.0,
+  "repeat": 1,
+  "fixed_duration_s": 30.0,
+  "commit": {
+    "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+    "dirty": null,
+    "source": {
+      "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+      "dirty_files": 23,
+      "file_sha256": {
+        "src/buffers.py": "cd78df1ac074a3b3960dde1a7f6b3ebbd040dd07239cc58407afa32348664ead",
+        "src/pipeline.py": "1a9cf2e4c7d3e8edff586038ccf33aa261e8fb63fcf43032e7d6f13bc3c3ef31",
+        "src/viewstate.py": "005b467fc271c62f4e6ebc16d593b16d25d9a17df4a11f534f52819f38672fbf",
+        "src/parser.py": "efe466cbf25816d83cdae6b79d5856ef4ee30ab50c1b19ac0b0c6269646229bd",
+        "src/visualizer.py": "7600e1761f92599aabfeaa0f97eb6a295fe1198b6ee616857eafd353ff287465",
+        "src/gui.py": "32b95bc5e100106da02ec3a366e3da41a20c5c6f5e8dbdb1be80924399cc4522"
+      }
+    }
+  },
+  "finished_at": "2026-12-09T10:55:21",
+  "achieved_load_ratio": 79.999,
+  "effective_load_ratio": 82.5916,
+  "staleness_n": 37,
+  "staleness_slope_ms_per_s": -0.031
+}
