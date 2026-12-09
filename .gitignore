@@ -16,6 +16,7 @@ output/
 # ...except the figures quoted in the manuscript.
 !paper/figures/*.png
 !paper/ist/figures/*.png
+!docs/*.png
 
 # ...and the two archived measurements the paper cites. Everything else under
 # output/ stays ignored; these two are the evidence, not a run directory.
