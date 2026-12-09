@@ -8,12 +8,13 @@ architectural question: *when the producer outruns the renderer and the buffer
 fills, which end do you throw away?* StreamViz treats that question as an
 experimental variable instead of a fixed implementation detail. It provides
 
-1. a **switchable admission policy** on the display buffer
-   (`drop_oldest` / `drop_newest` / `block` / `unbounded`),
+1. a **switchable admission policy** on both FIFOs
+   (`drop_oldest` / `drop_newest` / `block` / `unbounded`; `unbounded` grows to
+   50× nominal capacity, then drops the oldest),
 2. a **per-stage conservation chain** — `sent → received → parsed → displayed`,
    with every discard attributed to a stage and a reason, and
-3. **frame-visibility staleness** — the age, at the moment a frame becomes
-   visible, of the newest sample that frame contains,
+3. **post-fold staleness** — the age, when the view-state fold finishes, of the
+   newest sample in that batch,
 
 so the trade-off can be measured rather than asserted, on any domain that can be
 expressed as one loader function.
@@ -117,7 +118,18 @@ python tools/desensitize_check.py
 # audit the archived measurements without re-running anything
 # (pure standard library: no NumPy, no data download, no network)
 python tools/verify_measurements.py
+```
 
+The replay results used in the acquisition-to-display comparison are under
+`measurements/ist/`: the load matrix, the fixed-rate capacity check, the burst
+seeds, the burst profiles, the dashboard-polling runs, the budget sweep, the
+burst figure, and the oracle. The runners are `experiments/ist/run_e1.py`,
+`run_e1b.py`, `run_e2.py`, `run_e2b.py`, `run_e3.py`, and `run_e4.py`.
+`examples/run_policy_ablation.py` and `examples/run_extreme_scenario.py` write
+the budget sweep and the burst figure. Fetch the two open recordings before a
+replay. The data is available at <https://github.com/tyrone1979/stream-viz>.
+
+```bash
 # downstream outlier consumer: accuracy on annotated beats + alert delay
 # under two admission policies (writes measurements/anomaly_detection.json)
 python examples/run_anomaly_eval.py --part both --repeat 3
@@ -517,8 +529,8 @@ detector that flags abnormal heartbeats — included for one reason: it makes a
 property of the software measurable rather than rhetorical.
 
 ```
-producer → source buffer → parser → frame FIFO → display consumer
-                                              ↘ downstream consumer
+producer → source FIFO → parser → frame FIFO → consumer (one drain)
+                                                    → detector on that batch
 ```
 
 The detector has no learned parameters. It locates QRS complexes with an
@@ -548,9 +560,10 @@ the tail row is the recording degrading, not the detector being tuned. This is
 a demonstration, not a contribution to arrhythmia detection — a specialised
 algorithm would do better.
 
-**Alert delay** — the age, at the moment the flag is raised, of the sample that
-triggered it. Same detector, same load (8 Mbit/s, 8-frame FIFO, 40 ms budget),
-only the policy differs:
+**Sample age at the view-state update** — the fold time minus the source
+timestamp of the sample that triggers the flag. The clock is read before the
+detector runs, so detection time is separate. Same detector, same load
+(8 Mbit/s, 8-frame FIFO, 40 ms budget), only the policy differs:
 
 | Policy | Alerts per run | Alert delay p50 | Alert delay p95 |
 | --- | --- | --- | --- |
@@ -588,7 +601,7 @@ than no comparison at all.
 
 The gap StreamViz targets is narrow and specific: **a harness in which the
 buffer admission policy is the independent variable, the discards are attributed
-per stage, and staleness is defined at frame visibility** — while staying
+per stage, and staleness is defined at the view-state update** — while staying
 domain-agnostic through a one-function adapter.
 
 Two things we deliberately do **not** claim: that no tool does any part of this

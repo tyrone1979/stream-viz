@@ -1,0 +1,64 @@
+{
+  "experiment": "E2",
+  "plan": {
+    "note": "Pre-registered before any E2 run. Seed 11 is the original ArrayScenarioSpec baseline. Repeats of one seed are executions, not independent workloads. The burst/outage schedule is a function of time and does not use the seed; the seed changes the synthesized sample values and transient draws.",
+    "seeds": [
+      11,
+      19,
+      29,
+      37,
+      53,
+      71,
+      89,
+      113,
+      131,
+      149
+    ],
+    "repeats_per_seed": 3,
+    "policies": [
+      "drop_oldest",
+      "drop_newest",
+      "block",
+      "unbounded"
+    ],
+    "scenario": {
+      "n_sensors": 6,
+      "base_rate_mbps": 3.0,
+      "burst_gain": 3.0,
+      "burst_s": 0.9,
+      "cycle_s": 3.0,
+      "outage_s": 0.4,
+      "frame_capacity": 16,
+      "refresh_hz": 20.0,
+      "duration_s": 12.0,
+      "data_status": "synthetic"
+    }
+  },
+  "planned_runs": 120,
+  "workload_data_status": "synthetic",
+  "commit": {
+    "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+    "dirty": null,
+    "source": {
+      "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+      "dirty_files": 23,
+      "file_sha256": {
+        "src/buffers.py": "cd78df1ac074a3b3960dde1a7f6b3ebbd040dd07239cc58407afa32348664ead",
+        "src/pipeline.py": "1a9cf2e4c7d3e8edff586038ccf33aa261e8fb63fcf43032e7d6f13bc3c3ef31",
+        "src/viewstate.py": "005b467fc271c62f4e6ebc16d593b16d25d9a17df4a11f534f52819f38672fbf",
+        "src/parser.py": "efe466cbf25816d83cdae6b79d5856ef4ee30ab50c1b19ac0b0c6269646229bd",
+        "src/visualizer.py": "7600e1761f92599aabfeaa0f97eb6a295fe1198b6ee616857eafd353ff287465",
+        "src/gui.py": "32b95bc5e100106da02ec3a366e3da41a20c5c6f5e8dbdb1be80924399cc4522"
+      }
+    }
+  },
+  "host": {
+    "hostname": "dell-Precision-7920-Tower",
+    "python": "3.14.10",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+    "cpu_count": 64
+  },
+  "started_at": "2026-12-08T13:55:09",
+  "finished_at": "2026-12-08T14:19:55",
+  "raw_files": 120
+}

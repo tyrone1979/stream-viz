@@ -1,0 +1,63 @@
+{
+  "experiment": "E3",
+  "dataset": "mitdb",
+  "rate_mbps": 8.0,
+  "packets": 6000,
+  "frame_capacity": 8,
+  "refresh_hz": 50.0,
+  "consumer_delay_ms": 20.0,
+  "modes": [
+    {
+      "name": "headless",
+      "poll_hz": 0.0
+    },
+    {
+      "name": "connected_idle",
+      "poll_hz": 0.0
+    },
+    {
+      "name": "poll_1hz",
+      "poll_hz": 1.0
+    },
+    {
+      "name": "poll_4hz",
+      "poll_hz": 4.0
+    },
+    {
+      "name": "poll_8hz",
+      "poll_hz": 8.0
+    }
+  ],
+  "policies": [
+    "drop_oldest",
+    "unbounded"
+  ],
+  "repeats": 3,
+  "note": "connected_idle serves the dashboard and issues two GETs. poll_* issues GETs at the named rate for the whole send. This is the current process, not an earlier software version.",
+  "planned_runs": 30,
+  "commit": {
+    "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+    "dirty": null,
+    "source": {
+      "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+      "dirty_files": 23,
+      "file_sha256": {
+        "src/buffers.py": "cd78df1ac074a3b3960dde1a7f6b3ebbd040dd07239cc58407afa32348664ead",
+        "src/pipeline.py": "1a9cf2e4c7d3e8edff586038ccf33aa261e8fb63fcf43032e7d6f13bc3c3ef31",
+        "src/viewstate.py": "005b467fc271c62f4e6ebc16d593b16d25d9a17df4a11f534f52819f38672fbf",
+        "src/parser.py": "efe466cbf25816d83cdae6b79d5856ef4ee30ab50c1b19ac0b0c6269646229bd",
+        "src/visualizer.py": "7600e1761f92599aabfeaa0f97eb6a295fe1198b6ee616857eafd353ff287465",
+        "src/gui.py": "32b95bc5e100106da02ec3a366e3da41a20c5c6f5e8dbdb1be80924399cc4522"
+      }
+    }
+  },
+  "host": {
+    "hostname": "dell-Precision-7920-Tower",
+    "python": "3.14.10",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+    "cpu_count": 64
+  },
+  "started_at": "2026-12-08T14:19:56",
+  "finished_at": "2026-12-08T14:23:05",
+  "raw_files": 30
+}

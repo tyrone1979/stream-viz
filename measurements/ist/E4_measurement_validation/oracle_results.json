@@ -1,0 +1,584 @@
+{
+  "assertions": [
+    {
+      "name": "drop_oldest: parser drained the source",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: kept sequence ids",
+      "expected": [
+        4,
+        5
+      ],
+      "observed": [
+        4,
+        5
+      ],
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: discarded sequence ids",
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "observed": [
+        1,
+        2,
+        3
+      ],
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: discard count",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: hard-cap discards",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: block-timeout discards",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: max occupancy",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: discard ages",
+      "expected": [
+        17000,
+        18000,
+        19000
+      ],
+      "observed": [
+        17000,
+        18000,
+        19000
+      ],
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: pushed = kept + discarded",
+      "expected": 5,
+      "observed": 5,
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: one staleness sample per folded view",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: post_fold_staleness = fold_clock - newest source timestamp",
+      "expected": 25000,
+      "observed": 25000,
+      "passed": true
+    },
+    {
+      "name": "drop_oldest: packets in the folded view",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "drop_newest: parser drained the source",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "drop_newest: kept sequence ids",
+      "expected": [
+        1,
+        2
+      ],
+      "observed": [
+        1,
+        2
+      ],
+      "passed": true
+    },
+    {
+      "name": "drop_newest: discarded sequence ids",
+      "expected": [
+        3,
+        4,
+        5
+      ],
+      "observed": [
+        3,
+        4,
+        5
+      ],
+      "passed": true
+    },
+    {
+      "name": "drop_newest: discard count",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "name": "drop_newest: hard-cap discards",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "name": "drop_newest: block-timeout discards",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "name": "drop_newest: max occupancy",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "drop_newest: discard ages",
+      "expected": [
+        15000,
+        16000,
+        17000
+      ],
+      "observed": [
+        15000,
+        16000,
+        17000
+      ],
+      "passed": true
+    },
+    {
+      "name": "drop_newest: pushed = kept + discarded",
+      "expected": 5,
+      "observed": 5,
+      "passed": true
+    },
+    {
+      "name": "drop_newest: one staleness sample per folded view",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "name": "drop_newest: post_fold_staleness = fold_clock - newest source timestamp",
+      "expected": 28000,
+      "observed": 28000,
+      "passed": true
+    },
+    {
+      "name": "drop_newest: packets in the folded view",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "block: parser drained the source",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "block: kept sequence ids",
+      "expected": [
+        1,
+        2
+      ],
+      "observed": [
+        1,
+        2
+      ],
+      "passed": true
+    },
+    {
+      "name": "block: discarded sequence ids",
+      "expected": [
+        3,
+        4
+      ],
+      "observed": [
+        3,
+        4
+      ],
+      "passed": true
+    },
+    {
+      "name": "block: discard count",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "block: hard-cap discards",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "name": "block: block-timeout discards",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "block: max occupancy",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "block: discard ages",
+      "expected": [
+        16000,
+        17000
+      ],
+      "observed": [
+        16000,
+        17000
+      ],
+      "passed": true
+    },
+    {
+      "name": "block: pushed = kept + discarded",
+      "expected": 4,
+      "observed": 4,
+      "passed": true
+    },
+    {
+      "name": "block: one staleness sample per folded view",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "name": "block: post_fold_staleness = fold_clock - newest source timestamp",
+      "expected": 28000,
+      "observed": 28000,
+      "passed": true
+    },
+    {
+      "name": "block: packets in the folded view",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "block: block-timeout path triggered",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: parser drained the source",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: kept sequence ids",
+      "expected": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "observed": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "passed": true
+    },
+    {
+      "name": "capped-growth: discarded sequence ids",
+      "expected": [
+        1,
+        2
+      ],
+      "observed": [
+        1,
+        2
+      ],
+      "passed": true
+    },
+    {
+      "name": "capped-growth: discard count",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: hard-cap discards",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: block-timeout discards",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: max occupancy",
+      "expected": 4,
+      "observed": 4,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: discard ages",
+      "expected": [
+        19800,
+        19900
+      ],
+      "observed": [
+        19800,
+        19900
+      ],
+      "passed": true
+    },
+    {
+      "name": "capped-growth: pushed = kept + discarded",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: one staleness sample per folded view",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: post_fold_staleness = fold_clock - newest source timestamp",
+      "expected": 29400,
+      "observed": 29400,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: packets in the folded view",
+      "expected": 4,
+      "observed": 4,
+      "passed": true
+    },
+    {
+      "name": "capped-growth: hard-cap path triggered",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "routing: parser drained the source",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "routing: kept sequence ids",
+      "expected": [
+        1,
+        2,
+        4
+      ],
+      "observed": [
+        1,
+        2,
+        4
+      ],
+      "passed": true
+    },
+    {
+      "name": "routing: parsed + malformed + duplicate = received",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "name": "routing: malformed discards",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "name": "routing: duplicate discards",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "name": "routing: audio parsed but not displayed",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "name": "routing: display packets pushed",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "name": "routing: pushed = displayed + fifo discards + shutdown + occupancy",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "name": "routing: folded views",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "name": "routing: post_fold_staleness = fold_clock - newest source timestamp",
+      "expected": 26000,
+      "observed": 26000,
+      "passed": true
+    },
+    {
+      "name": "shutdown: parser drained the source",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "shutdown: residual packets",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "name": "shutdown: fifo discards",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "name": "shutdown: pushed = displayed + fifo discards + shutdown",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "name": "folds: first batch parsed",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "folds: second batch parsed",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "folds: first view packet count",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "folds: second view packet count",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "folds: view count",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "name": "folds: staleness sample 1",
+      "expected": 7500,
+      "observed": 7500,
+      "passed": true
+    },
+    {
+      "name": "folds: staleness sample 2",
+      "expected": 7500,
+      "observed": 7500,
+      "passed": true
+    },
+    {
+      "name": "folds: displayed = packets in both views",
+      "expected": 4,
+      "observed": 4,
+      "passed": true
+    },
+    {
+      "name": "udp: sender finished",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "udp: at least one datagram received",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "udp: parsed + parse discards + duplicates = received",
+      "expected": 240,
+      "observed": 240,
+      "passed": true
+    },
+    {
+      "name": "udp: frame conservation closed",
+      "expected": 180,
+      "observed": 180,
+      "passed": true
+    },
+    {
+      "name": "udp: sent recorded",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    }
+  ],
+  "passed": 77,
+  "failed": 0,
+  "ok": true,
+  "commit": {
+    "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+    "dirty": null,
+    "source": {
+      "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+      "dirty_files": 23,
+      "file_sha256": {
+        "src/buffers.py": "cd78df1ac074a3b3960dde1a7f6b3ebbd040dd07239cc58407afa32348664ead",
+        "src/pipeline.py": "1a9cf2e4c7d3e8edff586038ccf33aa261e8fb63fcf43032e7d6f13bc3c3ef31",
+        "src/viewstate.py": "005b467fc271c62f4e6ebc16d593b16d25d9a17df4a11f534f52819f38672fbf",
+        "src/parser.py": "efe466cbf25816d83cdae6b79d5856ef4ee30ab50c1b19ac0b0c6269646229bd",
+        "src/visualizer.py": "7600e1761f92599aabfeaa0f97eb6a295fe1198b6ee616857eafd353ff287465",
+        "src/gui.py": "32b95bc5e100106da02ec3a366e3da41a20c5c6f5e8dbdb1be80924399cc4522"
+      }
+    }
+  },
+  "host": {
+    "hostname": "dell-Precision-7920-Tower",
+    "python": "3.14.10",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+    "cpu_count": 64
+  },
+  "finished_at": "2026-12-08T13:41:26"
+}

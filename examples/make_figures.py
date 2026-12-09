@@ -30,7 +30,7 @@ LABEL = {
     "drop_oldest": "drop-oldest",
     "drop_newest": "drop-newest",
     "block": "block",
-    "unbounded": "unbounded",
+    "unbounded": "capped-growth (50×)",
 }
 # Grayscale-safe and distinguishable when printed: marker shape carries the
 # identity, so the figure survives a monochrome reproduction.
@@ -38,7 +38,7 @@ STYLE = {
     "drop_oldest": dict(color="#1b6ca8", marker="o", ls="-", label="drop-oldest"),
     "drop_newest": dict(color="#c1440e", marker="s", ls="--", label="drop-newest"),
     "block": dict(color="#5b5b5b", marker="^", ls="-.", label="block"),
-    "unbounded": dict(color="#2e7d32", marker="D", ls=":", label="unbounded"),
+    "unbounded": dict(color="#2e7d32", marker="D", ls=":", label="capped-growth (50×)"),
 }
 DATASET_LABEL = {"mitdb": "MIT-BIH ECG (record 100)", "gwosc": "GW150914 strain"}
 
@@ -114,11 +114,11 @@ def figure_staleness(payload: dict, out: Path) -> Path:
         ax.set_xlabel("injected render cost per frame (ms)")
         ax.set_title(f"({tag}) {DATASET_LABEL[dataset]}")
         ax.set_xlim(min(delays) - 8, max(delays) + 8)
-    axes[0].set_ylabel("staleness p95 at frame visibility (ms)")
+    axes[0].set_ylabel("Post-fold staleness p95 (ms)")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False,
                bbox_to_anchor=(0.5, -0.02))
-    fig.suptitle("Same load, same discard count, different age of what is displayed",
+    fig.suptitle("Same load, same discard count, different age of the folded view",
                  y=1.02, fontsize=9)
     fig.tight_layout(rect=(0, 0.06, 1, 0.98))
     path = out / "fig2_staleness_vs_budget.png"
@@ -158,7 +158,7 @@ def figure_cost_of_keeping(payload: dict, out: Path) -> Path:
     for x, color in zero_drop:
         ax.plot(x, 0.6, marker="d", color=color, ms=4, ls="none")
     if zero_drop:
-        ax.annotate("unbounded:\nzero discards", (zero_drop[0][0], 0.6),
+        ax.annotate("capped-growth:\nzero discards", (zero_drop[0][0], 0.6),
                     textcoords="offset points", xytext=(6, 2), fontsize=6.2,
                     color="#2e7d32", va="bottom")
     lo, hi = 3.0, 4000.0
@@ -166,9 +166,9 @@ def figure_cost_of_keeping(payload: dict, out: Path) -> Path:
             label="discarded age = displayed age")
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlim(8, 4000)
+    ax.set_xlim(3, 4000)
     ax.set_ylim(0.4, 4000)
-    ax.set_xlabel("staleness p95 (ms)")
+    ax.set_xlabel("post-fold staleness p95 (ms)")
     ax.set_ylabel("age of discarded packets, p95 (ms)")
     ax.set_title("(a) back-pressure discards stale data")
     # Filled marker = ECG, cross = GW strain; the dashed line is the reference.
@@ -211,7 +211,7 @@ def _med(value):
 def figure_scenario(payload: dict, out: Path) -> Path:
     """Fig. 4 -- burst/outage deployment: staleness distribution per policy."""
     cells = {c["policy"]: c for c in payload["summary"]}
-    fig, ax = plt.subplots(figsize=(3.6, 2.7))
+    fig, ax = plt.subplots(figsize=(4.3, 2.8))
     xs, labels = [], []
     for i, policy in enumerate(POLICIES):
         cell = cells.get(policy)
@@ -229,18 +229,17 @@ def figure_scenario(payload: dict, out: Path) -> Path:
         labels.append(st["label"])
     ax.set_yscale("log")
     ax.set_xticks(xs)
-    ax.set_xticklabels(labels, rotation=18, ha="right")
-    ax.set_ylabel("staleness (ms)")
+    ax.set_xticklabels(labels, rotation=28, ha="right")
+    ax.set_ylabel("post-fold staleness (ms)")
     ax.set_title("6 sensors, 3x burst, periodic outage", fontsize=8.5)
     # Legend by shape rather than by colour, since colours are per policy.
     ax.plot([], [], "o", color="#444444", ms=4, ls="none", label="p50")
     ax.plot([], [], "s", color="#444444", ms=5, ls="none", label="p95")
     ax.plot([], [], "_", color="#444444", ms=7, mew=1.2, ls="none", label="max")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=3,
-              frameon=False)
+    ax.legend(loc="upper left", frameon=False, fontsize=6.2)
     fig.tight_layout()
     path = out / "fig5_burst_outage.png"
-    fig.savefig(path)
+    fig.savefig(path, bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
     return path
 
@@ -273,10 +272,9 @@ def figure_gui_pair(shots: list[tuple[Path, str]], out: Path) -> Path:
 def figure_architecture(out: Path) -> Path:
     """Fig. 1 -- the pipeline, the four policies, and where the meters sit.
 
-    Drawn rather than screenshotted so the two things a reviewer needs to see
-    are unambiguous: the policy lives on exactly one edge (the frame FIFO), and
-    the conservation chain spans all four stages while the staleness stamp sits
-    after the fold, not at arrival.
+    Drawn rather than screenshotted so three facts stay visible: the same
+    overflow policy is installed on both FIFOs, one consumer drains the frame
+    FIFO, and the detector runs on that batch after the staleness stamp.
     """
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
@@ -302,9 +300,10 @@ def figure_architecture(out: Path) -> Path:
             color=colour, zorder=1, shrinkA=0, shrinkB=0))
 
     producer = box(1, 33, 12, 10, "producer", "separate process")
-    source = box(24, 33, 15, 10, "source buffer", "raw datagrams")
+    source = box(24, 33, 15, 10, "source FIFO", "same policy, cap. 4096",
+                 colour="#fdf1e7", edge="#c1440e")
     parser = box(46, 33, 13, 10, "parser", "validate + type")
-    fifo = box(65, 33, 15, 10, "frame FIFO", "policy  ←  variable",
+    fifo = box(65, 33, 15, 10, "frame FIFO", "same policy, cap. tested",
                colour="#fdf1e7", edge="#c1440e")
 
     arrow((producer[0] + producer[2], 38), (source[0], 38))
@@ -315,14 +314,17 @@ def figure_architecture(out: Path) -> Path:
     arrow((source[0] + source[2], 38), (parser[0], 38))
     arrow((parser[0] + parser[2], 38), (fifo[0], 38))
 
-    display = box(50, 8, 15, 10, "display consumer", "fold, then render",
-                  colour="#eaf2f8", edge="#1b6ca8")
-    down = box(78, 8, 17, 10, "downstream", "consumer, no render",
-               colour="#eef5ee", edge="#2e7d32")
-    arrow((fifo[0] + fifo[2] / 2 - 3, fifo[1]), (display[0] + display[2] / 2, display[1] + display[3]))
-    arrow((fifo[0] + fifo[2] / 2 + 3, fifo[1]), (down[0] + down[2] / 2, down[1] + down[3]))
+    consumer = box(54, 8, 22, 11, "consumer", "one drain of the FIFO",
+                   colour="#eaf2f8", edge="#1b6ca8")
+    detector = box(80, 8, 18, 11, "detector", "same batch, after stamp",
+                   colour="#eef5ee", edge="#2e7d32")
+    arrow((fifo[0] + fifo[2] / 2, fifo[1]),
+          (consumer[0] + consumer[2] / 2, consumer[1] + consumer[3]))
+    arrow((consumer[0] + consumer[2], consumer[1] + consumer[3] / 2),
+          (detector[0], detector[1] + detector[3] / 2))
 
-    ax.text(50 + 15 / 2, 5.2, "staleness stamped here, after the fold",
+    ax.text(consumer[0] + consumer[2] / 2, 4.6,
+            "staleness stamped when the fold finishes",
             ha="center", va="center", fontsize=5.9, color="#1b6ca8")
 
     # The conservation chain, drawn under the four stages it spans.
@@ -338,8 +340,8 @@ def figure_architecture(out: Path) -> Path:
             "conservation chain — a run whose chain does not close is reported broken",
             fontsize=5.7, color="#5b6472", va="bottom")
 
-    ax.text(50, 47.0, "StreamViz: one pipeline, one variable, four measurable stages",
-            ha="center", va="center", fontsize=8.4)
+    ax.text(50, 47.0, "StreamViz: one policy on both FIFOs; staleness after the fold",
+            ha="center", va="center", fontsize=8.0)
 
     path = out / "fig1_architecture.png"
     fig.savefig(path)
@@ -353,9 +355,8 @@ def figure_outlier_alert(payload: dict, out: Path) -> Path:
     (a) Detection quality at frame granularity, split by signal quality, so the
         gap between the clean head and the degraded tail is visible rather than
         averaged away.
-    (b) Alert delay per run: the age of the sample at the moment the flag is
-        raised.  Detection work is a flat ~1.7 ms; everything above it is the
-        admission policy.
+    (b) Age of the triggering sample at the view-state update, per run.
+        Detection work is a flat ~1.7 ms and is timed separately.
     """
     det = payload["detection"]
     runs = payload["replay"]
@@ -364,30 +365,42 @@ def figure_outlier_alert(payload: dict, out: Path) -> Path:
                              layout="constrained")
 
     # (a) precision / recall / F1 for the two segments.
+    # Each metric has its own solid colour in each segment. Alpha on one hue
+    # made the three legend swatches look alike, and the warm bars had no key.
     ax = axes[0]
-    groups = [("clean head\n(first 25 min)", det["clean_head"], "#1b6ca8"),
-              ("degraded tail\n(last 5 min)", det["degraded_tail"], "#c1440e")]
-    metrics = ("precision", "recall", "f1")
+    metric_names = ("precision", "recall", "F1")
+    groups = [
+        ("clean head\n(first 25 min)", det["clean_head"], "clean",
+         ("#1a5276", "#2e86c1", "#85c1e9")),
+        ("degraded tail\n(last 5 min)", det["degraded_tail"], "tail",
+         ("#d35400", "#f1c40f", "#f9e79f")),
+    ]
     width = 0.26
-    for gi, (label, block, colour) in enumerate(groups):
-        for mi, metric in enumerate(metrics):
+    for gi, (_label, block, _tag, colours) in enumerate(groups):
+        for mi, metric in enumerate(("precision", "recall", "f1")):
             x = gi + (mi - 1) * width
-            ax.bar(x, block[metric], width=width * 0.92, color=colour,
-                   alpha=1.0 - 0.25 * mi, edgecolor="white", linewidth=0.6)
+            ax.bar(x, block[metric], width=width * 0.92, color=colours[mi],
+                   edgecolor="white", linewidth=0.6)
             ax.annotate(f"{block[metric]:.2f}", (x, block[metric]),
                         textcoords="offset points", xytext=(0, 1.5),
                         ha="center", fontsize=5.8)
     ax.set_xticks(range(len(groups)))
     ax.set_xticklabels([g[0] for g in groups], fontsize=6.5)
-    ax.set_ylim(0, 1.05)
+    ax.set_ylim(0, 1.18)
     ax.set_ylabel("frame-level score")
     ax.set_title(f"(a) fixed rule, no tuning (AP = {det['whole_record']['pr_auc']:.2f})")
-    for mi, metric in enumerate(metrics):
-        ax.bar([], [], color="#777777", alpha=1.0 - 0.25 * mi, label=metric)
-    ax.legend(loc="upper center", ncol=3, frameon=False, fontsize=6.2,
-              bbox_to_anchor=(0.5, -0.13))
+    from matplotlib.patches import Patch
+    handles = []
+    for _label, _block, tag, colours in groups:
+        for name, colour in zip(metric_names, colours):
+            handles.append(Patch(
+                facecolor=colour, edgecolor="#666666", linewidth=0.4,
+                label=f"{name}, {tag}"))
+    ax.legend(handles=handles, loc="upper right", ncol=2, frameon=False,
+              fontsize=5.6, borderpad=0.2, labelspacing=0.25,
+              handlelength=1.1, columnspacing=0.8)
 
-    # (b) alert delay: one marker per run, median as a horizontal bar.
+    # (b) sample age at the view-state update: one marker per run.
     ax = axes[1]
     policies = [p for p in ("drop_oldest", "block")
                 if any(r["policy"] == p for r in runs)]
@@ -416,8 +429,8 @@ def figure_outlier_alert(payload: dict, out: Path) -> Path:
     ax.set_xticklabels([LABEL[p] for p in policies])
     ax.set_xlim(-0.5, len(policies) - 0.5)
     ax.set_ylim(cost_med * 0.45, None)
-    ax.set_ylabel("alert delay at flag time (ms)")
-    ax.set_title("(b) the policy, not the detector, sets the alarm delay")
+    ax.set_ylabel("sample age at view-state update (ms)")
+    ax.set_title("(b) that age follows the admission policy")
     ax.plot([], [], "o", color="#444444", ms=3.2, ls="none", label="p50")
     ax.plot([], [], "s", color="#444444", ms=3.2, ls="none", label="p95")
     ax.legend(loc="upper left", frameon=False, fontsize=6.2)
@@ -433,7 +446,7 @@ def main() -> int:
     ap.add_argument("--ablation", default="measurements/policy_ablation.json")
     ap.add_argument("--scenario", default="measurements/extreme_scenario.json")
     ap.add_argument("--anomaly", default="measurements/anomaly_detection.json")
-    ap.add_argument("--output", default="paper/figures")
+    ap.add_argument("--output", default="paper/softx/figures")
     args = ap.parse_args()
 
     out = Path(args.output)

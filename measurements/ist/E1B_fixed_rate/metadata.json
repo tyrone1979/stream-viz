@@ -1,0 +1,47 @@
+{
+  "experiment": "E1-B",
+  "question": "At one absolute producer rate, how do frame-FIFO capacity and admission policy change discards and post-fold staleness?",
+  "fixed_rate_mbps": 11.776,
+  "rate_matches": "E1 mitdb offered-load ratio 2.0 at capacity 8",
+  "capacities": [
+    8,
+    16,
+    32
+  ],
+  "policies": [
+    "drop_oldest",
+    "drop_newest",
+    "block",
+    "unbounded"
+  ],
+  "repeats": 3,
+  "packets": 3000,
+  "average_packet_bytes": 920.0,
+  "tick_s": 0.02,
+  "planned_runs": 36,
+  "commit": {
+    "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+    "dirty": null,
+    "source": {
+      "head": "aa72d3bf2fe1b8c4a94f55609ae2c521ea55e929",
+      "dirty_files": 23,
+      "file_sha256": {
+        "src/buffers.py": "cd78df1ac074a3b3960dde1a7f6b3ebbd040dd07239cc58407afa32348664ead",
+        "src/pipeline.py": "1a9cf2e4c7d3e8edff586038ccf33aa261e8fb63fcf43032e7d6f13bc3c3ef31",
+        "src/viewstate.py": "005b467fc271c62f4e6ebc16d593b16d25d9a17df4a11f534f52819f38672fbf",
+        "src/parser.py": "efe466cbf25816d83cdae6b79d5856ef4ee30ab50c1b19ac0b0c6269646229bd",
+        "src/visualizer.py": "7600e1761f92599aabfeaa0f97eb6a295fe1198b6ee616857eafd353ff287465",
+        "src/gui.py": "32b95bc5e100106da02ec3a366e3da41a20c5c6f5e8dbdb1be80924399cc4522"
+      }
+    }
+  },
+  "host": {
+    "hostname": "dell-Precision-7920-Tower",
+    "python": "3.14.10",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+    "cpu_count": 64
+  },
+  "started_at": "2026-12-08T17:13:18",
+  "finished_at": "2026-12-08T17:14:44",
+  "raw_files": 36
+}

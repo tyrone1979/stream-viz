@@ -1,0 +1,5062 @@
+{
+  "workload": {
+    "description": "Verified open recording replayed over the same UDP transport; no synthetic signal values. The display consumer is deliberately over-subscribed so the buffer overflows.",
+    "seconds_per_run": 30.0,
+    "packets_per_run": 3000,
+    "repeats_per_cell": 3,
+    "aggregation": "summary[] holds the median of the repeats; each cell also carries the observed min/max so the host-dependent spread stays visible",
+    "frame_capacity": 8,
+    "display_refresh_hz": 50.0,
+    "consumer_delay_ms": 20.0,
+    "consumer_delays_ms": [
+      20.0,
+      40.0,
+      80.0
+    ],
+    "consumer_budget_packets_per_s": {
+      "20ms": 400.0,
+      "40ms": 200.0,
+      "80ms": 100.0
+    },
+    "per_packet_fold_cost": "measured, not injected: the consumer folds every accepted packet into a real ViewState (~0.2 ms/packet on the reference machine), so draining a large backlog costs real time",
+    "audio_archiving": "disabled: WAV writing puts file I/O on the parse thread and would conflate display-buffer behaviour with disk latency",
+    "recv_buf_bytes": 0,
+    "note": "udp_delivery_ratio is received/sent and therefore includes kernel and transport loss; parse_yield is parsed/received and isolates the parser. Do not report either as a lossless guarantee."
+  },
+  "datasets": {
+    "gwosc": {
+      "key": "gwosc",
+      "label": "LIGO GW150914 strain — real open data",
+      "domain": "Gravitational-wave astronomy / astrophysics",
+      "doi": "10.7935/82H3-HH23",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+    },
+    "mitdb": {
+      "key": "mitdb",
+      "label": "MIT-BIH ECG — real open data",
+      "domain": "Biomedical / electrophysiology",
+      "doi": "10.13026/C2F305",
+      "license": "Open Data Commons Attribution License v1.0 (ODC-By 1.0)"
+    }
+  },
+  "summary": [
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 20.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 16.0,
+        "min": 16.0,
+        "max": 16.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 5.0,
+        "min": 5.0,
+        "max": 6.0
+      },
+      "discard.frame_dropped": {
+        "median": 402.0,
+        "min": 400.0,
+        "max": 404.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 17.0,
+        "min": 17.0,
+        "max": 17.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1098.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 9.0,
+      "latency.staleness_p50_ms": 3.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 7.97,
+      "frame.mean_interval_ms": 24.27,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 40.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 16.0,
+        "min": 16.0,
+        "max": 16.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 5.0,
+        "min": 5.0,
+        "max": 5.6
+      },
+      "discard.frame_dropped": {
+        "median": 942.0,
+        "min": 940.0,
+        "max": 942.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 17.0,
+        "min": 17.0,
+        "max": 17.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 552.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 9.0,
+      "latency.staleness_p50_ms": 3.0,
+      "latency.ingest_p95_ms": 1.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 48.52,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 80.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 16.0,
+        "min": 16.0,
+        "max": 16.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "discard.frame_dropped": {
+        "median": 1212.0,
+        "min": 1212.0,
+        "max": 1220.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 17.0,
+        "min": 17.0,
+        "max": 17.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 280.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 9.0,
+      "latency.staleness_p50_ms": 3.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 95.63,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 20.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 21.0,
+        "min": 21.0,
+        "max": 21.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 10.0,
+        "min": 10.0,
+        "max": 11.0
+      },
+      "discard.frame_dropped": {
+        "median": 404.0,
+        "min": 402.0,
+        "max": 404.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1096.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 14.0,
+      "latency.staleness_p50_ms": 8.0,
+      "latency.ingest_p95_ms": 1.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 24.41,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 40.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 41.0,
+        "min": 41.0,
+        "max": 41.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 30.0,
+        "min": 30.0,
+        "max": 30.0
+      },
+      "discard.frame_dropped": {
+        "median": 941.0,
+        "min": 940.0,
+        "max": 944.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 552.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 34.0,
+      "latency.staleness_p50_ms": 28.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 48.52,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 80.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 81.0,
+        "min": 81.0,
+        "max": 81.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 70.0,
+        "min": 70.0,
+        "max": 70.3
+      },
+      "discard.frame_dropped": {
+        "median": 1213.0,
+        "min": 1212.0,
+        "max": 1214.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 280.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 74.0,
+      "latency.staleness_p50_ms": 68.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 95.6,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 20.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 722.7,
+        "min": 719.85,
+        "max": 722.85
+      },
+      "latency.staleness_p95_ms": {
+        "median": 713.9,
+        "min": 711.75,
+        "max": 714.75
+      },
+      "discard.frame_dropped": {
+        "median": 380.0,
+        "min": 380.0,
+        "max": 380.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 692.05,
+        "min": 692.0,
+        "max": 696.05
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1104.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 8.0,
+      "discard.frame_block_timeout": 380.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 384.5,
+      "latency.staleness_p50_ms": 378.5,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 24.25,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 40.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 1668.35,
+        "min": 1667.35,
+        "max": 1668.35
+      },
+      "latency.staleness_p95_ms": {
+        "median": 1652.6,
+        "min": 1651.6,
+        "max": 1653.4
+      },
+      "discard.frame_dropped": {
+        "median": 932.0,
+        "min": 932.0,
+        "max": 932.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 1657.45,
+        "min": 1657.45,
+        "max": 1661.45
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 552.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 8.0,
+      "discard.frame_block_timeout": 932.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 880.0,
+      "latency.staleness_p50_ms": 874.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 48.43,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 80.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 2165.15,
+        "min": 2162.15,
+        "max": 2166.15
+      },
+      "latency.staleness_p95_ms": {
+        "median": 2118.8,
+        "min": 2115.8,
+        "max": 2119.5
+      },
+      "discard.frame_dropped": {
+        "median": 1204.0,
+        "min": 1204.0,
+        "max": 1204.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 2132.85,
+        "min": 2132.85,
+        "max": 2133.85
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 280.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 8.0,
+      "discard.frame_block_timeout": 1204.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 1124.0,
+      "latency.staleness_p50_ms": 1118.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 95.57,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 20.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 21.0,
+        "min": 21.0,
+        "max": 21.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 5.0,
+        "min": 5.0,
+        "max": 5.15
+      },
+      "discard.frame_dropped": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1500.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 12.0,
+      "latency.staleness_p50_ms": 3.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 10.87,
+      "frame.mean_interval_ms": 24.26,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 40.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 41.0,
+        "min": 41.0,
+        "max": 41.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 6.0,
+        "min": 6.0,
+        "max": 6.0
+      },
+      "discard.frame_dropped": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1493.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 23.0,
+      "latency.staleness_p50_ms": 4.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 21.64,
+      "frame.mean_interval_ms": 48.48,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 80.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 80.6,
+        "min": 80.0,
+        "max": 81.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 7.0,
+        "min": 7.0,
+        "max": 7.0
+      },
+      "discard.frame_dropped": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1490.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 44.0,
+      "latency.staleness_p50_ms": 5.0,
+      "latency.ingest_p95_ms": 1.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 42.57,
+      "frame.mean_interval_ms": 95.6,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 20.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 16.0,
+        "min": 16.0,
+        "max": 16.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "discard.frame_dropped": {
+        "median": 402.0,
+        "min": 401.0,
+        "max": 403.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 17.0,
+        "min": 17.0,
+        "max": 17.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1098.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 9.0,
+      "latency.staleness_p50_ms": 3.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 7.96,
+      "frame.mean_interval_ms": 23.61,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 40.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 16.0,
+        "min": 16.0,
+        "max": 16.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "discard.frame_dropped": {
+        "median": 945.0,
+        "min": 944.0,
+        "max": 946.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 17.0,
+        "min": 17.0,
+        "max": 17.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 552.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 9.0,
+      "latency.staleness_p50_ms": 3.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 47.25,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 80.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 16.0,
+        "min": 16.0,
+        "max": 16.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "discard.frame_dropped": {
+        "median": 1212.0,
+        "min": 1212.0,
+        "max": 1216.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 17.0,
+        "min": 17.0,
+        "max": 17.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 280.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 9.0,
+      "latency.staleness_p50_ms": 3.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 93.23,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 20.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 21.0,
+        "min": 21.0,
+        "max": 21.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 10.0,
+        "min": 10.0,
+        "max": 10.2
+      },
+      "discard.frame_dropped": {
+        "median": 404.0,
+        "min": 402.0,
+        "max": 404.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1096.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 15.0,
+      "latency.staleness_p50_ms": 8.0,
+      "latency.ingest_p95_ms": 1.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 7.96,
+      "frame.mean_interval_ms": 23.62,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 40.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 41.0,
+        "min": 41.0,
+        "max": 41.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 30.0,
+        "min": 30.0,
+        "max": 30.0
+      },
+      "discard.frame_dropped": {
+        "median": 946.0,
+        "min": 944.0,
+        "max": 946.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 552.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 34.5,
+      "latency.staleness_p50_ms": 28.0,
+      "latency.ingest_p95_ms": 1.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 47.25,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 80.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 81.0,
+        "min": 81.0,
+        "max": 81.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 70.0,
+        "min": 69.3,
+        "max": 71.0
+      },
+      "discard.frame_dropped": {
+        "median": 1213.0,
+        "min": 1212.0,
+        "max": 1218.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 2.0,
+        "min": 2.0,
+        "max": 2.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 280.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 74.0,
+      "latency.staleness_p50_ms": 68.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 93.14,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 20.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 724.8,
+        "min": 720.05,
+        "max": 724.85
+      },
+      "latency.staleness_p95_ms": {
+        "median": 715.5,
+        "min": 711.75,
+        "max": 716.75
+      },
+      "discard.frame_dropped": {
+        "median": 380.0,
+        "min": 379.0,
+        "max": 384.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 692.05,
+        "min": 690.3,
+        "max": 699.55
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1104.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 8.0,
+      "discard.frame_block_timeout": 380.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 387.0,
+      "latency.staleness_p50_ms": 378.0,
+      "latency.ingest_p95_ms": 1.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 7.97,
+      "frame.mean_interval_ms": 23.66,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 40.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 1676.35,
+        "min": 1672.35,
+        "max": 1688.35
+      },
+      "latency.staleness_p95_ms": {
+        "median": 1659.6,
+        "min": 1656.0,
+        "max": 1672.2
+      },
+      "discard.frame_dropped": {
+        "median": 932.0,
+        "min": 932.0,
+        "max": 932.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 1658.45,
+        "min": 1658.0,
+        "max": 1659.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 552.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 8.0,
+      "discard.frame_block_timeout": 932.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 886.5,
+      "latency.staleness_p50_ms": 881.0,
+      "latency.ingest_p95_ms": 1.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 47.22,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 80.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 2173.1,
+        "min": 2171.15,
+        "max": 2174.15
+      },
+      "latency.staleness_p95_ms": {
+        "median": 2125.8,
+        "min": 2124.5,
+        "max": 2127.5
+      },
+      "discard.frame_dropped": {
+        "median": 1204.0,
+        "min": 1204.0,
+        "max": 1204.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 2133.85,
+        "min": 2133.85,
+        "max": 2137.85
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 280.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 8.0,
+      "discard.frame_block_timeout": 1204.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 1131.0,
+      "latency.staleness_p50_ms": 1125.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 8.0,
+      "frame.mean_interval_ms": 93.09,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 20.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 21.0,
+        "min": 21.0,
+        "max": 21.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 5.0,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "discard.frame_dropped": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1500.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 12.0,
+      "latency.staleness_p50_ms": 3.0,
+      "latency.ingest_p95_ms": 1.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 10.87,
+      "frame.mean_interval_ms": 23.6,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 40.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 41.0,
+        "min": 41.0,
+        "max": 41.25
+      },
+      "latency.staleness_p95_ms": {
+        "median": 6.0,
+        "min": 6.0,
+        "max": 6.0
+      },
+      "discard.frame_dropped": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1498.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 23.0,
+      "latency.staleness_p50_ms": 4.0,
+      "latency.ingest_p95_ms": 1.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 21.71,
+      "frame.mean_interval_ms": 47.25,
+      "throughput_mbps": 8.003
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "consumer_delay_ms": 80.0,
+      "repeats": 3,
+      "conservation_closed_all": true,
+      "sender_errors": 0,
+      "latency.e2e_p95_ms": {
+        "median": 80.0,
+        "min": 80.0,
+        "max": 81.0
+      },
+      "latency.staleness_p95_ms": {
+        "median": 7.0,
+        "min": 7.0,
+        "max": 7.0
+      },
+      "discard.frame_dropped": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "discard.dropped_age_ms_p95": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "conservation.sent": 3000.0,
+      "conservation.udp_received": 3000.0,
+      "conservation.parsed": 3000.0,
+      "conservation.delivered_to_consumer": 1493.0,
+      "conservation.sequence_gaps": 0.0,
+      "conservation.duplicate_or_reorder": 0.0,
+      "discard.source_dropped": 0.0,
+      "discard.frame_occupancy": 0.0,
+      "discard.frame_block_timeout": 0.0,
+      "discard.frame_hard_cap": 0.0,
+      "latency.e2e_p50_ms": 44.0,
+      "latency.staleness_p50_ms": 6.0,
+      "latency.ingest_p95_ms": 0.0,
+      "conservation.udp_delivery_ratio": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "frame.packets_per_frame": 42.66,
+      "frame.mean_interval_ms": 93.14,
+      "throughput_mbps": 8.003
+    }
+  ],
+  "runs": [
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1096,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 404,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 137,
+      "frame": {
+        "duration_s": 3.344,
+        "rounds": 137,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 24.41
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1100,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 400,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 16.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.349,
+        "rounds": 138,
+        "packets_per_frame": 7.97,
+        "mean_interval_ms": 24.27
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1098,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 402,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 6.0,
+        "staleness_max_ms": 19.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.345,
+        "rounds": 138,
+        "packets_per_frame": 7.96,
+        "mean_interval_ms": 24.24
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 942,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.346,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 48.49
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 942,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.5,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.6,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.348,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 48.52
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 940,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.006,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.348,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 48.52
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1212,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 10.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 5.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.347,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 95.63
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 272,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1220,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 5.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 34,
+      "frame": {
+        "duration_s": 3.367,
+        "rounds": 34,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 99.03
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1212,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.347,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 95.63
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1098,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 402,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 15.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 8.0,
+        "staleness_p95_ms": 11.0,
+        "staleness_max_ms": 20.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.346,
+        "rounds": 138,
+        "packets_per_frame": 7.96,
+        "mean_interval_ms": 24.25
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1096,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 404,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 14.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 8.0,
+        "staleness_p95_ms": 10.0,
+        "staleness_max_ms": 10.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 137,
+      "frame": {
+        "duration_s": 3.345,
+        "rounds": 137,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 24.42
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1096,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 404,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 14.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 8.0,
+        "staleness_p95_ms": 10.0,
+        "staleness_max_ms": 11.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 137,
+      "frame": {
+        "duration_s": 3.344,
+        "rounds": 137,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 24.41
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 941,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 35.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 28.0,
+        "staleness_p95_ms": 30.0,
+        "staleness_max_ms": 30.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.348,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 48.52
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 944,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 34.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 28.0,
+        "staleness_p95_ms": 30.0,
+        "staleness_max_ms": 31.0
+      },
+      "throughput_mbps": 8.0,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.345,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 48.48
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 940,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 34.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 28.0,
+        "staleness_p95_ms": 30.0,
+        "staleness_max_ms": 31.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.348,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 48.52
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1213,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 74.0,
+        "e2e_p95_ms": 81.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 68.0,
+        "staleness_p95_ms": 70.3,
+        "staleness_max_ms": 71.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.342,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 95.49
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1212,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 74.0,
+        "e2e_p95_ms": 81.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 68.0,
+        "staleness_p95_ms": 70.0,
+        "staleness_max_ms": 71.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.346,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 95.6
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 278,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1214,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 75.0,
+        "e2e_p95_ms": 81.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 69.0,
+        "staleness_p95_ms": 70.0,
+        "staleness_max_ms": 71.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.348,
+        "rounds": 35,
+        "packets_per_frame": 7.94,
+        "mean_interval_ms": 95.66
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1104,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 380,
+        "frame_block_timeout": 380,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 387.5,
+        "dropped_age_ms_p95": 696.05
+      },
+      "latency": {
+        "e2e_p50_ms": 384.5,
+        "e2e_p95_ms": 722.7,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 378.5,
+        "staleness_p95_ms": 713.9,
+        "staleness_max_ms": 752.0
+      },
+      "throughput_mbps": 8.0,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.347,
+        "rounds": 138,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 24.25
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1104,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 380,
+        "frame_block_timeout": 380,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 384.5,
+        "dropped_age_ms_p95": 692.05
+      },
+      "latency": {
+        "e2e_p50_ms": 382.5,
+        "e2e_p95_ms": 719.85,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 376.5,
+        "staleness_p95_ms": 711.75,
+        "staleness_max_ms": 749.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.349,
+        "rounds": 138,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 24.27
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1104,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 380,
+        "frame_block_timeout": 380,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 384.5,
+        "dropped_age_ms_p95": 692.0
+      },
+      "latency": {
+        "e2e_p50_ms": 385.0,
+        "e2e_p95_ms": 722.85,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 379.0,
+        "staleness_p95_ms": 714.75,
+        "staleness_max_ms": 752.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.346,
+        "rounds": 138,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 24.25
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 932,
+        "frame_block_timeout": 932,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 901.5,
+        "dropped_age_ms_p95": 1657.45
+      },
+      "latency": {
+        "e2e_p50_ms": 881.0,
+        "e2e_p95_ms": 1668.35,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 875.0,
+        "staleness_p95_ms": 1653.4,
+        "staleness_max_ms": 1740.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.342,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 48.43
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 932,
+        "frame_block_timeout": 932,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 899.5,
+        "dropped_age_ms_p95": 1657.45
+      },
+      "latency": {
+        "e2e_p50_ms": 879.0,
+        "e2e_p95_ms": 1667.35,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 873.0,
+        "staleness_p95_ms": 1651.6,
+        "staleness_max_ms": 1738.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.343,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 48.45
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 932,
+        "frame_block_timeout": 932,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 904.5,
+        "dropped_age_ms_p95": 1661.45
+      },
+      "latency": {
+        "e2e_p50_ms": 880.0,
+        "e2e_p95_ms": 1668.35,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 874.0,
+        "staleness_p95_ms": 1652.6,
+        "staleness_max_ms": 1739.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.342,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 48.43
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1204,
+        "frame_block_timeout": 1204,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 1154.5,
+        "dropped_age_ms_p95": 2133.85
+      },
+      "latency": {
+        "e2e_p50_ms": 1124.0,
+        "e2e_p95_ms": 2165.15,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 1118.0,
+        "staleness_p95_ms": 2118.8,
+        "staleness_max_ms": 2230.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.345,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 95.57
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1204,
+        "frame_block_timeout": 1204,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 1155.0,
+        "dropped_age_ms_p95": 2132.85
+      },
+      "latency": {
+        "e2e_p50_ms": 1124.5,
+        "e2e_p95_ms": 2166.15,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 1119.0,
+        "staleness_p95_ms": 2119.5,
+        "staleness_max_ms": 2231.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.345,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 95.57
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1204,
+        "frame_block_timeout": 1204,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 1154.5,
+        "dropped_age_ms_p95": 2132.85
+      },
+      "latency": {
+        "e2e_p50_ms": 1121.0,
+        "e2e_p95_ms": 2162.15,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 1115.0,
+        "staleness_p95_ms": 2115.8,
+        "staleness_max_ms": 2227.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.349,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 95.69
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1500,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 12.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 7.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 137,
+      "frame": {
+        "duration_s": 3.344,
+        "rounds": 137,
+        "packets_per_frame": 10.95,
+        "mean_interval_ms": 24.41
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1500,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 12.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.15,
+        "staleness_max_ms": 20.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.346,
+        "rounds": 138,
+        "packets_per_frame": 10.87,
+        "mean_interval_ms": 24.25
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1500,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 12.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 21.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.348,
+        "rounds": 138,
+        "packets_per_frame": 10.87,
+        "mean_interval_ms": 24.26
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1493,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 23.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 4.0,
+        "staleness_p95_ms": 6.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.346,
+        "rounds": 69,
+        "packets_per_frame": 21.64,
+        "mean_interval_ms": 48.49
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1493,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 23.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 4.0,
+        "staleness_p95_ms": 6.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.345,
+        "rounds": 69,
+        "packets_per_frame": 21.64,
+        "mean_interval_ms": 48.48
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1496,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 23.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 4.0,
+        "staleness_p95_ms": 6.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.006,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.343,
+        "rounds": 69,
+        "packets_per_frame": 21.68,
+        "mean_interval_ms": 48.45
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1490,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 44.0,
+        "e2e_p95_ms": 81.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 5.0,
+        "staleness_p95_ms": 7.0,
+        "staleness_max_ms": 8.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.344,
+        "rounds": 35,
+        "packets_per_frame": 42.57,
+        "mean_interval_ms": 95.54
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1489,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 44.0,
+        "e2e_p95_ms": 80.6,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 5.0,
+        "staleness_p95_ms": 7.0,
+        "staleness_max_ms": 8.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.347,
+        "rounds": 35,
+        "packets_per_frame": 42.54,
+        "mean_interval_ms": 95.63
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "gwosc",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1490,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 44.0,
+        "e2e_p95_ms": 80.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 5.0,
+        "staleness_p95_ms": 7.0,
+        "staleness_max_ms": 7.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.346,
+        "rounds": 35,
+        "packets_per_frame": 42.57,
+        "mean_interval_ms": 95.6
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1097,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 403,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 14.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.256,
+        "rounds": 138,
+        "packets_per_frame": 7.95,
+        "mean_interval_ms": 23.59
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1099,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 401,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 10.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.258,
+        "rounds": 138,
+        "packets_per_frame": 7.96,
+        "mean_interval_ms": 23.61
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1098,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 402,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 7.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.259,
+        "rounds": 138,
+        "packets_per_frame": 7.96,
+        "mean_interval_ms": 23.62
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 945,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.26,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 47.25
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 944,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.26,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 47.25
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 946,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.259,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 47.23
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1212,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 5.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.263,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 93.23
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1216,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 5.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.257,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 93.06
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_oldest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1212,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 16.0,
+        "dropped_age_ms_p95": 17.0
+      },
+      "latency": {
+        "e2e_p50_ms": 9.0,
+        "e2e_p95_ms": 16.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.264,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 93.26
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1098,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 402,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 14.5,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 8.0,
+        "staleness_p95_ms": 10.0,
+        "staleness_max_ms": 11.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.259,
+        "rounds": 138,
+        "packets_per_frame": 7.96,
+        "mean_interval_ms": 23.62
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1096,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 404,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 15.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 8.0,
+        "staleness_p95_ms": 10.2,
+        "staleness_max_ms": 11.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 137,
+      "frame": {
+        "duration_s": 3.263,
+        "rounds": 137,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 23.82
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1096,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 404,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 15.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 8.0,
+        "staleness_p95_ms": 10.0,
+        "staleness_max_ms": 13.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.258,
+        "rounds": 138,
+        "packets_per_frame": 7.94,
+        "mean_interval_ms": 23.61
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 946,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 34.5,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 29.0,
+        "staleness_p95_ms": 30.0,
+        "staleness_max_ms": 31.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.26,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 47.25
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 944,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 35.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 28.0,
+        "staleness_p95_ms": 30.0,
+        "staleness_max_ms": 31.0
+      },
+      "throughput_mbps": 8.006,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.26,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 47.25
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 946,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 34.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 28.0,
+        "staleness_p95_ms": 30.0,
+        "staleness_max_ms": 30.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.258,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 47.22
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1213,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 74.0,
+        "e2e_p95_ms": 81.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 68.0,
+        "staleness_p95_ms": 69.3,
+        "staleness_max_ms": 70.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.259,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 93.11
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 274,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1218,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 74.0,
+        "e2e_p95_ms": 81.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 68.0,
+        "staleness_p95_ms": 70.0,
+        "staleness_max_ms": 71.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.277,
+        "rounds": 35,
+        "packets_per_frame": 7.83,
+        "mean_interval_ms": 93.63
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "drop_newest",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1212,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 1.0,
+        "dropped_age_ms_p95": 2.0
+      },
+      "latency": {
+        "e2e_p50_ms": 74.0,
+        "e2e_p95_ms": 81.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 68.0,
+        "staleness_p95_ms": 71.0,
+        "staleness_max_ms": 71.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.26,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 93.14
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1100,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 384,
+        "frame_block_timeout": 384,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 389.0,
+        "dropped_age_ms_p95": 699.55
+      },
+      "latency": {
+        "e2e_p50_ms": 384.0,
+        "e2e_p95_ms": 720.05,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 376.5,
+        "staleness_p95_ms": 711.75,
+        "staleness_max_ms": 749.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.275,
+        "rounds": 138,
+        "packets_per_frame": 7.97,
+        "mean_interval_ms": 23.73
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1104,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 380,
+        "frame_block_timeout": 380,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 385.5,
+        "dropped_age_ms_p95": 692.05
+      },
+      "latency": {
+        "e2e_p50_ms": 387.0,
+        "e2e_p95_ms": 724.85,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 381.0,
+        "staleness_p95_ms": 716.75,
+        "staleness_max_ms": 754.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.265,
+        "rounds": 138,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 23.66
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1105,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 379,
+        "frame_block_timeout": 379,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 384.0,
+        "dropped_age_ms_p95": 690.3
+      },
+      "latency": {
+        "e2e_p50_ms": 387.0,
+        "e2e_p95_ms": 724.8,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 378.0,
+        "staleness_p95_ms": 715.5,
+        "staleness_max_ms": 753.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 139,
+      "frame": {
+        "duration_s": 3.261,
+        "rounds": 139,
+        "packets_per_frame": 7.95,
+        "mean_interval_ms": 23.46
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 932,
+        "frame_block_timeout": 932,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 902.0,
+        "dropped_age_ms_p95": 1659.0
+      },
+      "latency": {
+        "e2e_p50_ms": 883.5,
+        "e2e_p95_ms": 1672.35,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 878.0,
+        "staleness_p95_ms": 1656.0,
+        "staleness_max_ms": 1743.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.258,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 47.22
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 932,
+        "frame_block_timeout": 932,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 900.0,
+        "dropped_age_ms_p95": 1658.0
+      },
+      "latency": {
+        "e2e_p50_ms": 886.5,
+        "e2e_p95_ms": 1676.35,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 881.0,
+        "staleness_p95_ms": 1659.6,
+        "staleness_max_ms": 1746.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.255,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 47.17
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 552,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 932,
+        "frame_block_timeout": 932,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 901.5,
+        "dropped_age_ms_p95": 1658.45
+      },
+      "latency": {
+        "e2e_p50_ms": 900.0,
+        "e2e_p95_ms": 1688.35,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 894.0,
+        "staleness_p95_ms": 1672.2,
+        "staleness_max_ms": 1759.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.283,
+        "rounds": 69,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 47.58
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1204,
+        "frame_block_timeout": 1204,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 1154.0,
+        "dropped_age_ms_p95": 2133.85
+      },
+      "latency": {
+        "e2e_p50_ms": 1128.5,
+        "e2e_p95_ms": 2171.15,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 1123.0,
+        "staleness_p95_ms": 2124.5,
+        "staleness_max_ms": 2235.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.26,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 93.14
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1204,
+        "frame_block_timeout": 1204,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 1155.5,
+        "dropped_age_ms_p95": 2133.85
+      },
+      "latency": {
+        "e2e_p50_ms": 1131.5,
+        "e2e_p95_ms": 2174.15,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 1125.0,
+        "staleness_p95_ms": 2127.5,
+        "staleness_max_ms": 2238.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.257,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 93.06
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "block",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 280,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 1204,
+        "frame_block_timeout": 1204,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 8,
+        "dropped_age_ms_p50": 1156.5,
+        "dropped_age_ms_p95": 2137.85
+      },
+      "latency": {
+        "e2e_p50_ms": 1131.0,
+        "e2e_p95_ms": 2173.1,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 1125.0,
+        "staleness_p95_ms": 2125.8,
+        "staleness_max_ms": 2238.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.258,
+        "rounds": 35,
+        "packets_per_frame": 8.0,
+        "mean_interval_ms": 93.09
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1500,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 12.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 11.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.256,
+        "rounds": 138,
+        "packets_per_frame": 10.87,
+        "mean_interval_ms": 23.59
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1500,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 12.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 9.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.262,
+        "rounds": 138,
+        "packets_per_frame": 10.87,
+        "mean_interval_ms": 23.64
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 20.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1500,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 12.0,
+        "e2e_p95_ms": 21.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 3.0,
+        "staleness_p95_ms": 5.0,
+        "staleness_max_ms": 13.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 138,
+      "frame": {
+        "duration_s": 3.257,
+        "rounds": 138,
+        "packets_per_frame": 10.87,
+        "mean_interval_ms": 23.6
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1498,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 23.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 4.0,
+        "staleness_p95_ms": 6.0,
+        "staleness_max_ms": 7.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.26,
+        "rounds": 69,
+        "packets_per_frame": 21.71,
+        "mean_interval_ms": 47.25
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1498,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 23.0,
+        "e2e_p95_ms": 41.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 4.0,
+        "staleness_p95_ms": 6.0,
+        "staleness_max_ms": 7.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.258,
+        "rounds": 69,
+        "packets_per_frame": 21.71,
+        "mean_interval_ms": 47.22
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 40.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1496,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 23.0,
+        "e2e_p95_ms": 41.25,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 4.0,
+        "staleness_p95_ms": 6.0,
+        "staleness_max_ms": 6.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 69,
+      "frame": {
+        "duration_s": 3.26,
+        "rounds": 69,
+        "packets_per_frame": 21.68,
+        "mean_interval_ms": 47.25
+      },
+      "repeat_index": 3
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1493,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 44.0,
+        "e2e_p95_ms": 80.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 6.0,
+        "staleness_p95_ms": 7.0,
+        "staleness_max_ms": 7.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.26,
+        "rounds": 35,
+        "packets_per_frame": 42.66,
+        "mean_interval_ms": 93.14
+      },
+      "repeat_index": 1
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1494,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 44.0,
+        "e2e_p95_ms": 81.0,
+        "ingest_p95_ms": 0.0,
+        "staleness_p50_ms": 6.0,
+        "staleness_p95_ms": 7.0,
+        "staleness_max_ms": 7.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.256,
+        "rounds": 35,
+        "packets_per_frame": 42.69,
+        "mean_interval_ms": 93.03
+      },
+      "repeat_index": 2
+    },
+    {
+      "dataset": "mitdb",
+      "policy": "unbounded",
+      "target_rate_mbps": 8.0,
+      "display_refresh_hz": 50.0,
+      "consumer_delay_ms": 80.0,
+      "frame_capacity": 8,
+      "recv_buf_bytes": 0,
+      "sender_error": null,
+      "conservation": {
+        "sent": 3000,
+        "udp_received": 3000,
+        "parsed": 3000,
+        "delivered_to_consumer": 1492,
+        "udp_delivery_ratio": 1.0,
+        "parse_yield": 1.0,
+        "end_to_end_yield": 1.0,
+        "sequence_gaps": 0,
+        "duplicate_or_reorder": 0,
+        "frame_buffer_in": 1500,
+        "frame_buffer_out": 1500,
+        "conservation_closed": true
+      },
+      "discard": {
+        "source_dropped": 0,
+        "source_block_timeout": 0,
+        "source_hard_cap": 0,
+        "source_occupancy": 0,
+        "frame_dropped": 0,
+        "frame_block_timeout": 0,
+        "frame_hard_cap": 0,
+        "frame_occupancy": 0,
+        "dropped_age_ms_p50": 0.0,
+        "dropped_age_ms_p95": 0.0
+      },
+      "latency": {
+        "e2e_p50_ms": 44.0,
+        "e2e_p95_ms": 80.0,
+        "ingest_p95_ms": 1.0,
+        "staleness_p50_ms": 5.0,
+        "staleness_p95_ms": 7.0,
+        "staleness_max_ms": 7.0
+      },
+      "throughput_mbps": 8.003,
+      "rendered_frames": 35,
+      "frame": {
+        "duration_s": 3.262,
+        "rounds": 35,
+        "packets_per_frame": 42.63,
+        "mean_interval_ms": 93.2
+      },
+      "repeat_index": 3
+    }
+  ]
+}
