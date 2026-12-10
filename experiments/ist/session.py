@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import multiprocessing as mp
 import os
@@ -23,6 +24,22 @@ from experiments.ist.workers import replay_sender, scenario_sender  # noqa: E402
 from src.pipeline import PipelineConfig, StreamPipeline  # noqa: E402
 
 
+_STAMP_FILES = (
+    "src/buffers.py",
+    "src/pipeline.py",
+    "src/viewstate.py",
+    "src/parser.py",
+    "src/visualizer.py",
+    "src/gui.py",
+    "experiments/ist/trace.py",
+)
+CONSUMER_WAIT = "sleep"
+
+
+def _file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def code_stamp() -> dict:
     head = ""
     dirty = None
@@ -40,7 +57,18 @@ def code_stamp() -> dict:
     source = _ROOT / "experiments" / "ist" / "SOURCE.json"
     if source.is_file():
         extra = json.loads(source.read_text(encoding="utf-8"))
-    return {"head": head or extra.get("head", ""), "dirty": dirty, "source": extra}
+    hashes = {
+        rel: _file_sha256(_ROOT / rel)
+        for rel in _STAMP_FILES
+        if (_ROOT / rel).is_file()
+    }
+    return {
+        "head": head or extra.get("head", ""),
+        "dirty": dirty,
+        "consumer_wait": CONSUMER_WAIT,
+        "file_sha256": hashes,
+        "source": extra,
+    }
 
 
 def host_info() -> dict:
@@ -153,6 +181,7 @@ def _finish(pipeline: StreamPipeline, stats: dict, started: float) -> dict:
             "mean_interval_ms": round((time.perf_counter() - started) * 1000.0 / rounds, 3) if rounds else 0.0,
         },
         "ticks": ticks,
+        "shutdown_seqs": list(getattr(pipeline.display, "shutdown_seqs", [])),
         "valid": frame_in == frame_out and not stats.get("error"),
     }
 
@@ -189,10 +218,13 @@ def run_replay(
     source_policy: Optional[str] = None,
     unbounded_growth: int = 50,
     source_capacity: Optional[int] = None,
+    bind_host: str = "127.0.0.1",
+    send_host: str = "127.0.0.1",
 ) -> dict:
     from src.open_dataset import ReplaySpec
 
     cfg = PipelineConfig(
+        host=bind_host,
         port=port,
         frame_capacity=capacity,
         overflow_policy=policy,
@@ -206,6 +238,7 @@ def run_replay(
         enable_display=False,
     )
     spec = ReplaySpec(
+        host=send_host,
         port=port,
         duration_s=duration_cap_s,
         rate_mbps=rate_mbps,
@@ -234,6 +267,7 @@ def run_replay(
         "source_policy": source_policy or policy,
         "source_capacity": source_capacity or 4096,
         "unbounded_growth": unbounded_growth,
+        "consumer_wait": CONSUMER_WAIT,
     })
     return result
 

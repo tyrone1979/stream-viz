@@ -22,6 +22,7 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from experiments.ist.session import (  # noqa: E402
+    CONSUMER_WAIT,
     _finish,
     _spawn,
     code_stamp,
@@ -80,7 +81,9 @@ class TracingGui(GuiConsumer):
                 if packets and self.staleness is not None and self.staleness._samples:
                     row["staleness_ms"] = round(float(self.staleness._samples[-1]), 3)
                 self.ticks.append(row)
-                self.stop_event.wait(max(0.0, budget - spent))
+                remaining = budget - spent
+                if remaining > 0.0:
+                    time.sleep(remaining)
         finally:
             residual = self.frame_buffer.drain()
             if residual:
@@ -114,7 +117,9 @@ def _poll(url: str, hz: float, stop: threading.Event, latencies: list[float]) ->
             latencies.append(time.perf_counter() - started)
         except Exception:
             latencies.append(-1.0)
-        stop.wait(max(0.0, period - (time.perf_counter() - started)))
+        remaining = period - (time.perf_counter() - started)
+        if remaining > 0.0:
+            time.sleep(remaining)
 
 
 def _once(url: str, latencies: list[float]) -> None:
@@ -272,6 +277,7 @@ def main() -> int:
             "target_rate_mbps": RATE_MBPS,
             "frame_capacity": CAPACITY,
             "consumer_delay_ms": CONSUMER_DELAY_MS,
+            "consumer_wait": CONSUMER_WAIT,
             "display_refresh_hz": REFRESH_HZ,
             "packets": PACKETS,
             "dashboard": {

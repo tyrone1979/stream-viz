@@ -9,11 +9,19 @@ from src.visualizer import DrainThread
 
 
 class TracingDrain(DrainThread):
-    """Same tick rule as ``DrainThread``, plus a per-tick record."""
+    """Same fold as ``DrainThread``, plus a per-tick record.
+
+    The residual budget is ``time.sleep``. On Windows, ``Event.wait(0.020)``
+    returns in about 30 ms, while ``time.sleep(0.020)`` returns in about
+    20.5 ms. That longer wait changes the offered load wherever the fold
+    finishes inside the 20 ms budget.
+    """
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.ticks: List[dict] = []
+        self.shutdown_seqs: List[int] = []
+        self.record_seqs = False
         self._t0 = time.perf_counter()
 
     def run(self) -> None:
@@ -34,12 +42,18 @@ class TracingDrain(DrainThread):
                 }
                 if packets and self.staleness is not None and self.staleness._samples:
                     row["staleness_ms"] = round(float(self.staleness._samples[-1]), 3)
+                if self.record_seqs and packets:
+                    row["seqs"] = [int(pkt.seq) for pkt in packets]
                 self.ticks.append(row)
-                self.stop_event.wait(max(0.0, budget - spent))
+                remaining = budget - spent
+                if remaining > 0.0:
+                    time.sleep(remaining)
         finally:
             residual = self.frame_buffer.drain()
             if residual:
                 self.counters.inc("dropped_at_shutdown", len(residual))
+                if self.record_seqs:
+                    self.shutdown_seqs = [int(pkt.seq) for pkt in residual]
 
 
 def tracing_factory(pipeline):

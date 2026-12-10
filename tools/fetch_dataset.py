@@ -37,7 +37,7 @@ def fetch(key: str) -> int:
         if path.is_file() and sha256_file(path) == expected:
             print(f"[ok]      {name} already present and verified")
             continue
-        url = spec.download_base + name
+        url = spec.file_urls.get(name) or (spec.download_base + name)
         print(f"[fetch]   {url}")
         with urllib.request.urlopen(url, timeout=120) as response:
             payload = response.read()

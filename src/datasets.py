@@ -123,6 +123,7 @@ class DatasetSpec:
     required_files: Tuple[str, ...]
     data_dir: Path
     loader: Callable[[Path], RealRecord]
+    file_urls: Dict[str, str] = field(default_factory=dict)
 
     @property
     def metadata(self) -> Dict[str, Any]:
@@ -511,6 +512,11 @@ register(DatasetSpec(
 DEFAULT_DATA_DIR = REGISTRY["mitdb"].data_dir
 DATASET = REGISTRY["mitdb"].metadata
 EXPECTED_SHA256 = REGISTRY["mitdb"].files
+
+
+# Further recordings register themselves here. The import sits after the
+# registry helpers so the adapters can call register() while this module loads.
+from . import extra_records as _extra_records  # noqa: E402,F401
 
 
 def load_record(record: str = "100", data_dir: Optional[Path] = None,
