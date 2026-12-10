@@ -1,17 +1,21 @@
-"""Regenerate the paper figures from committed measurement JSON.
+"""Regenerate the figures of the IST manuscript (``paper/ist``).
 
-Every number plotted here comes from an archived release artefact in
-``measurements/``, not from a live run:
+Every plotted number comes from an archived measurement under
+``measurements/ist/``:
 
-    measurements/policy_ablation.json    (Fig. 2, Fig. 3)
-    measurements/extreme_scenario.json   (Fig. 5)
-    measurements/anomaly_detection.json  (Fig. 6)
+    E1_rate_capacity/summary.csv            (capacity figure, ratio panels)
+    E1B_fixed_rate/raw/                     (ratio panels, panel c)
+    budget_rerun/policy_ablation.json       (budget panels)
+    burst_rerun/extreme_scenario.json       (burst figure)
 
-The scenario file was produced by ``examples/run_extreme_scenario.py``; the
-ablation file by ``examples/run_policy_ablation.py``; the detection/alert file
-by ``examples/run_anomaly_eval.py``. Run after any re-measurement:
+Run from the root of the repository after any re-measurement:
 
-    python examples/make_figures.py --output paper/figures
+    python examples/make_figures.py
+
+The architecture figure is drawn from code. The dashboard plate is the one
+figure that is not derived from these files: it is composed from two
+screenshots of a live run, which ``tools/capture_gui.py`` takes and which are
+archived under ``measurements/ist/gui_capture/``.
 """
 
 from __future__ import annotations
@@ -212,7 +216,7 @@ def figure_scenario(payload: dict, out: Path) -> Path:
     """Fig. 4 -- burst/outage deployment: staleness distribution per policy."""
     cells = {c["policy"]: c for c in payload["summary"]}
     fig, ax = plt.subplots(figsize=(4.3, 2.8))
-    xs, labels = [], []
+    xs, labels, plotted = [], [], []
     for i, policy in enumerate(POLICIES):
         cell = cells.get(policy)
         if cell is None:
@@ -221,18 +225,26 @@ def figure_scenario(payload: dict, out: Path) -> Path:
         p95 = _med(cell["latency.staleness_p95_ms"])
         mx = _med(cell["latency.staleness_max_ms"])
         st = STYLE[policy]
+        # One marker shape per statistic for every policy, as the caption
+        # states. The policy is given by the position on the axis and the
+        # colour, not by the marker.
         ax.plot([i, i], [p50, mx], color=st["color"], lw=1.0)
         ax.plot(i, p50, marker="o", ms=4, color=st["color"])
-        ax.plot(i, p95, marker=st["marker"], ms=5, color=st["color"])
+        ax.plot(i, p95, marker="s", ms=5, color=st["color"])
         ax.plot(i, mx, marker="_", ms=7, mew=1.2, color=st["color"])
         xs.append(i)
         labels.append(st["label"])
+        plotted.append(policy)
     ax.set_yscale("log")
     ax.set_xticks(xs)
     ax.set_xticklabels(labels, rotation=28, ha="right")
+    # The coloured axis labels are the colour key.
+    for tick, policy in zip(ax.get_xticklabels(), plotted):
+        tick.set_color(STYLE[policy]["color"])
     ax.set_ylabel("post-fold staleness (ms)")
     ax.set_title("6 sensors, 3x burst, periodic outage", fontsize=8.5)
-    # Legend by shape rather than by colour, since colours are per policy.
+    # Legend by shape: the marker shape is the statistic, the colour is the
+    # policy and is keyed by the axis labels.
     ax.plot([], [], "o", color="#444444", ms=4, ls="none", label="p50")
     ax.plot([], [], "s", color="#444444", ms=5, ls="none", label="p95")
     ax.plot([], [], "_", color="#444444", ms=7, mew=1.2, ls="none", label="max")
@@ -245,8 +257,8 @@ def figure_scenario(payload: dict, out: Path) -> Path:
 
 
 def figure_gui_pair(shots: list[tuple[Path, str]], out: Path) -> Path:
-    """Fig. 4 -- the two dashboard screenshots as one side-by-side plate."""
-    from PIL import Image, ImageDraw
+    """The two dashboard screenshots as one side-by-side plate."""
+    from PIL import Image, ImageDraw, ImageFont
 
     images = [(Image.open(p).convert("RGB"), tag) for p, tag in shots if p.exists()]
     if not images:
@@ -254,15 +266,21 @@ def figure_gui_pair(shots: list[tuple[Path, str]], out: Path) -> Path:
     scale = 0.6
     resized = [(im.resize((int(im.width * scale), int(im.height * scale)),
                           Image.LANCZOS), tag) for im, tag in images]
-    pad, gap, strip = 8, 12, 18
+    pad, gap, strip = 8, 12, 30
     width = sum(im.width for im, _ in resized) + gap * (len(resized) - 1) + 2 * pad
     height = max(im.height for im, _ in resized) + strip + 2 * pad
     plate = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(plate)
+    try:
+        font = ImageFont.truetype(
+            str(Path(matplotlib.get_data_path()) / "fonts" / "ttf" / "DejaVuSans.ttf"),
+            20)
+    except OSError:
+        font = ImageFont.load_default()
     x = pad
     for im, tag in resized:
         plate.paste(im, (x, pad + strip))
-        draw.text((x + 4, pad + 4), tag, fill="#222222")
+        draw.text((x + 4, pad + 2), tag, fill="#222222", font=font)
         x += im.width + gap
     path = out / "fig4_gui_policy_pair.png"
     plate.save(path, optimize=True)
@@ -513,10 +531,13 @@ def figure_budget_panels(payload: dict, out: Path) -> Path:
         ax.set_title(f"{letter} {title}")
 
     # (c) discarded age against staleness at the longest tick. Colour is the
-    # policy, the marker is the recording. A policy that discards nothing has
-    # no discarded age and is not plotted.
+    # policy, the marker is the recording: a filled circle for record 100 and a
+    # cross for GW150914. A policy that discards nothing has no discarded age
+    # and is not plotted.
+    # The two recordings fall on almost the same point, so the cross is drawn
+    # last and larger than the filled marker it covers.
     ax = axes[1][0]
-    for dataset, marker in (("mitdb", "o"), ("gwosc", "x")):
+    for dataset, marker, ms, mew in (("mitdb", "o", 4.5, 1.0), ("gwosc", "x", 10, 1.5)):
         for policy in POLICIES:
             cell = _cell(payload, dataset, policy, longest)
             if cell is None:
@@ -525,7 +546,7 @@ def figure_budget_panels(payload: dict, out: Path) -> Path:
             if y <= 0:
                 continue
             ax.plot(cell["latency.staleness_p95_ms"]["median"], y, marker=marker,
-                    color=STYLE[policy]["color"], ms=5, mew=1.1, ls="none")
+                    color=STYLE[policy]["color"], ms=ms, mew=mew, ls="none")
     lim = (3.0, 4000.0)
     ax.plot(lim, lim, color="#999999", lw=0.8, ls="--", zorder=0)
     ax.set_xscale("log")
@@ -534,8 +555,8 @@ def figure_budget_panels(payload: dict, out: Path) -> Path:
     ax.set_ylim(1.5, 4000.0)
     ax.set_xlabel("Post-fold staleness p95 (ms)")
     ax.set_title(f"(c) At {longest:g} ms")
-    ax.plot([], [], "o", color="#444444", ms=5, ls="none", label="record 100")
-    ax.plot([], [], "x", color="#444444", ms=5, mew=1.1, ls="none", label="GW150914")
+    ax.plot([], [], "o", color="#444444", ms=4.5, ls="none", label="record 100")
+    ax.plot([], [], "x", color="#444444", ms=10, mew=1.5, ls="none", label="GW150914")
     ax.plot([], [], color="#999999", lw=0.8, ls="--", label="equal ages")
     ax.legend(loc="upper left", frameon=False, fontsize=6.5)
 
@@ -662,49 +683,90 @@ def figure_outlier_alert(payload: dict, out: Path) -> Path:
     return path
 
 
+def figure_capacity_ratio(root: Path, out: Path) -> Path:
+    """Record 100 at ratio 1.5 against the frame-FIFO capacity (supplementary).
+
+    (a) post-fold staleness p95 divided by the run length. E1 sends 3000
+    datagrams, so at ratio 1.5 a run lasts 2.5 s at capacity 8 and halves with
+    each doubling of the capacity; a pure run-length effect is a flat line.
+    (b) frame-FIFO discards.
+
+    Source: ``measurements/ist/E1_rate_capacity/summary.csv``. Each marker is
+    the median of three executions.
+    """
+    import csv
+
+    path = root / "measurements" / "ist" / "E1_rate_capacity" / "summary.csv"
+    with path.open(encoding="utf-8") as handle:
+        rows = [r for r in csv.DictReader(handle)
+                if r["dataset"] == "mitdb" and abs(float(r["offered_load_ratio"]) - 1.5) < 1e-9]
+
+    settings = {
+        "font.size": 10, "axes.labelsize": 11, "axes.titlesize": 11,
+        "xtick.labelsize": 10, "ytick.labelsize": 10, "legend.fontsize": 9,
+        "axes.grid": False, "axes.spines.top": True, "axes.spines.right": True,
+    }
+    colour = {"drop_oldest": "#1a5276", "drop_newest": "#b9770e", "block": "#922b21",
+              "unbounded": "#1e8449"}
+    label = {"drop_oldest": "drop-oldest", "drop_newest": "drop-newest", "block": "block",
+             "unbounded": "capped-growth (50×)"}
+    with matplotlib.rc_context(settings):
+        fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4))
+        for policy in POLICIES:
+            cells = sorted((r for r in rows if r["policy"] == policy),
+                           key=lambda r: int(r["frame_capacity"]))
+            capacities = [int(r["frame_capacity"]) for r in cells]
+            run_length = [2.5 * 8 / c for c in capacities]
+            rate = [float(r["staleness_p95_median"]) / length
+                    for r, length in zip(cells, run_length)]
+            discards = [float(r["discard_median"]) for r in cells]
+            for ax, values in ((axes[0], rate), (axes[1], discards)):
+                ax.plot(capacities, values, marker="o", color=colour[policy],
+                        label=label[policy])
+        for ax, letter, ylabel in (
+            (axes[0], "(a)", "Staleness p95 / run length (ms/s)"),
+            (axes[1], "(b)", "Frame-FIFO discards"),
+        ):
+            ax.set_xticks([8, 16, 32])
+            ax.set_xlabel("FIFO capacity (packets)")
+            ax.set_ylabel(ylabel)
+            ax.set_title(letter)
+        handles, labels = axes[0].get_legend_handles_labels()
+        fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False)
+        fig.tight_layout(rect=(0, 0.08, 1, 1))
+        path = out / "Fig_E1_capacity.png"
+        fig.savefig(path, dpi=300)
+        plt.close(fig)
+    return path
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--ablation", default="measurements/policy_ablation.json")
-    ap.add_argument("--scenario", default="measurements/extreme_scenario.json")
-    ap.add_argument("--anomaly", default="measurements/anomaly_detection.json")
-    ap.add_argument("--output", default="paper/softx/figures")
+    ap.add_argument("--root", default=".", type=Path,
+                    help="repository root that holds measurements/ and paper/")
     args = ap.parse_args()
 
-    out = Path(args.output)
+    root = args.root.resolve()
+    out = root / "paper" / "ist" / "figures"
     out.mkdir(parents=True, exist_ok=True)
+    budget = root / "measurements" / "ist" / "budget_rerun" / "policy_ablation.json"
+    burst = root / "measurements" / "ist" / "burst_rerun" / "extreme_scenario.json"
 
-    ablation = _load(Path(args.ablation))
     made = [figure_architecture(out),
-            figure_staleness(ablation, out),
-            figure_cost_of_keeping(ablation, out)]
+            figure_ratio_panels(root, out),
+            figure_budget_panels(_load(budget), out),
+            figure_capacity_ratio(root, out),
+            figure_scenario(_load(burst), out)]
 
-    scenario_path = Path(args.scenario)
-    if scenario_path.exists():
-        made.append(figure_scenario(_load(scenario_path), out))
-    else:
-        print(f"skip Fig. 5: {scenario_path} not found")
-
-    shots = [
-        (Path("output/figures/gui_policy_drop_oldest.png"),
-         "(a) drop-oldest: staleness p95 143.8 ms, 2111 FIFO drops"),
-        (Path("output/figures/gui_policy_block.png"),
-         "(b) block: staleness p95 5748.9 ms, 0 FIFO drops"),
-    ]
+    shots = [(root / "measurements" / "ist" / "gui_capture" / "gui_policy_drop_oldest.png",
+              "(a) drop-oldest"),
+             (root / "measurements" / "ist" / "gui_capture" / "gui_policy_block.png",
+              "(b) block")]
     if all(p.exists() for p, _ in shots):
         made.append(figure_gui_pair(shots, out))
     else:
-        print("skip Fig. 4 plate: source screenshots are produced by "
-              "tools/capture_gui.py (the composed plate is already committed)")
-
-    anomaly_path = Path(args.anomaly)
-    if anomaly_path.exists():
-        anomaly = _load(anomaly_path)
-        if "detection" in anomaly and anomaly.get("replay"):
-            made.append(figure_outlier_alert(anomaly, out))
-        else:
-            print("skip Fig. 6: run `python examples/run_anomaly_eval.py` first")
-    else:
-        print(f"skip Fig. 6: {anomaly_path} not found")
+        print("skip the dashboard plate: its two source screenshots are not under "
+              "measurements/ist/gui_capture/; take them with tools/capture_gui.py")
 
     for path in made:
         print(f"wrote {path} ({path.stat().st_size / 1024:.0f} KiB)")

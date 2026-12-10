@@ -43,7 +43,9 @@
 \usepackage{array}
 \usepackage{url}
 \usepackage{xr-hyper}
-\externaldocument{supplementary}
+% The supplementary material has its own reference list; its citation numbers
+% must not be imported, so only labels are read from its auxiliary file.
+\externaldocument[][nocite]{supplementary}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
 
@@ -99,19 +101,19 @@ When a display consumes data more slowly than its source produces it, the buffer
 
 \par\smallskip
 \noindent\textbf{Objectives:}
-This paper presents StreamViz, an experimental testbed for that boundary. It sends the same input through one pipeline under four buffer policies, recording data loss and displayed-data freshness together.
+This paper presents StreamViz, an experimental testbed for that boundary. It sends the same input through one pipeline under four buffer policies and records data loss and displayed-data freshness together.
 
 \par\smallskip
 \noindent\textbf{Methods:}
-StreamViz contributes three elements. First, a measurement contract binds buffer-level discards, counted separately from datagrams discarded at the receiver's input queue, post-fold staleness (the age of the newest sample when a display update ends), and a conservation identity every run must satisfy. Second, a reproducible runner replays an ECG recording, a gravitational-wave strain recording, and synthetic bursts under four policies: drop-oldest, drop-newest, block (the producer waits up to 2\,s), and capped-growth (the buffer may grow to 50 times its capacity). Third, an oracle predicts buffer behaviour without using the testbed's buffer code.
+StreamViz contributes a measurement contract (buffer-level discards, post-fold staleness, which is the age of the newest sample when a display update ends, and a conservation identity that every run must satisfy), a runner that replays recorded and synthetic inputs under four policies (drop-oldest, drop-newest, block, and capped-growth), and an oracle that predicts buffer behaviour without using the testbed's buffer code.
 
 \par\smallskip
 \noindent\textbf{Results:}
-With a buffer of 8 packets at twice the rate it can drain, drop-oldest and drop-newest each discarded 752 packets, yet their 95th-percentile staleness was 4.35 and 15.0\,ms. In 126 runs of fixed 30\,s length with 8 packets at 1.25 times that rate, drop-oldest, drop-newest, and block lost packets within 2\% of one another, with staleness of 5.0, 9.0, and 87\,ms. All 720 runs satisfied the conservation identity, and the oracle matched all 77 constructed checks.
+Policies with similar loss produced different freshness. With a buffer of 8 packets at twice the rate it can drain, drop-oldest and drop-newest each discarded 752 packets, yet their 95th-percentile staleness was 4.35 and 15.0\,ms. In 126 runs of fixed 30\,s length, the three discarding policies incurred display-packet losses within 2\% of one another, and the staleness of block was 87\,ms against 5\,ms for drop-oldest. Ten openly available recordings on a second host repeated the pattern. All 1464 runs satisfied the conservation identity, and the oracle matched all 77 constructed checks.
 
 \par\smallskip
 \noindent\textbf{Conclusion:}
-StreamViz replaces a discard count with a loss-and-freshness measurement on one pipeline: policies with similar loss produced different freshness. All experiments ran on one host with an injected service time and a loopback network, and the results do not rank the policies for other hosts or workloads.
+StreamViz replaces a discard count with a loss-and-freshness measurement on one pipeline. The experiments used an injected service time and ran on two hosts, on loopback or from one machine to another, and they do not rank the policies for other networks or workloads.
 \end{abstract}
 
 \begin{keyword}
@@ -128,15 +130,17 @@ Recent software-engineering research evaluates a software artifact with a contro
 
 The cited visualization, stream-processing, and experiment-runner papers do not report a measurement contract for the admission boundary between acquisition and display~\cite{krause2022explorviz,dashuber2022trace,karsten2026runner,babcock2002}. StreamViz is an experimental testbed for that boundary. Its measurement contract binds buffer-level admission discards, post-fold freshness, and a stage-wise conservation identity. An oracle module predicts the queue rules without importing the production buffer, and a test compares that prediction with the buffer's behaviour. The experiments reported below measure that contract on one pipeline.
 
-This paper makes five contributions:
+This paper makes seven contributions:
 \begin{itemize}
 \item StreamViz, an experimental testbed for the admission boundary between acquisition and display;
 \item a measurement contract that binds buffer-level admission discards, post-fold freshness, and a stage-wise conservation identity;
 \item a runner that replays the same recorded or synthetic input under each policy and stores every raw record;
-\item a policy comparison on 594 valid replay runs, and a further 126-run matrix that holds each run at 30\,s with the source FIFO fixed to drop-oldest at capacity 64; and
+\item a policy comparison on 594 valid replay runs, and a further 126-run matrix that holds each run at 30\,s with the source FIFO fixed to drop-oldest at capacity 64;
+\item a replication of the capacity-8 cells on ten openly available recordings and on a second host, in 360 runs of 3000 datagrams and 132 runs held at 30\,s or 600\,s;
+\item 252 further runs that repeat 24 cells of the comparison on the first host with the consumer wait of the second host, and send the recordings from a separate machine to the second host with and without dashboard polling; and
 \item an oracle for the buffer rules, together with observer-effect checks.
 \end{itemize}
-Section~\ref{sec:related} reviews related work. Section~\ref{sec:example} presents the motivating example. Section~\ref{sec:arch} describes the pipeline and the measurement contract. Section~\ref{sec:design} states the experimental design. Section~\ref{sec:results} reports the runs. Section~\ref{sec:discussion} discusses the research questions. Section~\ref{sec:threats} states threats to validity. Section~\ref{sec:conclusion} concludes.
+Section~\ref{sec:related} reviews related work. Section~\ref{sec:example} presents the motivating example. Section~\ref{sec:arch} describes the pipeline and the measurement contract. Section~\ref{sec:design} states the experimental design. Section~\ref{sec:results} reports the runs. Section~\ref{sec:discussion} discusses the research questions and states future work. Section~\ref{sec:threats} states threats to validity. Section~\ref{sec:conclusion} concludes.
 
 \section{Related work}
 \label{sec:related}
@@ -180,12 +184,12 @@ Consider a display that folds a view on a 20\,ms tick and a frame FIFO that hold
 
 Figure~\ref{fig:arch} shows the path a sample takes from the producer to the display. An independent producer process paces datagrams onto loopback UDP. On arrival, a receiver thread pushes each datagram into a source FIFO. A parser then checks the header, counts gaps and duplicates, and pushes the spectrum and waveform packets into a frame FIFO. One consumer thread is the only reader of that frame FIFO. On each tick, the consumer drains the FIFO: it removes every packet currently buffered and returns them as one batch. It folds that batch into a view state and stamps the freshness of that view when the fold returns. The stamp is written before any later reader sees the batch. When the dashboard is enabled, it reads a cached copy of the view. It is not a second consumer of the FIFO.
 
-Figure~\ref{fig:gui} shows the same consumer with a browser attached, in a six-second capture at 8\,Mbit/s with a frame FIFO of 8 packets and MIT-BIH Arrhythmia Database record 100~\cite{moody2001,goldberger2000}. In panel (a), drop-oldest, the post-fold staleness p95 is 143.8\,ms, with 2111 frame-FIFO drops and 7616 datagrams parsed. In panel (b), block, the p95 is 5748.9\,ms, with 0 frame-FIFO drops and 3201 datagrams parsed. The capture illustrates what the display shows. It is not one of the runs reported in Section~\ref{sec:results}.
+Figure~\ref{fig:gui} shows the same consumer with a browser attached, in a six-second capture at 8\,Mbit/s with a frame FIFO of 8 packets and MIT-BIH Arrhythmia Database record 100~\cite{moody2001,goldberger2000}. In panel (a), drop-oldest, the post-fold staleness p95 is 20.4\,ms, with 2232 frame-FIFO drops and 6584 datagrams parsed. In panel (b), block, the p95 is 3960.0\,ms, with 0 frame-FIFO drops and 2113 datagrams parsed. The capture illustrates what the display shows. It is not one of the runs reported in Section~\ref{sec:results}.
 
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{fig4_gui_policy_pair.png}
-\caption{Six-second live capture at 8\,Mbit/s with a frame FIFO of 8 packets and a browser on the same host. (a)~drop-oldest. (b)~block. The spectrogram, waveform, and spectrum are the folded view. The staleness readout is the post-fold stamp.}
+\caption{Six-second live capture at 8\,Mbit/s with a frame FIFO of 8 packets and a browser on the same host. (a)~drop-oldest. (b)~block. The spectrogram, waveform, and spectrum are the folded view. The frame staleness readout is the post-fold stamp.}
 \label{fig:gui}
 \end{figure*}
 
@@ -231,7 +235,7 @@ The one-half is the fraction of datagrams that enter the frame FIFO. A FIFO of c
 \rho = \frac{\lambda_{\mathrm{frame}}}{\lambda_{\mathrm{svc}}}.
 \label{eq:ratio}
 \end{equation}
-The factor \(\rho\) is the nominal offered-load ratio used to choose \(R\), computed from the configured tick of 20\,ms. The measured mean interval between folds is longer, and it grows with the number of packets in the fold. On the block runs the median interval is 21.4\,ms at \(\rho = 0.5\), \(C = 8\) and 47.9\,ms at \(\rho = 3\), \(C = 32\). Scaling the nominal ratio by that interval puts the achieved load near 0.54 and 7.18 in those two cells, and near 4.03 at \(\rho = 2\), \(C = 32\), where the median interval is 40.3\,ms. Cells that share a nominal \(\rho\) do not share an achieved load. Table~\ref{tab:s6} lists \(n\), the measured tick, and that effective load for every cell of this fixed-packet matrix.
+The factor \(\rho\) is the nominal offered-load ratio used to choose \(R\), computed from the configured tick of 20\,ms. The measured tick is the median interval between consecutive ticks of a run. It is 20.1 to 20.2\,ms in every cell and does not grow with the number of packets in the fold. Scaling the nominal ratio by that tick puts the effective load within 1\% of \(\rho\), so cells that share a nominal \(\rho\) share their effective load. Table~\ref{tab:s6} lists \(n\), the measured tick, and that effective load for every cell of this fixed-packet matrix.
 
 Because \(\lambda_{\mathrm{svc}}\) is proportional to \(C\), holding nominal \(\rho\) fixed while increasing \(C\) increases \(R\) by the same factor. At \(\rho = 2\) the configured rates are 11.776, 23.552, and 47.104\,Mbit/s for \(C = 8\), 16, and 32 packets. A run of 3000 datagrams is then shorter at the larger capacity. Section~\ref{sec:results} reports a separate fixed-rate check, which holds the arrival rate and lets the nominal ratio fall as \(C\) grows.
 
@@ -245,7 +249,7 @@ Table~\ref{tab:metrics} defines the names used in the results. For a non-empty f
 s(P) = t_{\mathrm{fold}} - \max_{p \in P} \tau(p),
 \label{eq:stale}
 \end{equation}
-where \(t_{\mathrm{fold}}\) is the clock reading when the fold finishes and \(\tau(p)\) is the source timestamp of packet \(p\). The clock is read after the samples have been written into the view and before a detector runs. One staleness sample is stored per non-empty batch. Equation~\eqref{eq:stale} measures the age of the data in the view. It is not screen-presentation latency, GPU time, browser paint time, or time-to-alert. The injected service time enters the consumer's minimum tick~\eqref{eq:tick}; it is not a measured paint time.
+where \(t_{\mathrm{fold}}\) is the clock reading when the fold finishes and \(\tau(p)\) is the source timestamp of packet \(p\). One staleness sample is stored per non-empty batch. Equation~\eqref{eq:stale} measures the age of the data in the view, not screen-presentation latency, GPU time, browser paint time, or time-to-alert. The injected service time enters the consumer's minimum tick~\eqref{eq:tick}; it is not a measured paint time.
 
 \begin{safestrip}
 \centering
@@ -260,7 +264,7 @@ Name & Definition \\
 Sent, received, parsed & Datagrams handed to UDP, accepted by the receiver, and decoded \\
 Displayed & Packets accepted by the consumer fold \\
 Frame-FIFO admission discards & Display packets dropped by the frame FIFO, with a reason counter for block timeout and for the hard cap \\
-Source-FIFO discards & Datagrams refused by the source FIFO, counted apart from frame-FIFO discards and from UDP loss. The 594 runs use 4096 slots. The 30\,s matrix uses 64 \\
+Source-FIFO discards & Datagrams refused by the source FIFO, counted apart from frame-FIFO discards and from UDP loss. The E1 runs use 4096 slots. The fixed-duration runs use 64 \\
 Shutdown discards & Packets removed by the consumer's final drain and not folded \\
 Residual occupancy & Packets still in the frame FIFO when the report is read, after that drain \\
 Discard age & Age of a discarded item at the drop, using the source timestamp on the frame FIFO \\
@@ -278,7 +282,7 @@ A run is valid only when the frame chain closes,
 N_{\mathrm{in}} = N_{\mathrm{disp}} + N_{\mathrm{drop}} + N_{\mathrm{shut}} + N_{\mathrm{occ}}.
 \label{eq:cons}
 \end{equation}
-\(N_{\mathrm{in}}\) counts parsed spectrum and waveform packets, \(N_{\mathrm{disp}}\) the packets accepted by the fold, and \(N_{\mathrm{drop}}\) frame-FIFO admission discards. \(N_{\mathrm{shut}}\) counts the packets that the consumer removes in its final drain and does not fold. \(N_{\mathrm{occ}}\) is the length of the frame FIFO when the report is read, after the threads have been joined. The final drain clears the packets it counts, so no packet is in both \(N_{\mathrm{shut}}\) and \(N_{\mathrm{occ}}\). A packet pushed later, as the parser exits after that drain, can leave \(N_{\mathrm{occ}} > 0\). In the 288 primary-matrix runs, 40 have both counters positive, and every one of those runs still meets~\eqref{eq:cons}.
+\(N_{\mathrm{in}}\) counts parsed spectrum and waveform packets, \(N_{\mathrm{disp}}\) the packets accepted by the fold, and \(N_{\mathrm{drop}}\) frame-FIFO admission discards. \(N_{\mathrm{shut}}\) counts the packets that the consumer removes in its final drain and does not fold, and \(N_{\mathrm{occ}}\) is the length of the frame FIFO when the report is read. The drain clears the packets it counts, and a packet pushed afterwards can leave \(N_{\mathrm{occ}} > 0\), so the two counters never share a packet. In the 288 primary-matrix runs, 40 have both counters positive, and every one of those runs still meets~\eqref{eq:cons}.
 
 A run that breaks~\eqref{eq:cons} is stored and excluded from medians. Datagrams lost on UDP are a separate difference,
 \begin{equation}
@@ -287,11 +291,13 @@ N_{\mathrm{loss}} = N_{\mathrm{sent}} - N_{\mathrm{recv}},
 \end{equation}
 and a valid run does not require \(N_{\mathrm{loss}} = 0\).
 
-The contract is implemented as accounting at each stage rather than as one aggregate loss measure. UDP datagram loss is recorded at the transport boundary by Equation~\eqref{eq:udp}, source-FIFO datagram discards are counted in their own counters, and parsed display packets are accounted for at the frame-FIFO boundary by Equation~\eqref{eq:cons}. Each counter keeps its unit and its boundary. A source-FIFO datagram discard is neither UDP loss nor a frame-FIFO packet discard, and the two discard counts are not added. Equation~\eqref{eq:cons} checks only the parsed display-packet path. Losses before that path remain visible in their own counters.
+Each counter keeps its unit and its boundary. UDP loss is recorded at the transport boundary by Equation~\eqref{eq:udp}, source-FIFO discards are counted in their own counters, and parsed display packets are accounted for at the frame-FIFO boundary by Equation~\eqref{eq:cons}. A source-FIFO datagram discard is neither UDP loss nor a frame-FIFO packet discard, and the two discard counts are not added.
 
-The expected queue contents come from a separate module, the oracle, which does not import the production buffer. The oracle derives the expected state from the specified admission rules, while the production buffer processes the same arrival sequence on its own. The comparison test checks kept identifiers, discarded identifiers, occupancy, discard ages, and the staleness identity against that expectation. Checking the buffer against expectations computed by its own logic would be circular, and this separation avoids that. The oracle covers the constructed cases and assertions described here only. It is not a formal verification of all concurrent executions.
+The expected queue contents come from a separate module, the oracle, which does not import the production buffer and derives the expected state from the admission rules alone. The comparison test checks kept identifiers, discarded identifiers, occupancy, discard ages, and the staleness identity. An expectation computed by the buffer's own logic would be circular. The oracle covers the constructed cases and the seeded sequences described here only; it is not a formal verification of all concurrent executions.
 
-The 77 assertions use a zero wait budget, so block takes the timeout path on the first check. That path drops the arrival, as drop-newest does. A separate threaded test, outside those 77 assertions, uses a positive budget: the producer waits until the consumer drains, and a short budget drops the arrival after the wait. Capped-growth is tested with capacity 2 and growth 2, which forces the hard-cap path. A separate loopback case checks that parsed packets, parse discards, and duplicates account for every received datagram, and that the frame chain closes. That case does not require zero UDP loss.
+A seeded batch extends the comparison to arrivals that were not written by hand. A generator with a fixed seed draws 1000 sequences of 1 to 200 packets, with a capacity of 1 to 16 packets, source timestamps 1 to 39\,ms apart, and a fold clock 1 to 499\,ms after the last packet. Each sequence is pushed into the production buffer under each policy, with a zero wait budget and a growth factor of 50, and six quantities are compared with the oracle: the kept identifiers, the discard count, the hard-cap count, the block-timeout count, the number of discards and the greatest discard age, and the maximum occupancy. Four copies of the admission rules, each with one planted mistake, and a second writing of the rules, which imports neither the oracle nor the production buffer, are compared with the oracle in the same way.
+
+The 77 assertions use a zero wait budget, so block takes the timeout path, which drops the arrival as drop-newest does. A separate threaded test, outside that count, covers a positive budget: the producer waits until the consumer drains, and a short budget drops the arrival after the wait. Capped-growth is tested with capacity 2 and growth 2, which forces the hard-cap path. A loopback case checks that parsed packets, parse discards, and duplicates account for every received datagram, without requiring zero UDP loss.
 
 \section{Experimental design}
 \label{sec:design}
@@ -310,7 +316,7 @@ A supplementary service-budget sweep examines whether the observed policy differ
 
 \subsection{Workloads, factors, and host}
 
-Table~\ref{tab:design} lists the batches with their workload, the factors each one varies, and the number of runs. A primary batch answers one research question. A sensitivity batch changes one factor of a primary batch. The burst figure only visualizes the E2 schedule, and E4 checks the implementation on constructed cases, so neither adds statistical evidence for a question. E4 counts assertions rather than runs and sits outside the 594 replay runs. Every batch runs the four policies of Section~\ref{sec:policies}, except E3, which runs drop-oldest and capped-growth only.
+Table~\ref{tab:design} lists the batches with their workload, the factors each one varies, and the number of runs. A primary batch answers one research question, a sensitivity batch changes one factor of a primary batch, and a replication batch repeats cells of a primary batch on further recordings, on a second host, and with the producer on a separate machine. The burst figure only visualizes the E2 schedule, and E4 checks the implementation on constructed cases and seeded sequences; neither adds statistical evidence for a question. Every batch runs the four policies of Section~\ref{sec:policies}, except E3, which runs drop-oldest and capped-growth only.
 
 \begin{safestrip}
 \centering
@@ -319,7 +325,7 @@ Table~\ref{tab:design} lists the batches with their workload, the factors each o
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}r@{}}
+\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedleft\arraybackslash}p{0.15\textwidth}@{}}
 \toprule
 ID & Question & Role & Data & Factors varied & Runs \\
 \midrule
@@ -330,8 +336,14 @@ E3 & RQ3 & Primary & Record 100 & Dashboard mode: headless, dashboard contacted 
 E1-B & RQ1 & Sensitivity & Record 100 & \(C\) in \{8, 16, 32\} at a fixed rate of 11.776\,Mbit/s, which implies \(\rho = 2\), 1, and 0.5 & 36 \\
 Budget & RQ1 & Sensitivity & Record 100; GW150914 & Injected service time \(d\) in \{20, 40, 80\}\,ms & 72 \\
 E2-B & RQ2 & Sensitivity & Synthetic burst & Burst and outage durations of 0.45 and 0.20\,s, 0.90 and 0.40\,s, or 1.80 and 0.80\,s & 36 \\
+E5 & RQ1 & Replication & Ten open recordings & Frame-FIFO policy; \(\rho\) in \{0.5, 1.0, 2.0\}; 3000 datagrams per run & 360 \\
+E5-C & RQ1 & Replication & Ten open recordings & Frame-FIFO policy; \(\rho = 1.25\); 30\,s per run; source FIFO of drop-oldest with 64 datagrams & 120 \\
+E5-L & RQ1 & Replication & Sleep-EDF recording & Frame-FIFO policy; \(\rho = 1.25\); 600\,s per run; the same source FIFO & 12 \\
+E1-R & RQ1 & Replication & Record 100; GW150914 & The consumer wait of the second host; \(\rho\) in \{0.5, 1.0, 2.0\} with \(C = 8\); 3000 datagrams per run & 72 \\
+E5-S & RQ1 & Replication & Ten open recordings & Producer on a separate machine; frame-FIFO policy; \(\rho = 2\) with \(C = 8\); 3000 datagrams per run & 120 \\
+E5-P & RQ3 & Replication & Record 100 & Producer on a separate machine; dashboard mode as in E3, on four policies; 6000 datagrams & 60 \\
 Burst figure & RQ2 & Visualization & Synthetic burst & None; it draws the E2 schedule & 12 \\
-E4 & RQ4 & Check & Constructed cases & None & 77 assertions \\
+E4 & RQ4 & Check & Constructed cases;\newline seeded sequences & None & 77 assertions (Table~\ref{tab:s-oracle});\newline 24,000 comparisons (Table~\ref{tab:s-seeded}) \\
 \bottomrule
 \end{tabular}
 \end{safestrip}
@@ -340,25 +352,28 @@ The settings that each batch holds fixed are these:
 \begin{itemize}
 \item \textbf{E1} sends 3000 datagrams per run. It replays MIT-BIH Arrhythmia Database record 100~\cite{moody2001,goldberger2000}, and its GW150914 subset uses the public strain release~\cite{abbott2021}.
 \item \textbf{E1-C} limits each run to 30\,s and sets the source FIFO to drop-oldest with 64 datagrams. Its six runs at an 800\,ms tick use 11.776\,Mbit/s, so that the 50$\times$ cap can fill inside one tick.
-\item \textbf{E2} runs for 12\,s with 6 channels, a 3\,Mbit/s baseline, a 3$\times$ burst for 0.9\,s every 3\,s, a 0.4\,s outage, a frame FIFO of 16 packets, and a 20\,Hz consumer. A seed changes the synthesized samples only; the burst schedule is a function of time.
+\item \textbf{E2} runs for 12\,s with 6 channels, a 3\,Mbit/s baseline, a 3$\times$ burst for 0.9\,s every 3\,s, a 0.4\,s outage, a frame FIFO of 16 packets, and a 20\,Hz consumer. A seed changes the synthesized samples only.
 \item \textbf{E3} replays record 100 at 8\,Mbit/s into a capacity-8 FIFO for 6000 datagrams.
 \item \textbf{E1-B and the budget sweep} hold the frame FIFO at 8 packets, and the budget sweep holds the link at 8\,Mbit/s.
 \item \textbf{E2-B} uses seed 11 and keeps the cycle, gain, channel count, rate, and the 16-packet FIFO of E2.
-\item \textbf{E4} compares the buffer with the oracle on 77 constructed assertions (Section~\ref{sec:contract}).
+\item \textbf{E5, E5-C, and E5-L} replay ten openly available recordings (Table~\ref{tab:s-records}) with the frame FIFO at 8 packets. E5 sends 3000 datagrams per run at the E1 rates for ratios 0.5, 1.0, and 2.0 and installs one policy on both FIFOs, as E1 does. E5-C and E5-L use the rate of ratio 1.25, hold each run at 30\,s and at 600\,s, and fix the source FIFO as E1-C does; E5-L replays the Sleep-EDF recording only. The recordings are record 100~\cite{moody2001,goldberger2000}, GW150914~\cite{abbott2021}, two bearing files from the Case Western Reserve University Bearing Data Center~\cite{smith2015}, one annotated hour from the CHB-MIT scalp EEG database~\cite{shoeb2009,goldberger2000}, one night from Sleep-EDF~\cite{kemp2000,goldberger2000}, two minutes from the Global Seismograph Network station ANMO~\cite{iu2014}, one subject's hand accelerometer from PAMAP2~\cite{reiss2012}, a valve recording from the Skoltech Anomaly Benchmark~\cite{katser2020}, an excerpt of the MetroPT-3 compressor log~\cite{davari2021}, and one snapshot of the IMS bearing run-to-failure test~\cite{lee2007}.
+\item \textbf{E1-R} repeats 24 cells of E1 on the first host, record 100 and GW150914 at a frame FIFO of 8 packets and ratios 0.5, 1.0, and 2.0, with the consumer wait that the second host used. E1 has no GW150914 cell at ratio 2.
+\item \textbf{E5-S and E5-P} place the producer on a separate machine, a workstation with 16 logical processors that runs Windows~11, and send to the second host over a Wi-Fi local network. E5-S sends the ten recordings at ratio 2 and a frame FIFO of 8 packets, with one policy on both FIFOs. E5-P sends record 100 at 8\,Mbit/s into a frame FIFO of 8 packets for 6000 datagrams, under all four policies, with no dashboard, with the dashboard server started and left idle, and with polling at 1, 4, and 8\,Hz.
+\item \textbf{E4} compares the buffer with the oracle on 77 constructed assertions and on 24,000 seeded comparisons (Section~\ref{sec:contract}).
 \end{itemize}
 
-All of the replay runs used one host, a Dell Precision 7920 (64 hardware threads, Ubuntu 24.04), and Python 3.14.10 from a user-level Miniconda environment. The producer was a separate process. Each condition used a fixed packet count rather than a timer alone, except the burst scenario, which follows its 12\,s profile. Raw JSON for every run is kept in the repository, and the supplementary material names the directory of each batch. Table~\ref{tab:runners} names the runner and the raw record of each batch, so every reported cell can be traced back to its individual executions.
+The E1--E4 batches and E1-R used one host, a Dell Precision 7920 (64 hardware threads, Ubuntu 24.04), and Python 3.14.10 from a user-level Miniconda environment. The E5 batches are a replication on a second host, which has four logical processors and runs Linux 6.8 with Python 3.12.3. The producer was a separate process on the receiver's host, except in E5-S and E5-P, where it ran on the workstation named above. In those two batches the receiver's clock was ahead of the sender's by 0.231 and 0.237\,s around E5-S and by 0.239 and 0.244\,s around E5-P, measured before and after each batch. Each condition ended after a fixed packet count or a fixed duration, except the burst scenario, which follows its 12\,s profile. Raw JSON for every run is kept in the repository, and the supplementary material names the directory and runner of each batch (Table~\ref{tab:runners}), so every reported cell can be traced back to its individual executions.
 
-Each configuration has three executions. Medians below are medians of those three executions. They replay the same workload, so they are not three workloads. Following the reporting practice that the experimental unit must be stated~\cite{jedlitschka2008,wohlin2012}, the execution is the repeated unit, and packets and frames are not treated as independent replicates. A run enters the medians only when it satisfies the frame-FIFO conservation identity of Equation~\eqref{eq:cons}. Invalid executions, if any, would be kept in the raw records and excluded from the summaries. All 594 replay runs, including the budget sweep and the burst figure, closed that identity, so none was excluded. The 126 runs of E1-C closed it as well and are reported apart from the 594. Tables~\ref{tab:s1}--\ref{tab:s4} give the cell-level grids.
+Each configuration has three executions of the same workload, and medians below are medians of those three executions. Following the reporting practice that the experimental unit must be stated~\cite{jedlitschka2008,wohlin2012}, the execution is the repeated unit, and packets and frames are not treated as independent replicates. A run enters the medians only when it satisfies the frame-FIFO conservation identity of Equation~\eqref{eq:cons}; an invalid run would be kept in the raw records and excluded from the summaries. All 1464 runs closed that identity, so none was excluded: the 594 replay runs, including the budget sweep and the burst figure, the 126 runs of E1-C, and the 72 runs of E1-R on the first host, and the 672 runs of E5, E5-C, E5-L, E5-S, and E5-P on the second host. Tables~\ref{tab:s1}--\ref{tab:s4} give the cell-level grids.
 
 \section{Results}
 \label{sec:results}
 
 \subsection{Offered load and capacity (E1, RQ1)}
 
-E1 replays record 100 over a matrix of ratios and capacities. At offered-load ratio 0.5 and a frame FIFO of 8 packets, every policy discarded 0 packets. Post-fold staleness p95 was 9.0\,ms for drop-oldest and capped-growth and 10.0\,ms for drop-newest and block, with the range of the three executions within 1.0\,ms. The same absence of discards holds across capacities 16 and 32 at ratios 0.5 and 0.8.
+E1 replays record 100 over a matrix of ratios and capacities. At offered-load ratio 0.5 and a frame FIFO of 8 packets, every policy discarded 0 packets, with a post-fold staleness p95 of 9.0 to 10.0\,ms. No policy discards at capacities 16 and 32 at ratios 0.5 and 0.8 either.
 
-Table~\ref{tab:e1} shows a frame FIFO of 8 packets at the saturation boundary and at ratio 2. At ratio 1, block and capped-growth still discard nothing, while the two drop policies discard about 30 packets and stay near 5--6\,ms. At ratio 2, drop-oldest and drop-newest discard the same 752 packets, but their staleness medians are 4.35\,ms and 15.0\,ms; the three drop-oldest executions give 4.0, 4.35, and 5.0\,ms. Block discards 732 packets, close to that count, and its staleness median is 911.3\,ms. The three block executions in that cell reached source-FIFO occupancies of 1034, 1033, and 1033 datagrams while the frame FIFO stayed at 8, so the 911.3\,ms includes the wait in the source FIFO. Drop-oldest and drop-newest in that cell kept the source FIFO at 5 or 6 datagrams. Capped-growth discards nothing in this cell. Its maximum occupancy was 18, below the hard cap of 400, so the 50$\times$ limit was never reached.
+Table~\ref{tab:e1} shows a frame FIFO of 8 packets at the saturation boundary and at ratio 2. At ratio 2, drop-oldest and drop-newest discard the same 752 packets, but their staleness medians are 4.35\,ms and 15.0\,ms. Block discards 732 packets at a staleness median of 911.3\,ms. Its source FIFO held 1033 to 1034 datagrams in the three executions while the frame FIFO stayed at 8, so that staleness includes the wait in the source FIFO; the two drop policies held 5 or 6 datagrams there. Capped-growth discards nothing, with a maximum occupancy of 18 against a hard cap of 400.
 
 \begin{safestrip}
 \centering
@@ -385,18 +400,6 @@ Ratio & Policy & Staleness (ms) & FIFO discards \\
 {\footnotesize Median of three executions; range in brackets. Staleness is post-fold p95. Discards are frame-FIFO packets.\par}
 \end{safestrip}
 
-Table~\ref{tab:s1} lists every record-100 cell, of which Table~\ref{tab:e1} is the 8-packet slice at ratios 1 and 2.
-
-Figure~\ref{fig:e1ratio}(a) plots staleness against the ratio at a capacity of 8 packets, and panel (d) places every cell of the matrix in the discard--staleness plane.
-
-Policies that share a discard count separate in staleness once the ratio passes 1. Each of the 21 ratio--capacity groups has four policy medians. Sorting a group by staleness, and breaking exact ties by the fixed order drop-oldest, drop-newest, block, capped-growth, yields three printed orders across the matrix. At ratios 0.5 and 0.8 the medians are ties within about 1\,ms and zero discards, so that printed order is not a measured ranking. From ratio 1.25 upward the staleness medians separate as drop-oldest, then capped-growth, then drop-newest, then block.
-
-Block's p95 depends on the length of a run rather than on capacity. At ratio 1.25, block's p95 median is 595.2\,ms at 8 packets, 298.2\,ms at 16, and 151.6\,ms at 32, while drop-oldest stays between 4.3 and 5.0\,ms. Those three block runs last 3.0, 1.5, and 0.75\,s, because each run sends 3000 datagrams and the configured rates are 7.360, 14.720, and 29.440\,Mbit/s. On each block run the staleness series is strictly increasing, with least-squares slopes of 207.0, 207.1, and 207.5\,ms/s. The nominal lag \((1 - 1/\rho)\) is 200\,ms/s, and 200\,ms/s times those durations is 600, 300, and 150\,ms. The p95 values therefore follow the run length, and capacity does not change the ageing rate.
-
-The p95 is taken over 150, 75, and 38 non-empty folds in those three cells. Across the matrix the fold count runs from 373 on the longest run to 17 on the shortest, so a p95 at the short end is close to the last sample. Figure~\ref{fig:s-capacity} in the supplementary material divides p95 by run length at ratio 1.5, where the runs last 2.5, 1.25, and 0.625\,s. Block stays at 324, 326, and 332\,ms/s, against a nominal lag of 333\,ms/s at that ratio.
-
-The GW150914 subset of E1 at capacity 8 repeats the pattern (Figure~\ref{fig:e1ratio}(b); Table~\ref{tab:s5} gives the ranges). All 288 runs of E1 closed the conservation chain.
-
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.86\textwidth]{fig_ratio_panels.png}
@@ -404,10 +407,22 @@ The GW150914 subset of E1 at capacity 8 repeats the pattern (Figure~\ref{fig:e1r
 \label{fig:e1ratio}
 \end{figure*}
 
+Table~\ref{tab:s1} lists every record-100 cell, of which Table~\ref{tab:e1} is the 8-packet slice at ratios 1 and 2.
+
+Figure~\ref{fig:e1ratio}(a) plots staleness against the ratio at a capacity of 8 packets, and panel (d) places every cell of the matrix in the discard--staleness plane.
+
+Policies that share a discard count separate in staleness once the ratio passes 1. At ratios 0.5 and 0.8 the medians are within about 1\,ms of one another, with zero discards. From ratio 1.25 upward the staleness medians separate as drop-oldest, then capped-growth, then drop-newest, then block.
+
+Block's p95 depends on the length of a run rather than on capacity. At ratio 1.25, its p95 median is 595.2, 298.2, and 151.6\,ms at 8, 16, and 32 packets, while drop-oldest stays between 4.3 and 5.0\,ms. The three block runs last 3.0, 1.5, and 0.75\,s, and in each of them the staleness rises at 207.0 to 207.5\,ms/s, close to the nominal lag \((1 - 1/\rho)\) of 200\,ms/s. The p95 therefore follows the run length, and capacity does not change the ageing rate.
+
+Those p95 values are taken over 150, 75, and 38 non-empty folds; across the matrix the fold count runs from 373 to 17, so a p95 at the short end is close to the last sample. Figure~\ref{fig:s-capacity} in the supplementary material divides p95 by run length at ratio 1.5, where block stays at 324 to 332\,ms/s against a nominal lag of 333\,ms/s.
+
+The GW150914 subset of E1 at capacity 8 repeats the pattern (Figure~\ref{fig:e1ratio}(b); Table~\ref{tab:s5} gives the ranges).
+
 \subsection{Fixed duration and sensitivity batches (E1-C, E1-B, Budget)}
 \label{sec:fixed}
 
-E1-C holds each run at 30\,s and fixes the source FIFO. Table~\ref{tab:fixed} gives staleness and discards for every cell. In this matrix every policy, including block, keeps the source FIFO at drop-oldest with capacity 64, whereas the 594-run matrix installs one policy on both FIFOs. Each run lasts 30\,s. All 126 runs closed~\eqref{eq:cons}. Every cell had between 1481 and 1489 non-empty folds, a measured tick of 20.5 to 20.6\,ms, and an effective load within 0.07 of the nominal ratio.
+E1-C holds each run at 30\,s and fixes the source FIFO to drop-oldest with capacity 64 for every policy, whereas the matrix installs one policy on both FIFOs. Table~\ref{tab:fixed} gives staleness and discards for every cell. Every cell had 1481 to 1489 non-empty folds and an effective load within 1\% of the nominal ratio.
 
 \begin{table*}[t]
 \centering
@@ -418,30 +433,24 @@ E1-C holds each run at 30\,s and fixes the source FIFO. Table~\ref{tab:fixed} gi
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-Ratio & Capacity & Drop-oldest & Drop-newest & Block & Capped-growth & \shortstack[r]{Source-FIFO\\discards of block\\(datagrams)} & \shortstack[r]{of which\\display-bound} \\
+Ratio & Capacity & Drop-oldest & Drop-newest & Block & Capped-growth & \shortstack[r]{Source-FIFO\\discards of block\\(datagrams)} & \shortstack[r]{of which\\display-bound\\(reconstructed)} \\
 \midrule
 0.5 & 8 & 10 / 0 & 9 / 0 & 10 / 0 & 9 / 0 & 0 & -- \\
 1.25 & 8 & 5 / 3114 & 9 / 3094 & 87 / 18 & 5 / 0 & 6130 & 3064 \\
-1.25 & 16 & 4 / 6266 & 9 / 6275 & 48 / 0 & 5 / 0 & 12340 & -- \\
-1.25 & 32 & 4 / 12386 & 9 / 12411 & 27 / 0 & 5 / 0 & 24759 & -- \\
-1.5 & 8 & 5 / 6103 & 12 / 6100 & 90 / 16 & 5 / 0 & 12126 & -- \\
-1.5 & 16 & 5 / 12199 & 12 / 12188 & 44 / 0 & 5 / 0 & 24310 & -- \\
-1.5 & 32 & 4 / 24502 & 11 / 24413 & 26 / 0 & 7 / 0 & 48757 & -- \\
+1.25 & 16 & 4 / 6266 & 9 / 6275 & 48 / 0 & 5 / 0 & 12340 & 6170 \\
+1.25 & 32 & 4 / 12386 & 9 / 12411 & 27 / 0 & 5 / 0 & 24759 & 12380 \\
+1.5 & 8 & 5 / 6103 & 12 / 6100 & 90 / 16 & 5 / 0 & 12126 & 6063 \\
+1.5 & 16 & 5 / 12199 & 12 / 12188 & 44 / 0 & 5 / 0 & 24310 & 12156 \\
+1.5 & 32 & 4 / 24502 & 11 / 24413 & 26 / 0 & 7 / 0 & 48757 & 24379 \\
 2.0 & 8 & 5 / 12097 & 15 / 12106 & 88 / 28 & 5 / 0 & 24105 & 12053 \\
-2.0 & 16 & 5 / 24208 & 15 / 24203 & 45 / 0 & 5 / 0 & 48326 & -- \\
-2.0 & 32 & 6 / 48449 & 16 / 48509 & 26 / 0 & 7 / 0 & 96727 & -- \\
+2.0 & 16 & 5 / 24208 & 15 / 24203 & 45 / 0 & 5 / 0 & 48326 & 24163 \\
+2.0 & 32 & 6 / 48449 & 16 / 48509 & 26 / 0 & 7 / 0 & 96727 & 48364 \\
 \bottomrule
 \end{tabular}
 \vspace{2pt}
 
-{\footnotesize Medians of three executions. Capacity is in packets. The last two columns count the datagrams that block discards at the source FIFO; the display-bound count is the subset described in the text and is given for the two cells discussed there. The source FIFO is drop-oldest with 64 datagrams, and Table~\ref{tab:s8} lists both discard counts for every cell.\par}
+{\footnotesize Medians of three executions. Capacity is in packets. The last two columns count the datagrams that block discards at the source FIFO; the display-bound count is the reconstructed share described in the text. The source FIFO is drop-oldest with 64 datagrams, and Table~\ref{tab:s8} lists both discard counts for every cell.\par}
 \end{table*}
-
-In the cell at ratio 1.25 and 8 packets, block discards little at the frame FIFO and much at the source FIFO. Its display-packet loss is 3082, the sum of 18 frame-FIFO discards and 3064 display-bound source-FIFO discards, which is 0.99 times the drop-oldest count; drop-newest is also 0.99 times that count. The display-bound share of the source-FIFO discards follows from the fixed emission order. Each recorded frame emits four datagrams in a fixed order, two of them display-bound, so display-bound source-FIFO discards equal the display-bound datagrams sent minus the display packets parsed; the raw record does not store the header of each discarded datagram. On the 27 runs with source-FIFO discards, that count differs from half the source-FIFO discards by at most two datagrams. On every run, UDP loss is zero, no datagram fails parsing, parsed datagrams plus source-FIFO discards equal the number received, and the sequence-gap count equals the source-FIFO discard count. Across the nine cells at ratios 1.25, 1.5, and 2.0, the three discarding policies stay within 2\% on display-packet loss, block's frame-FIFO count is 0 to 28, and its p95 is 4.3 to 18 times the drop-oldest p95 (Table~\ref{tab:fixed}). Capped-growth stays between 5 and 7\,ms with no discards, and its largest occupancy is 73 against a cap of at least 400. Table~\ref{tab:s8} lists staleness and both discard counts for every 30\,s cell, and Table~\ref{tab:s7} lists the fold count, the measured tick, and the effective load.
-
-On the 20\,ms tick, block's cell-median slope in this configuration is 0.004 to 0.107\,ms/s, and the thirty executions span $-0.013$ to 0.136\,ms/s. The series is no longer the run-length ramp of the 3000-datagram matrix. That ramp is consistent with a backlog in the 4096-slot source FIFO under block. These 30\,s runs set the source FIFO to drop-oldest with 64 datagrams, so the backlog cannot exceed 64 datagrams, and the runs do not separate the run duration from that source setting. Across the nine overloaded cells of Table~\ref{tab:fixed}, block's p95 falls as the capacity rises, and so does its ratio to drop-oldest. Capacity and link rate rise together: at ratio 1.25 the three capacities are sent at 7.360, 14.720, and 29.440\,Mbit/s. At ratio 0.5 and 8 packets every policy discards nothing, with p95 between 9 and 10\,ms.
-
-The 50$\times$ limit does bind when one tick is long enough to fill it. The six E1-C runs at an 800\,ms tick show this, and Table~\ref{tab:capcheck} reports them. Section~\ref{sec:case} records what these runs change in the reading of the 3000-datagram matrix.
 
 \begin{table*}[t]
 \centering
@@ -459,23 +468,71 @@ drop-oldest & 23697 & 11 & 4.0 & 37 \\
 \end{tabular}
 \vspace{2pt}
 
-{\footnotesize Medians of three executions. The measured tick is 826\,ms, the nominal load at that tick is 80, and the effective load is 82.6. Capped-growth reached an occupancy of 400, which is its cap.\par}
+{\footnotesize Medians of three executions. The measured tick is 800.2\,ms, the nominal load at that tick is 80, and the effective load is 80.0. Capped-growth reached an occupancy of 400, which is its cap.\par}
 \end{table*}
 
-E1-B is the sensitivity batch that holds the arrival rate at 11.776\,Mbit/s and changes only \(C\) (Figure~\ref{fig:e1ratio}(c); Table~\ref{tab:s2} gives the ranges). At this one arrival rate, a larger frame FIFO removes the overload that 8 packets still shows. At 16 and 32 packets the implied ratio falls to 1 and 0.5, so block no longer accumulates. At 32 packets the maximum occupancy is 18 in every policy, under the hard caps of 400, 800, and 1600, and every policy discards nothing. The ratio-2, capacity-8 cell is a separate execution from the matrix cell: drop-oldest is 4.0\,ms here and 4.35\,ms in the matrix, both with 752 discards. Because the nominal ratio falls as \(C\) grows, this run does not supply a capacity comparison at matched overload. All 36 runs closed~\eqref{eq:cons}.
+In the cell at ratio 1.25 and 8 packets, block's display-packet loss is 3082: 18 frame-FIFO discards and 3064 display-bound source-FIFO discards, which is 0.99 times the drop-oldest count, as drop-newest is. The display-bound source-FIFO discards are reconstructed, not observed, because the raw record does not store the header of each discarded datagram. Each recorded frame emits four datagrams in a fixed order, two of them display-bound, so the count is the display-bound datagrams sent minus those that entered the frame FIFO. The reconstruction relies on the closure recorded on every run: zero UDP loss, no parse failure, no duplicate, parsed datagrams plus source-FIFO discards equal to the number received, and a sequence-gap count equal to the source-FIFO discard count. On the 27 runs with source-FIFO discards, the reconstructed count differs from half the source-FIFO discards by at most two datagrams.
 
-The matrix above uses a nominal tick of 20\,ms and varies \(\rho\). The budget sweep is the sensitivity batch that varies the tick instead. It fixes the link at 8\,Mbit/s and varies the injected budget over 20, 40, and 80\,ms, on both recordings, with three executions of each cell (72 runs, every chain closed). Each run had a time limit of 30.0\,s but ended once it had sent its 3000 datagrams, so each lasted 3.26--3.37\,s. Figure~\ref{fig:budget} plots both recordings. Table~\ref{tab:s-budget} in the supplementary material gives the record-100 medians with the discard counts. The strain recording follows the same pattern, including a 5.0\,ms drop-oldest line. Figure~\ref{fig:budget}(c) places the two record-100 numbers for block at 80\,ms on one plot: its discarded packets have p95 age 2133.8\,ms, and the folded view has staleness 2125.8\,ms. Discard age is the age of a packet at the moment it is dropped. Post-fold staleness is the age of the newest sample in the view when the fold finishes. The two clocks and the two packet sets differ, so a nearby pair of numbers is not evidence that the discarded packets and the folded view have the same age.
+Across the nine cells at ratios 1.25, 1.5, and 2.0, the three discarding policies stay within 2\% on display-packet loss, the frame-FIFO discards plus the display-bound source-FIFO discards, while block's p95 is 4.3 to 18 times the drop-oldest p95 (Table~\ref{tab:fixed}). Capped-growth stays between 5 and 7\,ms with no discards and a largest occupancy of 73 against a cap of at least 400.
+
+On the 20\,ms tick, block's staleness rises at 0.004 to 0.107\,ms/s within a run (cell medians), no longer the ramp of the 3000-datagram matrix. That ramp is consistent with a backlog in the 4096-slot source FIFO that block holds when it is installed on both FIFOs; here the backlog cannot exceed 64 datagrams, so these runs do not separate the run duration from that source setting. Tables~\ref{tab:s8} and \ref{tab:s7} list every 30\,s cell.
+
+The 50$\times$ limit does bind when one tick is long enough to fill it: the six E1-C runs at an 800\,ms tick reach it (Table~\ref{tab:capcheck}), and Section~\ref{sec:case} records what they change in the reading of the matrix.
+
+E1-B holds the arrival rate at 11.776\,Mbit/s and changes only \(C\) (Figure~\ref{fig:e1ratio}(c); Table~\ref{tab:s2} gives the ranges). At 16 and 32 packets the implied ratio falls to 1 and 0.5, so block no longer accumulates, and at 32 packets every policy discards nothing. Because the nominal ratio falls as \(C\) grows, this run does not supply a capacity comparison at matched overload.
+
+The budget sweep varies the tick instead of the ratio. It fixes the link at 8\,Mbit/s and varies the injected service time over 20, 40, and 80\,ms on both recordings, with three executions of each cell. Each run ended once it had sent its 3000 datagrams and lasted 3.26 to 3.37\,s. Figure~\ref{fig:budget} plots both recordings, and Table~\ref{tab:s-budget} in the supplementary material gives the record-100 medians with the discard counts. The strain recording follows the same pattern, including a 5.0\,ms drop-oldest line. At 80\,ms on record 100, block's discarded packets have a p95 age of 2133.8\,ms and the folded view has a staleness of 2125.8\,ms (Figure~\ref{fig:budget}(c)). Discard age and post-fold staleness use different clocks and different packet sets, so this pair of numbers does not show that the two have the same age.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.86\textwidth]{fig_budget_panels.png}
-\caption{Budget sweep on this host at 8\,Mbit/s with a frame FIFO of 8 packets. Points are medians of three executions, and error bars are their ranges. (a)~Post-fold staleness p95 against the injected budget on record 100. (b)~The same on GW150914. (c)~At 80\,ms, the p95 age of the discarded packets against post-fold staleness. The dashed line marks equal ages. It is a reference mark, not an identity of the two definitions. Filled markers: record 100. Crosses: GW150914. Capped-growth discards nothing and is not shown. (d)~Packets folded per frame against the injected budget on record 100.}
+\caption{Budget sweep on the first host at 8\,Mbit/s with a frame FIFO of 8 packets. Points are medians of three executions, and error bars are their ranges. (a)~Post-fold staleness p95 against the injected budget on record 100. (b)~The same on GW150914. (c)~At 80\,ms, the p95 age of the discarded packets against post-fold staleness. The dashed line marks equal ages. It is a reference mark, not an identity of the two definitions. Filled markers: record 100. Crosses: GW150914, which fall at nearly the same values. Capped-growth discards nothing and is not shown. (d)~Packets folded per frame against the injected budget on record 100.}
 \label{fig:budget}
 \end{figure*}
 
+\begin{table*}[t]
+\centering
+\caption{Ten recordings on the second host at a frame FIFO of 8 packets: post-fold staleness p95 in milliseconds / frame-FIFO discards in packets.}
+\label{tab:e5}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Ratio & Run & Drop-oldest & Drop-newest & Block & Capped-growth \\
+\midrule
+0.5 & 3000 datagrams & 8--9 / 0 & 8--9 / 0 & 8--9 / 0 & 8--9 / 0 \\
+1.0 & 3000 datagrams & 5--6 / 39--45 & 5--6 / 38--44 & 22--24 / 0 & 5--6 / 0 \\
+2.0 & 3000 datagrams & 4 / 748--751 & 14 / 748--752 & 898.5--906.3 / 728--732 & 4--5 / 0 \\
+1.25 & 30\,s & 5 / 3060--3064 & 9 / 3061--3065 & 85--96 / 13--21 & 4--5 / 0 \\
+1.25 & 600\,s & 5 / 61\,302 & 9 / 61\,316 & 95 / 16 & 5 / 0 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+
+{\footnotesize The first four rows give the range of the ten recording medians, one median per recording and policy. The last row is the median of three executions of one recording. The source FIFO carries the same policy as the frame FIFO in the 3000-datagram runs and is drop-oldest with 64 datagrams in the timed runs. Tables~\ref{tab:s-e5short} to \ref{tab:s-e5long} in the supplementary material give every cell.\par}
+\end{table*}
+
+\subsection{Further recordings, a second host, and a two-machine path (E5, E1-R, RQ1)}
+\label{sec:e5}
+
+E5 repeats the capacity-8 cells on ten openly available recordings and on a second host. Table~\ref{tab:e5} gives the range of the ten recording medians for each setting, and Tables~\ref{tab:s-e5short} to \ref{tab:s-e5long} in the supplementary material give every cell. E1-R repeats 24 cells of E1 on the first host, and E5-S sends the recordings from a separate machine to the second host (Tables~\ref{tab:s-e1r} and \ref{tab:s-e5split}).
+
+E5 sends 3000 datagrams per run and installs one policy on both FIFOs, as E1 does. At ratio 2, drop-oldest and drop-newest discard 748 to 752 packets at a staleness p95 of 4 and 14\,ms, and block discards 728 to 732 at about 900\,ms (Table~\ref{tab:e5}), which repeats the pattern of the record-100 matrix. The recordings have sampling rates from 1\,Hz to 20\,kHz and 2 to 23 channels, yet the recording medians of a cell lie within 6 packets and 1\,ms of one another, except for block's staleness, with a spread of 3\,ms at ratio 1 and 8\,ms at ratio 2.
+
+Against the first host's record-100 cells (Table~\ref{tab:e1}), the second host agrees at ratios 0.5 and 2 within 4 packets and 8\,ms. At ratio 1, drop-oldest and drop-newest discard 40 and 39 packets against 32 and 34, and block's p95 is 22\,ms against 36\,ms.
+
+E5-C holds each run at 30\,s at ratio 1.25 and fixes the source FIFO, as E1-C does. On every recording, drop-oldest, drop-newest, and block are within 1\% of one another on display-packet loss, with block's share at the source FIFO reconstructed as in Section~\ref{sec:fixed}. Block's p95 is 85 to 96\,ms against 5\,ms for drop-oldest, and its staleness rises by 0.09 to 0.13\,ms/s within a run. The first host gave 87\,ms and a loss ratio of 0.99 for record 100 (Table~\ref{tab:fixed}).
+
+E5-L replays the Sleep-EDF recording for 600\,s at the same setting. Drop-oldest discarded 61\,302 packets, 20.0 times its count in the 30\,s runs, and the staleness p95 values of 5 and 95\,ms (Table~\ref{tab:e5}) do not differ from the 30\,s cells. The 30\,s reading is thus the steady state of this cell, for one recording, one ratio, and one capacity.
+
+E1-R repeats 24 cells of E1 on the first host with the consumer wait of the second host (Table~\ref{tab:s-e1r}). Twenty cells have an E1 cell, and their medians differ by at most 3 packets in discards and 6\,ms in staleness p95, except that block's p95 at ratio 1 is 30 and 31\,ms against 36\,ms, so that cell moved on the first host as well.
+
+E5-S sends each recording from a separate machine to the second host at ratio 2 and a frame FIFO of 8 packets (Table~\ref{tab:s-e5split}). All 360\,000 datagrams arrived. The recording medians of the frame-FIFO discards lie between 748 and 759 packets for the two drop policies, between 695 and 734 for block, and at 0 for capped-growth, against 748 to 752, 728 to 732, and 0 on loopback; four executions of the drop policies discarded 759 to 960 packets, and the other 56 discarded 748 to 758. Staleness on this path includes the difference between the clocks of the two machines (Section~\ref{sec:design}): the p95 of drop-oldest, drop-newest, and capped-growth is 228 to 237\,ms above its loopback value, close to that difference. Block's p95 exceeds drop-oldest on the same path by 893.5 to 938\,ms, against 894.5 to 902.3\,ms on loopback.
+
 \subsection{Burst seeds and schedules (E2, E2-B, RQ2)}
 
-E2 repeats one synthetic burst schedule on ten seeds (Table~\ref{tab:seeds}). The seed changes the sample values and leaves the schedule fixed. The staleness order, drop-oldest, capped-growth, drop-newest, block, is the same on all ten seeds. All 120 runs closed the chain~\eqref{eq:cons}. Because the schedule does not depend on the seed, the stable order says that the synthesized sample values did not reorder the policies on this host. The payloads are synthetic.
+E2 repeats one synthetic burst schedule on ten seeds (Table~\ref{tab:seeds}). The seed changes the sample values and leaves the schedule fixed. The staleness order, drop-oldest, capped-growth, drop-newest, block, is the same on all ten seeds. Because the schedule does not depend on the seed, the stable order says that the synthesized sample values did not reorder the policies on the first host. The payloads are synthetic.
 
 The burst figure (Figure~\ref{fig:burst}) is a separate visualization of that schedule from the scenario runner. Its block staleness p95 median is 5989.6\,ms, and the median of the per-run maxima is 6142.0\,ms. Table~\ref{tab:s3} lists every seed.
 
@@ -503,11 +560,11 @@ capped-growth   & 7.0 / 0         & 7.0 / 0                      & 0 \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.62\textwidth]{fig5_burst_outage.png}
-\caption{Burst figure on this host: 6 channels, 3\,Mbit/s baseline, a 3$\times$ burst for 0.9\,s every 3\,s, a 0.4\,s outage, a frame FIFO of 16 packets, 20\,Hz, 12\,s. Markers are p50 (circle), p95 (square), and the maximum (dash), on a log scale. Payloads are synthetic.}
+\caption{Burst figure on the first host: 6 channels, 3\,Mbit/s baseline, a 3$\times$ burst for 0.9\,s every 3\,s, a 0.4\,s outage, a frame FIFO of 16 packets, 20\,Hz, 12\,s. Markers are p50 (circle), p95 (square), and the maximum (dash), on a log scale. Payloads are synthetic.}
 \label{fig:burst}
 \end{figure*}
 
-E2-B changes the schedule on seed 11 (Table~\ref{tab:e2b}). The staleness order is drop-oldest, capped-growth, drop-newest, block on all three profiles, while the magnitudes move with the burst length. Capped-growth discards nothing; its staleness median is 7.0\,ms on every profile, with one execution at 9.0\,ms on the longest burst. On that longest profile the three block executions also dropped 1, 2, and 1 datagrams from the source FIFO after the block budget, with source occupancy at 4096. Across the 594 replay runs these are the only source-FIFO discards, and no run reached the source FIFO's hard limit. The next highest source-FIFO occupancy recorded is 3471, on the E2 burst. All 36 runs closed~\eqref{eq:cons}. These three profiles scale burst and outage together on one seed and one 3\,s cycle. They do not cover other gains, cycles, or seeds. The observed ordering was stable across the tested seeds and these three profiles under the specified synthetic workload.
+E2-B changes the schedule on seed 11 (Table~\ref{tab:e2b}). The staleness order is drop-oldest, capped-growth, drop-newest, block on all three profiles, while the magnitudes move with the burst length. Capped-growth discards nothing; its staleness median is 7.0\,ms on every profile, with one execution at 9.0\,ms on the longest burst. On that longest profile the three block executions also dropped 1, 2, and 1 datagrams from the source FIFO after the block budget, with source occupancy at 4096. Across the 1206 runs that install one policy on both FIFOs, which are the 594 runs, E1-R, E5, E5-S, and E5-P, these are the only source-FIFO discards, and no run reached the source FIFO's hard limit. The next highest source-FIFO occupancy recorded is 3471, on the E2 burst. These three profiles scale burst and outage together on one seed and one 3\,s cycle. They do not cover other gains, cycles, or seeds. The observed ordering was stable across the tested seeds and these three profiles under the specified synthetic workload.
 
 \begin{table*}[t]
 \centering
@@ -531,27 +588,55 @@ Profile & Drop-oldest & Drop-newest & Block & Capped-growth \\
 
 \subsection{Dashboard polling (E3, RQ3)}
 
-Table~\ref{tab:s4} reports all ten cells. Parser throughput is 1087 packets/s in every cell, the offered rate of this 8\,Mbit/s replay. Staleness p50 is 3.0\,ms in every cell. The p95 median is 5.0\,ms in every cell. The highest single execution is 6.0\,ms, for capped-growth at 8\,Hz (range 5.0--6.0). For drop-oldest, process CPU rises from 0.152 cores with no dashboard to 0.204 cores at 8\,Hz, a relative increase of 34\%. The cell medians of request latency stay between 5.3 and 8.6\,ms where polls were issued. One execution of the two-contact mode reached 22.9\,ms. Capped-growth discards nothing in every mode. All 30 runs closed~\eqref{eq:cons}.
+E3 asks whether the dashboard changes what the testbed measures. It replays record 100 at 8\,Mbit/s into a frame FIFO of 8 packets, with no dashboard, with a dashboard contacted twice, and with polling at 1, 4, and 8\,Hz. Drop-oldest and capped-growth run three times in each mode. Parser throughput is 1087 packets/s in every cell, the offered rate of this replay. Staleness p50 is 3.0\,ms in every cell, and the median of staleness p95 is 5.0\,ms. The highest single execution is 6.0\,ms, for capped-growth at 8\,Hz (range 5.0--6.0). The drop-oldest median of frame-FIFO discards lies between 810 and 813 in every mode, and capped-growth discards nothing. Polling costs CPU time. For drop-oldest, process CPU rises from 0.152 cores with no dashboard to 0.204 cores at 8\,Hz, a relative increase of 34\%. The cell medians of request latency stay between 5.3 and 8.6\,ms where polls were issued, and one execution of the two-contact mode reached 22.9\,ms. Polling therefore leaves staleness and discards unchanged. Table~\ref{tab:s4} in the supplementary material reports all ten cells.
+
+E5-P repeats the dashboard modes on the path between two machines, at 8\,Mbit/s for 6000 datagrams and under all four policies (Table~\ref{tab:s-e5poll}). One of the 360\,000 datagrams sent was not received. Drop-oldest discarded 800 to 824 packets in every mode, with cell medians of 800 to 808, and capped-growth discarded nothing. The staleness p95 of drop-oldest, drop-newest, and capped-growth lies between 240 and 251\,ms in every mode, and block's p95 lies between 1647 and 1724\,ms. The median request time of a polled cell lies between 2.1 and 4.9\,ms.
 
 \subsection{Oracle (E4, RQ4)}
 
-The independently implemented oracle passed all 77 assertions on the constructed queue-policy cases. Drop-oldest evicted the identifiers at the head. Drop-newest refused the arrivals. Block with a zero budget dropped the arrivals and incremented the timeout counter. Those 77 assertions do not exercise a positive wait: the threaded positive-budget tests sit outside that count. Capped-growth with growth 2 dropped the oldest items and incremented the hard-cap counter, so that path was actually taken. Folding a batch at a substituted clock produced staleness equal to that clock minus the newest source timestamp, and it produced one staleness sample per non-empty fold. The routing case accounted for a malformed datagram and a duplicate, kept non-display packets out of the frame FIFO, and closed pushed $=$ displayed $+$ discards $+$ shutdown. The loopback case closed the frame chain. These checks certify the counters on known inputs. The 3000-datagram runs and the 30\,s matrix both left the 50$\times$ cap unbound. The 800\,ms tick in Section~\ref{sec:fixed} filled it.
+E4 checks the counters against known answers, and the pipeline passed all 77 constructed assertions, each a comparison of an expected value with the value that the pipeline produced on the same constructed input. Table~\ref{tab:s-oracle} in the supplementary material groups the assertions by the case that exercises them.
 
-\subsection{What the records change}
+Of the 77 assertions, 48 compare the buffer with a separately implemented oracle, which derives the expected state from the admission rules alone (Section~\ref{sec:contract}). They check the identifiers of the kept and discarded packets, the discard count and ages, the maximum occupancy, the closure pushed $=$ kept $+$ discarded, and the staleness identity of Equation~\eqref{eq:stale}, with one sample per non-empty fold. Two further assertions confirm that block took its timeout path, capped-growth its hard-cap path, drop-oldest discarded the identifiers at the head, and drop-newest refused the arrivals.
+
+The seeded batch of Section~\ref{sec:contract} compared 24,000 quantities and found no disagreement (Table~\ref{tab:s-seeded}). The block-timeout path was taken in 961 of the 1000 sequences and the hard-cap path in 106. Each of the four planted mistakes disagreed with the oracle in at least 560 of its 24,000 comparisons, and the second writing of the rules agreed with the oracle on all 4000 sequence--policy pairs.
+
+The other 27 assertions check the stages around the buffer. A routing case accounts for a malformed datagram and a duplicate and keeps audio packets out of the frame FIFO. A folding case folds two batches and stores one staleness sample for each. A shutdown case checks the closure when the packets left in the frame FIFO are counted as shutdown discards. A loopback case sends datagrams over UDP and closes the frame chain.
+
+Neither the 77 assertions nor the seeded batch exercises a positive wait, which the separate threaded test covers. The 3000-datagram runs and the 30\,s matrix did not reach the hard cap; the 800\,ms tick in Section~\ref{sec:fixed} did.
+
+\subsection{Reading the capacity ranking}
 \label{sec:case}
 
-The E1 summary, with 3000 datagrams per run, ranks capacity by block's p95. At ratio 1.25 that ranking is 595.2, 298.2, and 151.6\,ms. The per-fold series stored with those runs has one slope, 207\,ms/s, at all three capacities, and the p95 is that slope times the run length. A report that kept only the cell median would have treated the ranking as a capacity effect. The E1-C configuration, 30\,s with the source FIFO fixed to drop-oldest at capacity 64, replaces that reading. Block's cell-median slope is then 0.004 to 0.107\,ms/s, and the thirty executions span $-0.013$ to 0.136\,ms/s. The remaining difference is 87\,ms against 27\,ms, with the overload counted on the source FIFO rather than the frame FIFO. The same records also show where a named limit is idle: the 50$\times$ cap discards nothing across the 20\,ms cells and discards 8833 packets once the tick is 800\,ms. The testbed's use here is that change of reading. The contract has not been run on a pipeline maintained outside this repository.
+The capacity ranking of block's staleness changes with the record that is read. The E1 summary holds every run at 3000 datagrams and reports one p95 per cell. Read alone, it ranks the capacities by block's p95. The per-fold series stored with each run shows why: staleness rises at the same rate at all three capacities, and the larger capacity sends the same datagrams in a shorter run. The p95 follows the run length, and it is not a capacity effect. The E1-C configuration, 30\,s with the source FIFO fixed to drop-oldest at capacity 64, gives a second reading. Block's staleness then stays nearly flat within a run, and the difference that remains, 87\,ms against 27\,ms at ratio 1.25, comes with an overload counted at the source FIFO rather than at the frame FIFO. The same records also show where a named limit is idle: the 50$\times$ cap discards nothing in the 20\,ms cells and discards 8833 packets in the 800\,ms runs. A table of cell medians alone would have kept the first reading.
 
-\section{Discussion}
+\section{Discussion and future work}
 \label{sec:discussion}
 
-RQ1 asks whether loss and freshness move together. The testbed's useful output is the joint measurement. At ratio 2 and capacity 8, a reader who looked only at discards would treat drop-oldest and drop-newest as the same choice (752 packets) and block as nearly the same choice (732). The staleness column separates them into 4.35\,ms, 15.0\,ms, and 911.3\,ms. The block figure includes the source-FIFO backlog reported above. Capped-growth avoids the discards in these cells by holding a larger queue. The largest recorded maximum frame-FIFO occupancy under capped-growth is 106, against a cap of 1600 at \(C = 32\). The budget sweep did not record the maximum occupancy. Its largest median fold on record 100 is 42.7 packets per frame, and no run recorded a hard-cap discard. The 50$\times$ boundary was not reached, and in these runs the policy behaved as a growing buffer. At ratio 3 and capacity 32 the occupancy median was 104 and staleness had risen to 12.2\,ms.
+\subsection{Offered load and capacity (RQ1)}
 
-The ratio at which the policies separate is visible. Through ratio 0.8 the discard column is entirely zero. At ratio 1 the drop policies begin to discard and block begins to age the view without discarding. From ratio 1.25 upward, block's staleness is hundreds of milliseconds. On that 3000-datagram matrix, the lower p95 at 32 packets is the shorter run, not a slower ageing rate. Table~\ref{tab:fixed} holds the run at 30\,s and the source FIFO at drop-oldest with 64 datagrams. Under that joint configuration, block's cell-median slope is near zero, and a smaller capacity difference remains: 87, 48, and 27\,ms at ratio 1.25, at 7.360, 14.720, and 29.440\,Mbit/s. Table~\ref{tab:s2} holds the arrival rate at 11.776\,Mbit/s. There, 32 packets are enough that every policy discards nothing and the staleness median is 5.0\,ms, while 8 packets still separate drop-oldest (4.0\,ms, 752 discards), drop-newest (14.35\,ms, 752 discards), and block (903.5\,ms, 736 discards).
+RQ1 asks whether loss and freshness move together. They do not. At ratio 2 and capacity 8, drop-oldest, drop-newest, and block discard nearly the same number of packets, while their staleness medians span two orders of magnitude (Table~\ref{tab:e1}), and the policies separate in staleness only once the ratio passes 1. Capped-growth discards nothing in these cells because it holds a larger queue. Its largest recorded maximum frame-FIFO occupancy is 106, against a cap of 1600 at \(C = 32\), and at ratio 3 and capacity 32 the occupancy median is 104 and staleness has risen to 12.2\,ms. The budget sweep did not record the maximum occupancy, but its largest median fold on record 100 is 42.7 packets per frame and no run recorded a hard-cap discard. The 50$\times$ boundary was not reached, and the policy behaved as a growing buffer. The capacity-8 cells recur on ten openly available recordings, on a second host, and with the producer on a separate machine (Tables~\ref{tab:e5} and \ref{tab:s-e5split}), so the separation does not depend on record 100, on the first host, or on loopback.
 
-RQ2 asks whether one burst seed is enough to rank the policies. Sample values changed with the seed, and the freshness order did not. Table~\ref{tab:e2b} then changes burst and outage together on seed 11. The order stays drop-oldest, capped-growth, drop-newest, block, and the discard counts and block's staleness rise with the longer burst. The observed ordering was stable across the tested seeds and burst profiles under the specified synthetic workload. That evidence is ten seeds of one schedule, plus three profiles on one seed and one cycle. RQ3 asks what the dashboard costs. Across the five observation modes the staleness p95 median stays 5.0\,ms. For drop-oldest, process CPU rises from 0.152 cores with no polling to 0.204 cores at 8\,Hz, a relative increase of 34\%. Headless runs remain the setting used when the question is the admission policy. Polling runs are the setting used when the question is the cost of watching the pipeline. RQ4 asks whether the counters match a separate implementation of the same rules. They did, on the constructed inputs, including the hard-cap path that the long runs did not reach.
+Capacity enters the reading through the run length. With 3000 datagrams per run, a lower p95 at 32 packets reflects a shorter run, not a slower ageing rate (Section~\ref{sec:case}). With the run held at 30\,s, a smaller capacity difference remains in block's p95 (Table~\ref{tab:fixed}), and the overload is counted at the source FIFO. At one fixed arrival rate, 32 packets leave every policy with no discards, while 8 packets still separate the three discarding policies (Table~\ref{tab:s2}).
 
-On the cells actually run, a fresh folded view went with drop-oldest, and zero frame-FIFO discards went with capped-growth while the 50$\times$ limit was not reached. Block is the policy that waits on the producer, and on these overloads it aged the view. Those are descriptions of the measured cells. They are not a ranking for other rates, hosts, or burst schedules.
+\subsection{Burst seeds and schedules (RQ2)}
+
+RQ2 asks whether one burst seed is enough to rank the policies. Sample values changed with the seed, and the freshness order did not. Table~\ref{tab:e2b} changes burst and outage together and keeps that order, drop-oldest, capped-growth, drop-newest, block, while the discard counts and block's staleness rise with the longer burst. The evidence is ten seeds of one schedule and three profiles on one seed and one cycle, under the specified synthetic workload.
+
+\subsection{Dashboard polling (RQ3)}
+
+RQ3 asks what the dashboard costs. Polling costs CPU time and leaves the measurement unchanged: the staleness p95 median stays at 5.0\,ms, while the process CPU of drop-oldest rises by 34\% at 8\,Hz. On the path between two machines, with the dashboard server on the receiver, drop-oldest discarded 800 to 824 packets in every mode (Table~\ref{tab:s-e5poll}). Headless runs remain the setting for a question about the admission policy, and polling runs for a question about the cost of watching the pipeline.
+
+\subsection{Counters against the oracle (RQ4)}
+
+RQ4 asks whether the counters match a separate implementation of the same rules. They did, on the constructed inputs and on 1000 seeded sequences under each policy, including the hard-cap path that the long runs did not reach.
+
+\subsection{What the measured cells support}
+
+On the cells actually run, a fresh folded view went with drop-oldest, and zero frame-FIFO discards went with capped-growth while the 50$\times$ limit was not reached. Block is the policy that waits on the producer, and on these overloads it aged the view. Those are descriptions of the measured cells. They are not a ranking for other rates, capacities, hosts, or burst schedules.
+
+\subsection{Future work}
+
+Two extensions are open. The first is to apply the same measurement contract to a pipeline maintained outside this repository. That would show whether the records reported here depend on this implementation. The second is to measure paint time on a screen. It is a different construct from the post-fold stamp used in this paper, and it would carry the record from the folded view to what a viewer sees.
 
 \section{Threats to validity}
 \label{sec:threats}
@@ -564,22 +649,24 @@ Post-fold staleness is the age of the folded view. It is not the age of a pixel 
 
 \subsection{Internal validity}
 
-Every run reported in Section~\ref{sec:results} was executed on a Dell Precision 7920, Ubuntu 24.04, kernel 7.0.0-42-generic, Python 3.14.10. The rate matrix reads the frame FIFO through a tracing consumer that copies the tick and records it. The budget sweep and the burst figure use the scenario runners on the same host and the same identity~\eqref{eq:cons}. All 72 budget runs and all 12 burst-figure runs closed it, and each execution is retained in the raw record. Three executions estimate scatter of one configuration. They are not a population of workloads. E1 sends 3000 datagrams, so run length falls from 7.5\,s to 0.31\,s as the configured rate rises. Under block, staleness increases through the run, and the p95 is close to the last sample. The same admission policy is installed on the source FIFO. Under block that queue holds the backlog, so the staleness is not confined to the frame FIFO. The 30\,s matrix changes the run length, the source policy, and the source capacity together. Its source FIFO is drop-oldest with 64 datagrams, so the backlog cannot exceed 64 datagrams. The near-zero block slope belongs to that joint setting. No run holds the 4096-slot block source FIFO for a fixed 30\,s.
+The rate matrix reads the frame FIFO through a tracing consumer that copies the tick and records it. The budget sweep and the burst figure use the scenario runners on the same host and the same identity~\eqref{eq:cons}, and all 72 budget runs and all 12 burst-figure runs closed it. Three executions estimate scatter of one configuration; they are not a population of workloads. E1 sends 3000 datagrams, so the run length falls from 7.5\,s to 0.31\,s as the configured rate rises. Under block, staleness increases through a run, and the p95 is close to the last sample. The same admission policy is installed on the source FIFO, where block holds the backlog, so the staleness is not confined to the frame FIFO. The 30\,s matrix changes the run length, the source policy, and the source capacity together: its source FIFO is drop-oldest with 64 datagrams, so the backlog cannot exceed 64 datagrams, and the near-zero block slope belongs to that joint setting. No run holds the 4096-slot block source FIFO for a fixed 30\,s. The fixed-duration cells are replicated at one ratio and one capacity, and the 600\,s runs use one recording. E5-S and E5-P read the source timestamp on the sender and the fold time on the receiver, so every staleness value on that path contains the difference between the two clocks, and that difference rose by 4.6\,ms across the five dashboard modes of E5-P, which ran one after another. A difference of a few milliseconds between two modes of E5-P is therefore not assigned to polling.
 
 \subsection{External validity}
 
-The recordings are MIT-BIH record 100 and a 32\,s excerpt of GW150914~\cite{moody2001,abbott2021}. The burst workload is synthetic and is marked as such. Loopback UDP removes wide-area loss. The 50$\times$ frame-FIFO cap produced no hard-cap discards in the 594 runs or in the 30\,s matrix. The 800\,ms tick in Section~\ref{sec:fixed} is the run that reaches occupancy 400. One drop policy and one retaining policy were used in the polling study. A replication on another host can move the numeric table even when the chain still closes, which is the difficulty reported for close replications and for repository-based re-executions~\cite{dossantos2022replication,gonzalez2023}.
+The recordings of E1--E3 are MIT-BIH record 100 and a 32\,s excerpt of GW150914~\cite{moody2001,abbott2021}, and E5 adds eight openly available recordings, one from each source (Table~\ref{tab:s-records}). The annotations that some of them carry are not used, and the runs measure the admission boundary and not the content of the signal. The burst workload is synthetic and is marked as such. Loopback UDP removes network loss. E5-S and E5-P send across one Wi-Fi local network between two machines, which still removes wide-area loss. The 50$\times$ frame-FIFO cap produced no hard-cap discards in any run, and the 800\,ms tick in Section~\ref{sec:fixed} is the run that reaches occupancy 400. One drop policy and one retaining policy were used in the polling study. A replication on another host can move the numeric table even when the chain still closes, which is the difficulty reported for close replications and for repository-based re-executions~\cite{dossantos2022replication,gonzalez2023}. The E5 replication holds one capacity and, in fixed duration, one ratio. At ratio 1 the second host discards 5 to 8 more packets under the drop policies, and block's p95 is 22\,ms against 36\,ms.
 
 \subsection{Conclusion validity}
 
-Policy orders change across the matrix, so a single-cell ranking does not transfer~\cite{shull2008}. No significance test is reported. Treating packets as replicates would overstate the sample~\cite{wohlin2012}. The oracle accepts exact agreement on constructed inputs. It does not assign a probability to the live runs.
+Policy orders change across the matrix, so a single-cell ranking does not transfer~\cite{shull2008}. No significance test is reported. Treating packets as replicates would overstate the sample~\cite{wohlin2012}. The oracle accepts exact agreement on constructed and seeded inputs. It does not assign a probability to the live runs.
 
-\section{Conclusion and future work}
+\section{Conclusion}
 \label{sec:conclusion}
 
-StreamViz is an experimental testbed for admission policies at the acquisition-to-display boundary. It runs the same input through drop-oldest, drop-newest, block, and capped-growth, and it records discards, discard age, and post-fold staleness under one conservation check. On the tested host, those records stay indistinguishable while the offered load is below the consumer's tick capacity, and they diverge once the load exceeds it: equal discard counts coexist with different freshness. At a fixed count of 3000 datagrams, raising capacity at a fixed nominal ratio shortens the run in proportion, and block's p95 falls in that proportion. The ageing rate does not. Under the 30\,s configuration, with the source FIFO fixed to drop-oldest at capacity 64, block's cell-median slope is near zero. Block's p95 at ratio 1.25 is then 87, 48, and 27\,ms at capacities 8, 16, and 32, while the overload is counted as source-FIFO datagram discards. On the counted display-packet loss the three discarding policies stay within 2\%, and block's p95 is 4.3 to 18 times drop-oldest. Capped-growth stays at 5--7\,ms with no discards until the 800\,ms tick, where the hard-cap discards have median age 501\,ms. At one fixed rate of 11.776\,Mbit/s, 32 packets left every policy with no discards and a 5.0\,ms staleness median, while 8 packets still separated the policies. In that fixed-rate run the larger capacities are no longer overloaded. The observed ordering was stable across the tested seeds and the three burst profiles of the specified synthetic workload, while the discard counts and block's staleness changed with the longer burst. Dashboard polling at up to 8\,Hz did not move the freshness median of those cells on this host and did increase CPU. An independent oracle accepted the queue and timestamp rules on every constructed case. The appropriate use of the testbed is to observe how a configuration distributes cost across loss, freshness, and retained work, for the workloads and the host that were actually run.
+StreamViz is an experimental testbed for admission policies at the acquisition-to-display boundary. It runs the same input through drop-oldest, drop-newest, block, and capped-growth and records discards, discard age, and post-fold staleness under one conservation check. Below the consumer's tick capacity, the records of the four policies are indistinguishable. Above it, equal discard counts coexist with different freshness: in the 30\,s matrix, the three discarding policies stay within 2\% of one another on display-packet loss, with the share that block discards at the source FIFO reconstructed from the emission sequence, while block's post-fold staleness p95 is 4.3 to 18 times that of drop-oldest. Ten openly available recordings on a second host, sent over loopback and from a separate machine, repeated this pattern.
 
-Within the 30\,s matrix the run length and the source FIFO stay fixed, and only the frame-FIFO policy changes. The comparison with the 3000-datagram matrix changes the run length, the source policy, and the source capacity together. The 50$\times$ cap binds on the 800\,ms tick and does not bind on the 20\,ms tick. A use of the same contract on a pipeline maintained outside this repository is open. Measuring paint time on a screen would be a different construct from the post-fold stamp used in this paper.
+The staleness reading depends on the length of a run. With 3000 datagrams per run, block's p95 falls with capacity because the run gets shorter. With the run held at 30\,s and the source FIFO fixed, block's staleness rises at a near-zero rate within a run, and a smaller difference between capacities remains. The freshness order was stable across the tested seeds and burst profiles of the synthetic workload. Dashboard polling at up to 8\,Hz left the freshness median unchanged on the first host and increased CPU time. A separately implemented oracle accepted the queue and timestamp rules on every constructed case and seeded sequence.
+
+The appropriate use of the testbed is to observe how a configuration distributes cost across loss, freshness, and retained work, for the workloads, recordings, and hosts that were actually run.
 
 \section*{CRediT authorship contribution statement}
 
@@ -608,7 +695,7 @@ The data is available at \url{https://github.com/tyrone1979/stream-viz}.
 
 \section*{Acknowledgments}
 
-This work was supported by the Liaoning Provincial Department of Education (Grant Nos. LJ232513631003, LJ212513631003, LJ242613631002, and LJ212613631002). The funder had no role in study design, analysis, interpretation, or the decision to submit. The GW150914 strain data were obtained from the Gravitational Wave Open Science Center. Record 100 was obtained from PhysioNet. We thank the maintainers of both archives.
+This work was supported by the Liaoning Provincial Department of Education (Grant Nos. LJ232513631003, LJ212513631003, LJ242613631002, and LJ212613631002). The funder had no role in study design, analysis, interpretation, or the decision to submit. The GW150914 strain data were obtained from the Gravitational Wave Open Science Center. Record 100 was obtained from PhysioNet. The eight further recordings were obtained from the sources listed in the supplementary material. We thank the maintainers of both archives.
 
 \begin{thebibliography}{00}
 
@@ -797,6 +884,52 @@ R.~Abbott, et~al.,
 Open data from the first and second observing runs of Advanced LIGO and Advanced Virgo,
 SoftwareX 13 (2021) 100658.
 \url{https://doi.org/10.1016/j.softx.2021.100658}
+
+\bibitem{smith2015}
+W.~A. Smith, R.~B. Randall,
+Rolling element bearing diagnostics using the Case Western Reserve University data: A benchmark study,
+Mechanical Systems and Signal Processing 64--65 (2015) 100--131.
+\url{https://doi.org/10.1016/j.ymssp.2015.04.021}
+
+\bibitem{shoeb2009}
+A.~H. Shoeb,
+Application of machine learning to epileptic seizure detection and treatment,
+PhD thesis, Massachusetts Institute of Technology, 2009.
+
+\bibitem{kemp2000}
+B.~Kemp, A.~H. Zwinderman, B.~Tuk, H.~A.~C. Kamphuisen, J.~J.~L. Oberyé,
+Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG,
+IEEE Transactions on Biomedical Engineering 47 (9) (2000) 1185--1194.
+\url{https://doi.org/10.1109/10.867928}
+
+\bibitem{iu2014}
+Albuquerque Seismological Laboratory (ASL)/USGS,
+Global Seismograph Network (GSN--IRIS/USGS),
+International Federation of Digital Seismograph Networks, 2014.
+\url{https://doi.org/10.7914/SN/IU}
+
+\bibitem{reiss2012}
+A.~Reiss, D.~Stricker,
+Introducing a new benchmarked dataset for activity monitoring,
+in: Proceedings of the 16th International Symposium on Wearable Computers, 2012, pp. 108--109.
+\url{https://doi.org/10.1109/ISWC.2012.13}
+
+\bibitem{katser2020}
+I.~Katser, V.~Kozitsin,
+Skoltech Anomaly Benchmark (SKAB),
+Kaggle, 2020.
+\url{https://doi.org/10.34740/kaggle/dsv/1693952}
+
+\bibitem{davari2021}
+N.~Davari, B.~Veloso, R.~Ribeiro, J.~Gama,
+MetroPT-3 Dataset,
+UCI Machine Learning Repository, 2021.
+\url{https://doi.org/10.24432/C5VW3R}
+
+\bibitem{lee2007}
+J.~Lee, H.~Qiu, G.~Yu, J.~Lin, Rexnord Technical Services,
+IMS bearing data set,
+NASA Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA, 2007.
 
 \end{thebibliography}
 
