@@ -19,8 +19,8 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from experiments.ist.trace import tracing_factory  # noqa: E402
-from experiments.ist.workers import replay_sender, scenario_sender  # noqa: E402
+from experiments.replay.trace import tracing_factory  # noqa: E402
+from experiments.replay.workers import replay_sender, scenario_sender  # noqa: E402
 from src.pipeline import PipelineConfig, StreamPipeline  # noqa: E402
 
 
@@ -31,7 +31,7 @@ _STAMP_FILES = (
     "src/parser.py",
     "src/visualizer.py",
     "src/gui.py",
-    "experiments/ist/trace.py",
+    "experiments/replay/trace.py",
 )
 CONSUMER_WAIT = "sleep"
 
@@ -54,7 +54,7 @@ def code_stamp() -> dict:
     except (OSError, subprocess.CalledProcessError):
         pass
     extra = {}
-    source = _ROOT / "experiments" / "ist" / "SOURCE.json"
+    source = _ROOT / "experiments" / "replay" / "SOURCE.json"
     if source.is_file():
         extra = json.loads(source.read_text(encoding="utf-8"))
     hashes = {

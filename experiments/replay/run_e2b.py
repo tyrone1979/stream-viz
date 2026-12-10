@@ -4,7 +4,7 @@ The seed is 11, the original scenario seed. Only burst duration and outage
 change. B2 is the E2 schedule (0.90 s burst, 0.40 s outage). Cycle, gain,
 channel count, rate, capacity, and duration stay at the E2 values.
 
-    python -m experiments.ist.run_e2b
+    python -m experiments.replay.run_e2b
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from experiments.ist.session import code_stamp, host_info, run_scenario, write_json  # noqa: E402
+from experiments.replay.session import code_stamp, host_info, run_scenario, write_json  # noqa: E402
 
 PROFILES = (
     ("B1", 0.45, 0.20),

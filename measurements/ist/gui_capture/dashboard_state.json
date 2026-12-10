@@ -1,0 +1,37 @@
+{
+ "description": "Dashboard state displayed in the two screenshots of the dashboard plate (Figure 2 of the manuscript). Each screenshot was taken with a headless browser on the same host as the pipeline, and the panel shows the last state the page had received. The elapsed time counts from the start of the stream.",
+ "settings": {
+  "source": "mitdb",
+  "rate_mbps": 8.0,
+  "frame_capacity": 8,
+  "refresh_hz": 30,
+  "malformed_ratio": 0.0,
+  "window_px": [
+   1440,
+   1160
+  ],
+  "wait_before_capture_s": 4.5
+ },
+ "panels": {
+  "(a) drop-oldest": {
+   "elapsed_s": 6.346,
+   "parsed_packets": 6584,
+   "fifo_overflow_dropped": 2232,
+   "staleness_p95_ms": 20.4,
+   "staleness_p50_ms": 12.0,
+   "staleness_max_ms": 33.0,
+   "end_to_end_p50_ms": 18.0,
+   "end_to_end_p95_ms": 32.0
+  },
+  "(b) block": {
+   "elapsed_s": 6.624,
+   "parsed_packets": 2113,
+   "fifo_overflow_dropped": 0,
+   "staleness_p95_ms": 3960.0,
+   "staleness_p50_ms": 2012.0,
+   "staleness_max_ms": 4278.0,
+   "end_to_end_p50_ms": 2018.5,
+   "end_to_end_p95_ms": 3968.65
+  }
+ }
+}

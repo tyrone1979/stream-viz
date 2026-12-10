@@ -18,8 +18,8 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from experiments.ist.session import CONSUMER_WAIT, host_info  # noqa: E402
-from experiments.ist.trace import tracing_factory  # noqa: E402
+from experiments.replay.session import CONSUMER_WAIT, host_info  # noqa: E402
+from experiments.replay.trace import tracing_factory  # noqa: E402
 from src.pipeline import PipelineConfig, StreamPipeline  # noqa: E402
 
 

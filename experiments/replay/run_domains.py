@@ -1,8 +1,8 @@
 """Cross-domain loopback matrix on one host.
 
-    python -m experiments.ist.run_domains --phase short
-    python -m experiments.ist.run_domains --phase steady
-    python -m experiments.ist.run_domains --phase long
+    python -m experiments.replay.run_domains --phase short
+    python -m experiments.replay.run_domains --phase steady
+    python -m experiments.replay.run_domains --phase long
 
 ``short`` is 3000 datagrams at ratios 0.5, 1.0 and 2.0, frame FIFO 8,
 four policies, three executions, every registered recording in DATASETS.
@@ -25,14 +25,14 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from experiments.ist.load_ratio import (  # noqa: E402
+from experiments.replay.load_ratio import (  # noqa: E402
     offered_load_ratio,
     rate_mbps_for_ratio,
     service_pps,
     tick_s,
 )
-from experiments.ist.session import CONSUMER_WAIT, code_stamp, host_info, run_replay, write_json  # noqa: E402
-from experiments.ist.trace import tracing_factory  # noqa: E402
+from experiments.replay.session import CONSUMER_WAIT, code_stamp, host_info, run_replay, write_json  # noqa: E402
+from experiments.replay.trace import tracing_factory  # noqa: E402
 from src.open_dataset import ReplaySpec, average_packet_bytes  # noqa: E402
 
 DATASETS = (
@@ -102,9 +102,21 @@ def main() -> int:
     parser.add_argument("--phase", choices=("short", "steady", "long"), required=True)
     parser.add_argument("--only", default="", help="comma-separated dataset keys")
     parser.add_argument("--port", type=int, default=24000)
+    parser.add_argument(
+        "--dest",
+        default="",
+        help="directory for this phase; default is measurements/ist/E5_domains/<phase>",
+    )
     args = parser.parse_args()
     only = {item.strip() for item in args.only.split(",") if item.strip()}
     phase = args.phase
+    if args.dest:
+        phase_dir = Path(args.dest)
+        if not phase_dir.is_absolute():
+            phase_dir = _ROOT / phase_dir
+        RAW[phase] = phase_dir / "raw"
+    else:
+        phase_dir = OUT / phase
     cells = _cells(phase, only)
     RAW[phase].mkdir(parents=True, exist_ok=True)
     spec = ReplaySpec(dataset="mitdb", max_packets=1, duration_s=1)
@@ -129,7 +141,7 @@ def main() -> int:
         "host": host_info(),
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
-    write_json(OUT / f"{phase}_metadata.json", meta)
+    write_json(phase_dir / "metadata.json" if args.dest else OUT / f"{phase}_metadata.json", meta)
     print(f"{phase} planned runs: {len(cells)}", flush=True)
     port = args.port
     for index, (dataset, ratio, policy, rep) in enumerate(cells, 1):
@@ -166,7 +178,7 @@ def main() -> int:
                 consumer_delay_ms=CONSUMER_DELAY_MS,
                 packets=packets,
                 port=port,
-                output_dir=OUT / phase / "work" / path.stem,
+                output_dir=phase_dir / "work" / path.stem,
                 duration_cap_s=cap_s if phase == "short" else (LONG_S if phase == "long" else STEADY_S),
                 source_policy=source_policy,
                 source_capacity=source_capacity,
@@ -203,7 +215,7 @@ def main() -> int:
             print(f"    INVALID {result.get('sender_error')}", flush=True)
     meta["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     meta["raw_files"] = len(list(RAW[phase].glob("*.json")))
-    write_json(OUT / f"{phase}_metadata.json", meta)
+    write_json(phase_dir / "metadata.json" if args.dest else OUT / f"{phase}_metadata.json", meta)
     print(f"{phase} raw files: {meta['raw_files']}", flush=True)
     return 0
 

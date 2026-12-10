@@ -75,18 +75,18 @@ python tools/fetch_dataset.py
 `numpy` and `matplotlib` are the third-party dependencies declared for the runners. Fetch both open recordings before a replay. The IST runners are started from the repository root:
 
 ```bash
-python -m experiments.ist.run_e1
-python -m experiments.ist.run_e1b
-python -m experiments.ist.run_e2
-python -m experiments.ist.run_e2b
-python -m experiments.ist.run_e3
-python -m experiments.ist.run_e1_fixed
-python -m experiments.ist.run_e4
+python -m experiments.replay.run_e1
+python -m experiments.replay.run_e1b
+python -m experiments.replay.run_e2
+python -m experiments.replay.run_e2b
+python -m experiments.replay.run_e3
+python -m experiments.replay.run_e1_fixed
+python -m experiments.replay.run_e4
 ```
 
-`experiments/ist/run_all.sh` creates `.venv`, installs `requirements.txt`, and runs the E1–E3 sequence. A raw file that already exists is skipped. The archived records under `measurements/ist/` are the runs the manuscript reports.
+`experiments/replay/run_all.sh` creates `.venv`, installs `requirements.txt`, and runs the E1–E3 sequence. A raw file that already exists is skipped. The archived records under `measurements/ist/` are the runs the manuscript reports.
 
-The budget sweep is `examples/run_policy_ablation.py`. The burst figure is `examples/run_extreme_scenario.py`. Figures for those two files are drawn by `examples/make_figures.py`. Cell medians of E1–E3 are recomputed by `experiments/ist/analyze.py`.
+The budget sweep is `examples/run_policy_ablation.py`. The burst figure is `examples/run_extreme_scenario.py`. Figures for those two files are drawn by `examples/make_figures.py`. Cell medians of E1–E3 are recomputed by `experiments/replay/analyze.py`.
 
 ```bash
 python examples/run_gui.py --source mitdb
@@ -101,15 +101,15 @@ Every reported run used one host: a Dell Precision 7920 (64 hardware threads), U
 
 | Batch | Runs | Runner | Raw record |
 | --- | --- | --- | --- |
-| E1, load matrix | 288 | `experiments/ist/run_e1.py` | `measurements/ist/E1_rate_capacity/raw/` |
-| E1-B, fixed rate | 36 | `experiments/ist/run_e1b.py` | `measurements/ist/E1B_fixed_rate/raw/` |
-| E2, ten seeds | 120 | `experiments/ist/run_e2.py` | `measurements/ist/E2_burst_robustness/raw/` |
-| E2-B, three profiles | 36 | `experiments/ist/run_e2b.py` | `measurements/ist/E2B_burst_profiles/raw/` |
-| E3, dashboard polling | 30 | `experiments/ist/run_e3.py` | `measurements/ist/E3_observer_effect/raw/` |
+| E1, load matrix | 288 | `experiments/replay/run_e1.py` | `measurements/ist/E1_rate_capacity/raw/` |
+| E1-B, fixed rate | 36 | `experiments/replay/run_e1b.py` | `measurements/ist/E1B_fixed_rate/raw/` |
+| E2, ten seeds | 120 | `experiments/replay/run_e2.py` | `measurements/ist/E2_burst_robustness/raw/` |
+| E2-B, three profiles | 36 | `experiments/replay/run_e2b.py` | `measurements/ist/E2B_burst_profiles/raw/` |
+| E3, dashboard polling | 30 | `experiments/replay/run_e3.py` | `measurements/ist/E3_observer_effect/raw/` |
 | Budget sweep | 72 | `examples/run_policy_ablation.py` | `measurements/ist/budget_rerun/policy_ablation.json` |
 | Burst figure | 12 | `examples/run_extreme_scenario.py` | `measurements/ist/burst_rerun/extreme_scenario.json` |
-| E1-C, 30 s, source pinned | 126 | `experiments/ist/run_e1_fixed.py` | `measurements/ist/E1C_fixed_duration/raw/` |
-| Oracle | 77 assertions | `experiments/ist/run_e4.py` | `measurements/ist/E4_measurement_validation/oracle_results.json` |
+| E1-C, 30 s, source pinned | 126 | `experiments/replay/run_e1_fixed.py` | `measurements/ist/E1C_fixed_duration/raw/` |
+| Oracle | 77 assertions | `experiments/replay/run_e4.py` | `measurements/ist/E4_measurement_validation/oracle_results.json` |
 
 E4 sits outside the 594 replay runs. E1-C is a further batch and is reported apart from the 594. All 594 replay runs closed the conservation identity, and all 126 runs of the 30 s matrix closed it.
 
@@ -204,7 +204,7 @@ The `src/pipeline.py` digest stored for E1–E3 is `1a9cf2e4c7d3e8edff586038ccf3
 | `src/open_dataset.py` | replay of a registered recording |
 | `src/scenarios.py` | synthetic burst profile |
 | `src/gui.py` | localhost dashboard on the cached view |
-| `experiments/ist/` | runners for the batches above |
+| `experiments/replay/` | runners for the batches above |
 | `measurements/ist/` | raw records behind the manuscript tables |
 | `paper/ist/` | manuscript and supplementary material |
 | `tests/measurement_oracle/` | independent queue-policy oracle |

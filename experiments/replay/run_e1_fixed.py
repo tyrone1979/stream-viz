@@ -1,6 +1,6 @@
 """Fixed-duration capacity runs with the source FIFO pinned to drop-oldest.
 
-    python -m experiments.ist.run_e1_fixed
+    python -m experiments.replay.run_e1_fixed
 
 Each matrix run lasts 30 s. The packet count is not fixed, so a higher rate
 is not a shorter run. The frame FIFO receives the policy under test. The
@@ -21,13 +21,13 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from experiments.ist.load_ratio import (  # noqa: E402
+from experiments.replay.load_ratio import (  # noqa: E402
     offered_load_ratio,
     rate_mbps_for_ratio,
     service_pps,
     tick_s,
 )
-from experiments.ist.session import code_stamp, host_info, run_replay, write_json  # noqa: E402
+from experiments.replay.session import code_stamp, host_info, run_replay, write_json  # noqa: E402
 from src.open_dataset import ReplaySpec, average_packet_bytes  # noqa: E402
 
 DURATION_S = 30.0

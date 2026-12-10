@@ -1,6 +1,6 @@
 """Re-run two archived ablation cells and record the difference.
 
-    python -m experiments.ist.run_baseline_check
+    python -m experiments.replay.run_baseline_check
 
 Uses the original ablation runner. A host difference is written down. The
 archived JSON is not modified. A broken conservation chain or a sender error
@@ -19,7 +19,7 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from examples.run_policy_ablation import _one_run  # noqa: E402
-from experiments.ist.session import code_stamp, host_info, write_json  # noqa: E402
+from experiments.replay.session import code_stamp, host_info, write_json  # noqa: E402
 
 ARCHIVE = _ROOT / "measurements" / "policy_ablation.json"
 OUT = _ROOT / "research" / "ist_migration" / "baseline_verification.json"

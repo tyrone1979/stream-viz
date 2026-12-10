@@ -1,6 +1,6 @@
 """E2: the burst/outage scenario at ten pre-registered seeds.
 
-    python -m experiments.ist.run_e2
+    python -m experiments.replay.run_e2
 
 Repeats of the same seed are not independent workload samples. The generator
 is deterministic given the seed; wall-clock timestamps still differ across
@@ -18,9 +18,9 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from experiments.ist.session import code_stamp, host_info, run_scenario, write_json  # noqa: E402
+from experiments.replay.session import code_stamp, host_info, run_scenario, write_json  # noqa: E402
 
-PLAN = json.loads((_ROOT / "experiments" / "ist" / "e2_seeds.json").read_text(encoding="utf-8"))
+PLAN = json.loads((_ROOT / "experiments" / "replay" / "e2_seeds.json").read_text(encoding="utf-8"))
 RAW = _ROOT / "measurements" / "ist" / "E2_burst_robustness" / "raw"
 OUT = _ROOT / "measurements" / "ist" / "E2_burst_robustness"
 

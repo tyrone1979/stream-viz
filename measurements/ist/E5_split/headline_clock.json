@@ -1,0 +1,51 @@
+{
+  "before": {
+    "receiver_minus_workstation_s": {
+      "samples_s": [
+        0.251275,
+        0.230962,
+        0.230856,
+        0.230954,
+        0.232256
+      ],
+      "median_s": 0.230962,
+      "sign": "positive means the receiver clock is ahead of the workstation"
+    },
+    "receiver_initiated_s": {
+      "error": "TimeoutError: timed out"
+    },
+    "samples_s": [
+      0.251275,
+      0.230962,
+      0.230856,
+      0.230954,
+      0.232256
+    ],
+    "median_s": 0.230962
+  },
+  "after": {
+    "receiver_minus_workstation_s": {
+      "samples_s": [
+        0.257008,
+        0.236863,
+        0.236498,
+        0.236608,
+        0.236513
+      ],
+      "median_s": 0.236608,
+      "sign": "positive means the receiver clock is ahead of the workstation"
+    },
+    "receiver_initiated_s": {
+      "error": "TimeoutError: timed out"
+    },
+    "samples_s": [
+      0.257008,
+      0.236863,
+      0.236498,
+      0.236608,
+      0.236513
+    ],
+    "median_s": 0.236608
+  },
+  "rate_mbps": 11.776
+}

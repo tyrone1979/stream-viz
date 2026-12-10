@@ -1,6 +1,6 @@
 """Figures and analysis notes from the raw IST runs.
 
-    python -m experiments.ist.analyze
+    python -m experiments.replay.analyze
 
 Numbers in the notes are read from the raw files. A missing experiment is
 reported as missing.

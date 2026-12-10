@@ -1,6 +1,6 @@
 """Write the archived-result inventory. Does not re-run anything.
 
-    python -m experiments.ist.build_inventory
+    python -m experiments.replay.build_inventory
 """
 
 from __future__ import annotations

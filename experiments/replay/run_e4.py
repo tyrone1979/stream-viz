@@ -1,6 +1,6 @@
 """E4: write the deterministic measurement-contract report.
 
-    python -m experiments.ist.run_e4
+    python -m experiments.replay.run_e4
 
 Exits 1 when any assertion fails. The raw assertions are kept either way.
 """
@@ -15,7 +15,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from experiments.ist.session import code_stamp, host_info, write_json  # noqa: E402
+from experiments.replay.session import code_stamp, host_info, write_json  # noqa: E402
 from tests.measurement_oracle.harness import run_all_cases  # noqa: E402
 
 OUT = _ROOT / "measurements" / "ist" / "E4_measurement_validation"

@@ -24,7 +24,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from experiments.ist.load_ratio import rate_mbps_for_ratio  # noqa: E402
+from experiments.replay.load_ratio import rate_mbps_for_ratio  # noqa: E402
 from src.open_dataset import ReplaySpec, average_packet_bytes, send_record  # noqa: E402
 
 HOST = "172.17.19.239"
@@ -155,7 +155,7 @@ def _offsets(client, repeats: int = 5) -> dict:
 def _run_remote(client, remote_py: str, stop_remote: str, ready_remote: str) -> None:
     script = (
         "#!/bin/sh\ncd /root/stream-viz\n"
-        f"nohup python3 -m experiments.ist.remote_cell {remote_py} "
+        f"nohup python3 -m experiments.replay.remote_cell {remote_py} "
         ">> /tmp/split_cell.log 2>&1 &\n"
     )
     sftp = client.open_sftp()
@@ -270,8 +270,8 @@ def main() -> int:
     sftp = client.open_sftp()
     for name in ("remote_cell.py", "trace.py", "session.py"):
         sftp.put(
-            str(_ROOT / "experiments" / "ist" / name),
-            "/root/stream-viz/experiments/ist/" + name,
+            str(_ROOT / "experiments" / "replay" / name),
+            "/root/stream-viz/experiments/replay/" + name,
         )
     sftp.close()
     code, out, err = _exec(

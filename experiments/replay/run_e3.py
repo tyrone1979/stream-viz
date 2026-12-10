@@ -1,6 +1,6 @@
 """E3: dashboard polling on the current software version.
 
-    python -m experiments.ist.run_e3
+    python -m experiments.replay.run_e3
 
 Modes share one recording, one packet count, one rate, one capacity and one
 consumer tick. Headless uses the drain consumer. The other modes serve
@@ -21,7 +21,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from experiments.ist.session import (  # noqa: E402
+from experiments.replay.session import (  # noqa: E402
     CONSUMER_WAIT,
     _finish,
     _spawn,
@@ -29,8 +29,8 @@ from experiments.ist.session import (  # noqa: E402
     host_info,
     write_json,
 )
-from experiments.ist.trace import tracing_factory  # noqa: E402
-from experiments.ist.workers import replay_sender  # noqa: E402
+from experiments.replay.trace import tracing_factory  # noqa: E402
+from experiments.replay.workers import replay_sender  # noqa: E402
 from src.gui import GuiConsumer, StreamVizApp, StreamVizServer  # noqa: E402
 from src.open_dataset import ReplaySpec  # noqa: E402
 from src.pipeline import PipelineConfig, StreamPipeline  # noqa: E402
