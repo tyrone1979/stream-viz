@@ -91,7 +91,9 @@ def main() -> int:
             )
             poll_thread.start()
     ready.write_text("ready\n", encoding="ascii")
-    deadline = time.perf_counter() + 180.0
+    # The sender may spend tens of seconds encoding a long recording before
+    # the first datagram. The wait covers that, not an extra measurement window.
+    deadline = time.perf_counter() + 600.0
     while time.perf_counter() < deadline and not stop.is_file():
         time.sleep(0.1)
     poll_stop.set()

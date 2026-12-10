@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import socket
 import statistics
 import sys
 import time
@@ -59,19 +60,95 @@ def _client():
     return client
 
 
-def _offsets(client, repeats: int = 5) -> dict:
-    samples = []
-    for _ in range(repeats):
-        t1 = time.time()
-        _stdin, stdout, _stderr = client.exec_command("date +%s.%N", timeout=15)
-        remote = float(stdout.read().decode().strip())
-        t4 = time.time()
-        samples.append(remote - (t1 + t4) / 2.0)
-        time.sleep(0.2)
+def _exec(client, command: str, timeout: int = 20) -> tuple[int, str, str]:
+    _stdin, stdout, stderr = client.exec_command(command, timeout=timeout)
+    out = stdout.read().decode()
+    err = stderr.read().decode()
+    code = stdout.channel.recv_exit_status()
+    return code, out, err
+
+
+def _summarize(samples: list[float]) -> dict:
     return {
         "samples_s": [round(item, 6) for item in samples],
         "median_s": round(statistics.median(samples), 6),
-        "local_minus_remote_note": "positive means the receiver clock is ahead of the workstation",
+        "sign": "positive means the receiver clock is ahead of the workstation",
+    }
+
+
+def _forward_offsets(client, repeats: int = 5) -> list[float]:
+    """Workstation asks the receiver for its clock. One RTT per sample."""
+    samples = []
+    for _ in range(repeats):
+        t1 = time.time()
+        code, out, err = _exec(client, "date +%s.%N", timeout=15)
+        t4 = time.time()
+        if code != 0 or not out.strip():
+            raise RuntimeError(err.strip() or "receiver date failed")
+        samples.append(float(out.strip()) - (t1 + t4) / 2.0)
+        time.sleep(0.2)
+    return samples
+
+
+def _reverse_offsets(client, repeats: int = 5) -> list[float]:
+    """Receiver connects back and exchanges two timestamps."""
+    route = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    route.connect((HOST, 22))
+    local_ip = route.getsockname()[0]
+    route.close()
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind((local_ip, 0))
+    server.listen(1)
+    server.settimeout(8)
+    port = server.getsockname()[1]
+    samples = []
+    try:
+        for _ in range(repeats):
+            command = (
+                "python3 -c \"import socket,time; "
+                f"s=socket.create_connection(('{local_ip}',{port}),5); "
+                "t2=time.time(); s.sendall(b'R'); s.recv(1); t3=time.time(); "
+                "s.sendall(('%.9f %.9f\\n' % (t2, t3)).encode()); s.close()\""
+            )
+            _stdin, stdout, _stderr = client.exec_command(command, timeout=15)
+            conn, _addr = server.accept()
+            try:
+                t1 = time.time()
+                conn.recv(1)
+                conn.sendall(b"A")
+                line = b""
+                while b"\n" not in line:
+                    chunk = conn.recv(64)
+                    if not chunk:
+                        break
+                    line += chunk
+                t4 = time.time()
+            finally:
+                conn.close()
+            stdout.channel.recv_exit_status()
+            t2_text, t3_text = line.decode().split()
+            t2 = float(t2_text)
+            t3 = float(t3_text)
+            samples.append(((t2 - t1) + (t3 - t4)) / 2.0)
+            time.sleep(0.2)
+    finally:
+        server.close()
+    return samples
+
+
+def _offsets(client, repeats: int = 5) -> dict:
+    forward = _forward_offsets(client, repeats)
+    reverse: dict = {}
+    try:
+        reverse = _summarize(_reverse_offsets(client, repeats))
+    except (OSError, TimeoutError, ValueError, socket.timeout) as exc:
+        reverse = {"error": f"{type(exc).__name__}: {exc}"}
+    return {
+        "receiver_minus_workstation_s": _summarize(forward),
+        "receiver_initiated_s": reverse,
+        "samples_s": [round(item, 6) for item in forward],
+        "median_s": round(statistics.median(forward), 6),
     }
 
 
@@ -100,7 +177,7 @@ def _cell(client, *, dataset, policy, port, rate, packets, output: Path, record_
     ready = f"/tmp/split_ready_{port}"
     stop = f"/tmp/split_stop_{port}"
     remote_out = f"/tmp/split_out_{port}.json"
-    client.exec_command(f"rm -f {ready} {stop} {remote_out}")
+    _exec(client, f"rm -f {ready} {stop} {remote_out}")
     args = (
         f"--port {port} --policy {policy} --ready {ready} --stop {stop} "
         f"--output {remote_out} --capacity 8"
@@ -120,7 +197,7 @@ def _cell(client, *, dataset, policy, port, rate, packets, output: Path, record_
         max_packets=packets,
     )
     sender = send_record(spec)
-    client.exec_command(f"touch {stop}")
+    _exec(client, f"touch {stop}")
     payload = None
     for _ in range(50):
         time.sleep(0.2)
@@ -175,6 +252,7 @@ def _cell(client, *, dataset, policy, port, rate, packets, output: Path, record_
         "shutdown_seqs": payload.get("shutdown_seqs") or [],
         "poll_latencies_s": payload.get("poll_latencies_s") or [],
         "receiver_host": payload.get("host"),
+        "consumer_wait": payload.get("consumer_wait"),
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result), encoding="utf-8")
@@ -190,12 +268,19 @@ def main() -> int:
     names = [name for name in DATASETS if not only or name in only]
     client = _client()
     sftp = client.open_sftp()
-    sftp.put(str(_ROOT / "experiments" / "ist" / "remote_cell.py"), "/root/stream-viz/experiments/ist/remote_cell.py")
+    for name in ("remote_cell.py", "trace.py", "session.py"):
+        sftp.put(
+            str(_ROOT / "experiments" / "ist" / name),
+            "/root/stream-viz/experiments/ist/" + name,
+        )
     sftp.close()
-    client.exec_command(
+    code, out, err = _exec(
+        client,
         "iptables -C INPUT -p udp --dport 31000:31999 -j ACCEPT 2>/dev/null || "
-        "iptables -I INPUT -p udp --dport 31000:31999 -j ACCEPT"
+        "iptables -I INPUT -p udp --dport 31000:31999 -j ACCEPT",
     )
+    if code != 0:
+        raise RuntimeError(err.strip() or out.strip() or "could not open the UDP range")
     offset_path = OUT / f"{args.phase}_clock.json"
     OUT.mkdir(parents=True, exist_ok=True)
     before = _offsets(client)
