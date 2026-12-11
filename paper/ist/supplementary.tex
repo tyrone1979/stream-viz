@@ -271,7 +271,7 @@ E4 seeded & \path{experiments/replay/oracle_seeded_report.py} & \path{measuremen
 \end{tabular}
 \end{center}
 
-The oracle implementation is \path{tests/measurement_oracle/}.
+The test oracle implementation is \path{tests/measurement_oracle/}.
 Cell medians of E1--E3 are recomputed by \path{experiments/replay/analyze.py}.
 The 30\,s medians are taken from the raw records in \path{measurements/ist/E1C_fixed_duration/raw/}.
 The E5 medians are taken from the three raw directories named above, and those of E1-R, E5-S, and E5-P from the three named with them.
@@ -598,16 +598,16 @@ Ratio & Capacity & Policy & Staleness &
 \endgroup
 
 \needspace{50\baselineskip}
-\section{Oracle assertions}
+\section{Test-oracle assertions}
 \label{sec:s-oracle}
 
 Table~\ref{tab:s-oracle} groups the 77 assertions of E4 by the constructed case that exercises them.
-An assertion compares an expected value, derived by the oracle or written from the constructed input, with the value that the pipeline produced on the same input, and passes when the two are equal.
+An assertion compares an expected value, derived by the test oracle or written from the constructed input, with the value that the pipeline produced on the same input, and passes when the two are equal.
 Every assertion passed.
 The measurement contract in the main text gives the settings of the constructed cases.
 The twelve policy checks are run once for each policy, and block and capped-growth each add one check that their own discard path was taken.
 
-\stab{The 77 oracle assertions by group.}{tab:s-oracle}
+\stab{The 77 test oracle assertions by group.}{tab:s-oracle}
 \begin{center}
 \small
 \begin{tabular}{@{}p{0.2\textwidth}r p{0.66\textwidth}@{}}
@@ -629,16 +629,16 @@ Total & 77 & All passed \\
 \end{center}
 
 \needspace{22\baselineskip}
-\section{Seeded oracle comparisons}
+\section{Seeded test-oracle comparisons}
 \label{sec:s-seeded}
 
 Table~\ref{tab:s-seeded} gives the counts of the seeded batch described in the main text.
 A generator with the seed 20261209 draws the 1000 sequences.
 A sequence has 1 to 200 packets, a capacity of 1 to 16 packets, and source timestamps 1 to 39\,ms apart.
 Its fold clock lies 1 to 499\,ms after its last packet.
-Under each policy the sequence is pushed into the production buffer with a wait budget of zero and a growth factor of 50, and the oracle predicts the same sequence.
+Under each policy the sequence is pushed into the production buffer with a wait budget of zero and a growth factor of 50, and the test oracle predicts the same sequence.
 The production buffer stores a summary of the discard ages and not each age, so the batch compares the number of discards and the greatest discard age with the buffer, and leaves the identifiers of the discarded packets to the constructed assertions.
-The planted mistakes and the second writing are compared with the oracle on the identifiers of the kept and discarded packets, on the identifiers discarded at the hard cap and on the block timeout, on the discard ages, and on the maximum occupancy.
+The planted mistakes and the second writing are compared with the test oracle on the identifiers of the kept and discarded packets, on the identifiers discarded at the hard cap and on the block timeout, on the discard ages, and on the maximum occupancy.
 The batch took the block-timeout path in 961 sequences, with 92\,220 timeouts, and the hard-cap path in 106 sequences, with 7376 hard-cap discards.
 The report is written by the runner named in Table~\ref{tab:runners}, and its counts were obtained again from the code in the repository.
 
@@ -648,19 +648,19 @@ The report is written by the runner named in Table~\ref{tab:runners}, and its co
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.36\textwidth}rr@{}}
 \toprule
-Comparison & Case & Quantities & Disagreements \\
+Comparison with the test oracle & Case & Quantities & Disagreements \\
 \midrule
-Production buffer against the oracle & drop-oldest & 6000 & 0 \\
+Production buffer & drop-oldest & 6000 & 0 \\
  & drop-newest & 6000 & 0 \\
  & block & 6000 & 0 \\
  & capped-growth & 6000 & 0 \\
 \midrule
-Rule with one planted mistake against the oracle & Drop-oldest discards the newest packet & 24\,000 & 2883 \\
+Rule with one planted mistake & Drop-oldest discards the newest packet & 24\,000 & 2883 \\
  & A full queue is treated as one packet over its limit & 24\,000 & 13\,088 \\
  & Growth factor one less than configured & 24\,000 & 560 \\
  & Fold clock 1\,s later than configured & 24\,000 & 2989 \\
 \midrule
-Second writing of the rules against the oracle & All four policies & 4000 & 0 \\
+Second writing of the rules & All four policies & 4000 & 0 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -706,7 +706,7 @@ Recording & Field & Source & Channels & Rate (Hz) & Samples per channel \\
 Record 100 & Electrocardiogram & MIT-BIH Arrhythmia Database~\cite{moody2001,goldberger2000} & 2 & 360 & 650\,000 \\
 GW150914 & Gravitational-wave strain & GWTC-1 strain release~\cite{abbott2021} & 2 & 4096 & 131\,072 \\
 CWRU bearing & Bearing vibration & Case Western Reserve University Bearing Data Center~\cite{smith2015} & 2 & 12\,000 & 120\,832 \\
-CHB-MIT EEG & Scalp electroencephalogram & CHB-MIT Scalp EEG Database~\cite{shoeb2009,goldberger2000} & 23 & 256 & 921\,600 \\
+CHB-MIT EEG & Scalp electroencephalogram & CHB-MIT Scalp EEG Database~\cite{goldberger2000} & 23 & 256 & 921\,600 \\
 Sleep-EDF & Polysomnography & Sleep-EDF Expanded~\cite{kemp2000,goldberger2000} & 3 & 100 & 7\,949\,312 \\
 IRIS ANMO & Seismometer & Global Seismograph Network, station ANMO~\cite{iu2014} & 3 & 20 & 2\,048 \\
 PAMAP2 & Hand accelerometer & PAMAP2 physical activity monitoring~\cite{reiss2012} & 3 & 100 & 374\,784 \\
@@ -1013,11 +1013,6 @@ W.~A. Smith, R.~B. Randall,
 Rolling element bearing diagnostics using the Case Western Reserve University data: A benchmark study,
 Mechanical Systems and Signal Processing 64--65 (2015) 100--131.
 \url{https://doi.org/10.1016/j.ymssp.2015.04.021}
-
-\bibitem{shoeb2009}
-A.~H. Shoeb,
-Application of machine learning to epileptic seizure detection and treatment,
-PhD thesis, Massachusetts Institute of Technology, 2009.
 
 \bibitem{kemp2000}
 B.~Kemp, A.~H. Zwinderman, B.~Tuk, H.~A.~C. Kamphuisen, J.~J.~L. Oberyé,

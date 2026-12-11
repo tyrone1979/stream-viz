@@ -2,4 +2,4 @@ A testbed compares admission policies on loss and freshness.
 Freshness is stamped when the view-state fold finishes.
 Equal discards can coexist with very different freshness.
 Ten synthetic seeds kept the same freshness order.
-A separately implemented oracle passed 77 contract checks.
+A test oracle matched the buffer on 77 checks and 24,000 seeded comparisons.
