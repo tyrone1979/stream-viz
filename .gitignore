@@ -16,7 +16,14 @@ output/
 # ...except the figures quoted in the manuscript.
 !paper/figures/*.png
 !paper/ist/figures/*.png
+!paper/jsa/figures/*.png
 !docs/*.png
+
+# Third-party publisher PDFs downloaded for reference; do not redistribute.
+paper/jsa/oa/
+
+# macOS finder metadata
+.DS_Store
 
 # ...and the two archived measurements the paper cites. Everything else under
 # output/ stays ignored; these two are the evidence, not a run directory.

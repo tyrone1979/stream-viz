@@ -740,6 +740,85 @@ def figure_capacity_ratio(root: Path, out: Path) -> Path:
     return path
 
 
+def figure_fixed_duration(root: Path, out: Path) -> Path:
+    """Distribution of post-fold staleness in the 30 s matrix (JSA manuscript).
+
+    Three panels, one per frame-FIFO capacity. At each offered-load ratio and
+    for each policy, the median (circle), the 95th percentile (square), and
+    the maximum (dash) of one run, each as the median of three executions.
+    A thin line joins the p95 values of one policy.
+
+    Source: ``measurements/ist/E1C_fixed_duration/raw/``. The archived records
+    store these three statistics of the per-fold series and not the series
+    itself.
+    """
+    import statistics
+
+    raw = root / "measurements" / "ist" / "E1C_fixed_duration" / "raw"
+    runs: dict[tuple, list] = {}
+    for path in sorted(raw.glob("*.json")):
+        with path.open(encoding="utf-8") as handle:
+            r = json.load(handle)
+        key = (r["dataset"], r["kind"], float(r["offered_load_ratio"]),
+               int(r["frame_capacity"]), r["policy"])
+        runs.setdefault(key, []).append(r)
+
+    ratios = [1.25, 1.5, 2.0]
+    capacities = [8, 16, 32]
+    offset = {"drop_oldest": -0.075, "drop_newest": -0.025,
+              "unbounded": 0.025, "block": 0.075}
+    stat_key = {"p50": "staleness_p50_ms", "p95": "staleness_p95_ms",
+                "max": "staleness_max_ms"}
+
+    def med(rs, key):
+        return statistics.median(r["latency"][key] for r in rs)
+
+    with matplotlib.rc_context({}):
+        fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.5), sharey=True)
+        for ax, capacity, letter in zip(axes, capacities, ("(a)", "(b)", "(c)")):
+            for policy in POLICIES:
+                st = STYLE[policy]
+                xs, p95s = [], []
+                for ratio in ratios:
+                    rs = runs[("mitdb", "matrix", ratio, capacity, policy)]
+                    if len(rs) != 3:
+                        raise SystemExit(f"expected three executions for {rs[0]['dataset']} "
+                                         f"ratio {ratio} capacity {capacity} {policy}")
+                    x = ratio + offset[policy]
+                    p50, p95, mx = (med(rs, stat_key[k]) for k in ("p50", "p95", "max"))
+                    ax.plot([x, x], [p50, mx], color=st["color"], lw=0.9, zorder=2)
+                    ax.plot(x, p50, marker="o", ms=3.6, color=st["color"],
+                            ls="none", zorder=3)
+                    ax.plot(x, p95, marker="s", ms=4.6, color=st["color"],
+                            ls="none", zorder=4)
+                    ax.plot(x, mx, marker="_", ms=7, mew=1.2, color=st["color"],
+                            ls="none", zorder=3)
+                    xs.append(x)
+                    p95s.append(p95)
+                ax.plot(xs, p95s, color=st["color"], lw=0.7, alpha=0.45, zorder=1,
+                        label=st["label"])
+            ax.set_yscale("log")
+            ax.set_xticks(ratios)
+            ax.set_xlim(1.1, 2.15)
+            ax.set_xlabel("Offered-load ratio")
+            ax.set_title(f"{letter} capacity {capacity}", fontsize=8.5)
+        axes[0].set_ylabel("Post-fold staleness (ms)")
+        handles, labels = axes[0].get_legend_handles_labels()
+        shapes = [("o", "median", 3.6), ("s", "p95", 4.6), ("_", "max", 7)]
+        for marker, text, size in shapes:
+            handles.append(plt.Line2D([], [], marker=marker, ls="none", color="#444444",
+                                      ms=size, mew=1.2))
+            labels.append(text)
+        fig.legend(handles, labels, loc="lower center", ncol=7, frameon=False,
+                   fontsize=6.4, columnspacing=1.0, handletextpad=0.4,
+                   bbox_to_anchor=(0.5, -0.04))
+        fig.tight_layout(rect=(0, 0.1, 1, 1))
+        path = out / "fig_fixed_duration_dist.png"
+        fig.savefig(path, dpi=300)
+        plt.close(fig)
+    return path
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default=".", type=Path,
@@ -767,6 +846,11 @@ def main() -> int:
     else:
         print("skip the dashboard plate: its two source screenshots are not under "
               "measurements/ist/gui_capture/; take them with tools/capture_gui.py")
+
+    # The Journal of Systems Architecture manuscript adds one figure.
+    jsa_out = root / "paper" / "jsa" / "figures"
+    if jsa_out.is_dir():
+        made.append(figure_fixed_duration(root, jsa_out))
 
     for path in made:
         print(f"wrote {path} ({path.stat().st_size / 1024:.0f} KiB)")
