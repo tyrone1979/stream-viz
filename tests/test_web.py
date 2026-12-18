@@ -42,6 +42,8 @@ def test_page_serves(server):
     assert status == 200
     assert "streamviz-probe" in body
     assert "/api/run" in body
+    assert 'id="host"' in body
+    assert 'id="port"' in body
 
 
 def test_state_lists_adapters_and_campaigns(server):
@@ -51,6 +53,33 @@ def test_state_lists_adapters_and_campaigns(server):
     names = {a["name"] for a in state["adapters"]}
     assert {"loopback", "kafka", "nats", "redis", "etcd"} <= names
     assert any(p["value"] == "drop_oldest" for p in state["policies"])
+    assert state["default_host"] == ""
+    assert state["hosts"] == []
+
+
+def test_state_exposes_campaign_host(tmp_path):
+    campaigns = tmp_path / "campaigns"
+    campaigns.mkdir()
+    (campaigns / "contract.json").write_text(json.dumps({
+        "name": "contract",
+        "suts": [{"name": "kafka", "label": "kafka", "address": "172.17.19.239:19092"}],
+        "matrix": {"policies": ["drop_oldest"], "capacities": [8], "rates": [200],
+                   "repeats": 1, "duration_s": 1},
+    }), encoding="utf-8")
+    httpd = web.serve(port=0, runs_dir=str(tmp_path / "runs"),
+                      campaigns_dir=str(campaigns),
+                      report_dir=str(tmp_path / "report"), quiet=True)
+    import threading
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        _, body = _get(f"http://127.0.0.1:{httpd.server_address[1]}/api/state")
+        state = json.loads(body)
+        assert state["default_host"] == "172.17.19.239"
+        assert state["campaigns"][0]["targets"][0]["address"] == "172.17.19.239:19092"
+        assert web.replace_host("172.17.19.239:19092", "10.0.0.8") == "10.0.0.8:19092"
+        assert web.replace_host("", "10.0.0.8") == ""
+    finally:
+        httpd.shutdown()
 
 
 def test_run_through_api(server):

@@ -121,8 +121,8 @@ Open `http://127.0.0.1:8765/`. The page has four tabs:
 
 | tab | what it does |
 |---|---|
-| 单次运行 | the same fields as `svprobe run`; shows the verdict, every check with its limit, and the raw record |
-| 战役 | lists `campaigns/*.json`, shows how many runs each will expand to, starts one, shows per-run progress |
+| 单次运行 | the same fields as `svprobe run`, plus the test host IP and port; shows the verdict, every check with its limit, and the raw record |
+| 战役 | lists `campaigns/*.json` with each system's address, shows how many runs each will expand to, starts one against the host IP on the page, shows per-run progress |
 | 记录 | every run record on disk, filterable; click a row for the record |
 | 报告 | tick the run directories, rebuild the report in the page, download the Markdown |
 
