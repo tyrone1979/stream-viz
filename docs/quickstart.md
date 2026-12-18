@@ -8,8 +8,11 @@ Ten minutes, one system, one FAIL that means something.
 pip install "streamviz-probe[all]"
 ```
 
-`[all]` pulls the client libraries for every bundled adapter. If you only need one
-system, install just its extra (`[kafka]`, `[nats]`, `[redis]`, `[etcd]`).
+`[all]` pulls the client libraries for every bundled adapter, plus matplotlib and
+numpy for the report. If you only need one system, install just its extra
+(`[kafka]`, `[nats]`, `[redis]`, `[etcd]`, `[amqp]`, `[mqtt]`, `[rocketmq]`).
+The RocketMQ client has no Windows wheel; on Windows install that extra only on
+Linux or macOS.
 
 ## 2. Check the tool itself
 
