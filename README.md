@@ -46,7 +46,7 @@ streamviz_probe/     the package (adapters, sink, checks, report, web UI)
 campaigns/           run matrices: contract, overload, mutation, extended*
 docs/                quickstart, architecture, checks, adapters, engine deployment
 tests/               the unit tests (no external service needed)
-scripts/             engin jobs for Spark/Flink, server-side SUT start/stop
+scripts/             the Spark/Flink engine jobs, SUT start/stop, server-side SUT start/stop
 report/              the generated report and its figures
 measurements/runs/   every record the evaluation produced, as plain JSON
 paper/probe/         the manuscript and the tables built from those records
@@ -204,7 +204,7 @@ you have caught it?" with a number rather than an opinion.
 ## What the evaluation measured
 
 Eleven system configurations, all on hardware that is not the probe's own, in six
-campaigns (358 runs, about an hour of wall clock):
+campaigns (387 runs, about an hour of wall clock):
 
 | campaign | shape | what it answers |
 |---|---|---|
