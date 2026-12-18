@@ -1,23 +1,9 @@
-# Local working material - never publish. This directory may contain raw
-# source documents and extracted drafts; keep it out of any public repository.
+# Local working material - never publish. Raw source documents and extracted
+# drafts live here.
 .workbuddy/
 
-# Downloaded third-party datasets (ODC-By 1.0 / CC BY 4.0).  Not
-# redistributed here: run tools/fetch_dataset.py to obtain byte-identical,
-# checksum-verified files and keep upstream attribution unambiguous.
-data/
-
-# Generated artefacts
-output/
-*.wav
-*.png
-*.json
-
-# ...except the figures quoted in the manuscript.
-!paper/figures/*.png
-!paper/ist/figures/*.png
-!paper/jsa/figures/*.png
-!docs/*.png
+# Local-only tooling: server credentials, downloaded jars, UI scratch runs.
+.runtime/
 
 # Third-party publisher PDFs downloaded for reference; do not redistribute.
 paper/jsa/oa/
@@ -25,14 +11,26 @@ paper/jsa/oa/
 # macOS finder metadata
 .DS_Store
 
-# ...and the two archived measurements the paper cites. Everything else under
-# output/ stays ignored; these two are the evidence, not a run directory.
-!measurements/*.json
-
 # Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
 .venv/
 venv/
 *.egg-info/
+build/
+
+# LaTeX intermediate files (the manuscript itself is tracked)
+*.aux
+*.log
+*.out
+*.spl
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# Local archives
+*.tgz

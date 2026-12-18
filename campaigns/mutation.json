@@ -1,0 +1,208 @@
+{
+  "name": "mutation",
+  "comment": "Planted faults: each mutant breaks exactly one property. Detection is a failing non-advisory check; a healthy run must stay green.",
+  "sla": {
+    "p95_staleness_ms": 50.0,
+    "p99_latency_ms": 200.0,
+    "recovery_budget_s": 2.0
+  },
+  "enforce_sla": true,
+  "runs": [
+    {
+      "sut": "loopback",
+      "address": "",
+      "label": "loopback-healthy",
+      "mutant": "",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "loopback",
+      "address": "",
+      "label": "loopback-silent_drop",
+      "mutant": "silent_drop",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "loopback",
+      "address": "",
+      "label": "loopback-duplicate",
+      "mutant": "duplicate",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "loopback",
+      "address": "",
+      "label": "loopback-reorder",
+      "mutant": "reorder",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "loopback",
+      "address": "",
+      "label": "loopback-delay",
+      "mutant": "delay",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "loopback",
+      "address": "",
+      "label": "loopback-outage",
+      "mutant": "outage",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "loopback",
+      "address": "",
+      "label": "loopback-stale_view",
+      "mutant": "stale_view",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "redis",
+      "address": "172.17.19.239:6379",
+      "label": "redis-healthy",
+      "mutant": "",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "redis",
+      "address": "172.17.19.239:6379",
+      "label": "redis-silent_drop",
+      "mutant": "silent_drop",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "redis",
+      "address": "172.17.19.239:6379",
+      "label": "redis-duplicate",
+      "mutant": "duplicate",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "redis",
+      "address": "172.17.19.239:6379",
+      "label": "redis-reorder",
+      "mutant": "reorder",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "redis",
+      "address": "172.17.19.239:6379",
+      "label": "redis-delay",
+      "mutant": "delay",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "redis",
+      "address": "172.17.19.239:6379",
+      "label": "redis-outage",
+      "mutant": "outage",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    },
+    {
+      "sut": "redis",
+      "address": "172.17.19.239:6379",
+      "label": "redis-stale_view",
+      "mutant": "stale_view",
+      "load": {
+        "duration_s": 4,
+        "rate": 200
+      },
+      "sink": {
+        "capacity": 8,
+        "policy": "drop_oldest"
+      }
+    }
+  ]
+}
