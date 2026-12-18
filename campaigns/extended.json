@@ -1,0 +1,30 @@
+{
+  "name": "extended",
+  "comment": "The contract campaign over the systems added after the first evaluation: AMQP, MQTT at two QoS levels, RocketMQ, and two stream-processing engines (Spark Structured Streaming, Flink) measured end to end through a deployed job. Same matrix as contract.json (4 policies x 2 capacities x 1 rate x 2 repeats) so the columns sit next to the original five.",
+  "sla": {"p95_staleness_ms": 50.0, "p99_latency_ms": 200.0, "recovery_budget_s": 2.0},
+  "enforce_sla": true,
+  "suts": [
+    {"name": "amqp", "label": "amqp", "address": "172.17.19.239:5672"},
+    {"name": "mqtt", "label": "mqtt-qos1", "address": "172.17.19.239:1883",
+     "options": {"qos": 1}},
+    {"name": "mqtt", "label": "mqtt-qos0", "address": "172.17.19.239:1883",
+     "options": {"qos": 0}, "expect_no_system_loss": false},
+    {"name": "rocketmq", "label": "rocketmq", "address": "172.17.19.239:9876"},
+    {"name": "flink", "label": "flink", "address": "172.17.19.239:19092",
+     "comment": "record-at-a-time engine: expected to meet the same budget a broker does, and it does.",
+     "options": {"prime_budget_s": 120}},
+    {"name": "spark", "label": "spark", "address": "172.17.19.239:19092",
+     "sla": {"p95_staleness_ms": 300.0, "p99_latency_ms": 500.0, "recovery_budget_s": 5.0},
+     "comment": "micro-batch engine: a 200 ms trigger plus the Kafka write is the latency floor, so the budgets are declared per system rather than inherited from the broker default (p95 50 / p99 200).",
+     "options": {"prime_budget_s": 120}}
+  ],
+  "matrix": {
+    "policies": ["drop_oldest", "drop_newest", "block", "unbounded"],
+    "capacities": [8, 64],
+    "rates": [200],
+    "repeats": 2,
+    "duration_s": 6,
+    "channels": 4,
+    "tick_s": 0.020
+  }
+}

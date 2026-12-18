@@ -1,34 +1,28 @@
 cff-version: 1.2.0
-message: "If you use this software or the archived measurements, please cite it as below."
-title: "StreamViz: an instrumented testbed for latency-freshness trade-offs in streaming visualisation"
+message: "If you use streamviz-probe in academic work, please cite the tool paper and the archived release."
+title: "streamviz-probe: black-box measurement of loss and view freshness in streaming systems"
 abstract: >-
-  StreamViz measures what a real-time display does when the producer outruns the
-  renderer. The display buffer's admission policy is an experimental variable
-  (drop-oldest, drop-newest, block, unbounded); discards are attributed at each
-  pipeline stage under a four-stage conservation contract; and staleness is
-  defined as the age of the newest sample in a frame at the moment the frame
-  becomes visible. The repository ships the measurement harness, two domain
-  adapters over published recordings, a one-function adapter template, a
-  downstream analysis consumer that shows what a second subscriber inherits
-  from the policy, an audit tool that re-derives every published conservation
-  identity from the archived JSON, and the archived outputs behind every
-  reported number.
+  streamviz-probe measures what a live view loses and how old it is, from outside
+  the system under test. It attaches to a running system as an ordinary client,
+  offers load at a controlled rate, consumes it back through a bounded queue with a
+  configurable admission policy and fold rate, and decides PASS or FAIL against a
+  declared contract: a conservation identity over its own counters, delivery with
+  no system loss, ordering, a p95 staleness budget for the view, a p99 delivery
+  latency budget, recovery after the load ends, view consistency and fold liveness.
+  Planted faults (silent drop, duplicate, reorder, delay, outage, stale view) let a
+  user measure what the checks detect rather than assuming it.
 type: software
-authors:
-  - family-names: Huang
-    given-names: Fujin
-    affiliation: "Dalian Scientific Test and Control Technology Institute, Dalian, China"
-  - family-names: Zhao
-    given-names: Lei
-    affiliation: "Research Institute, Dalian Neusoft University of Information, Dalian, China"
-version: 1.1.0
-date-released: "2026-11-26"
 license: MIT
-repository-code: "https://github.com/tyrone1979/stream-viz"
+version: 0.1.0
+date-released: "2026-12-18"
 keywords:
-  - real-time visualisation
-  - display buffer
-  - staleness
-  - latency measurement
-  - UDP streaming
-  - reproducible benchmark
+  - streaming systems
+  - live views
+  - freshness
+  - loss accounting
+  - black-box testing
+  - test oracle
+authors:
+  - family-names: "StreamViz authors"
+    name: "The streamviz-probe authors"
+repository-code: "https://example.org/streamviz-probe"

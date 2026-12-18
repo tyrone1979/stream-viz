@@ -1,0 +1,22 @@
+{
+  "name": "overload",
+  "comment": "Characterisation: push past the fold service rate (rho = 1, 2, 4). SLAs are reported but do not decide, because breaching them here is the expected, measurable outcome; what matters is how each policy splits the loss between the system and the sink.",
+  "sla": {"p95_staleness_ms": 50.0, "p99_latency_ms": 200.0, "recovery_budget_s": 2.0},
+  "enforce_sla": false,
+  "suts": [
+    {"name": "kafka", "label": "kafka", "address": "172.17.19.239:19092"},
+    {"name": "nats", "label": "nats-js", "address": "172.17.19.239:4222"},
+    {"name": "nats", "label": "nats-core", "address": "172.17.19.239:4222", "options": {"core": true}, "expect_no_system_loss": false},
+    {"name": "etcd", "label": "etcd", "address": "172.17.19.239:2379"},
+    {"name": "redis", "label": "redis", "address": "172.17.19.239:6379"}
+  ],
+  "matrix": {
+    "policies": ["drop_oldest", "drop_newest", "block", "unbounded"],
+    "capacities": [8],
+    "rates": [400, 800, 1600],
+    "repeats": 2,
+    "duration_s": 4,
+    "channels": 4,
+    "tick_s": 0.020
+  }
+}

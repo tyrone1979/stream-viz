@@ -1,0 +1,72 @@
+[
+  {
+    "file": "001_amqp-silent_drop_drop_oldest_c8_r200_n4s_b3_silent_drop_x0.json",
+    "sut": "amqp",
+    "policy": "drop_oldest",
+    "capacity": 8,
+    "rate": 200,
+    "repeat": 0,
+    "mutant": "silent_drop",
+    "status": "ok",
+    "verdict": "FAIL",
+    "p95_staleness_ms": 17.39,
+    "loss_rate": 0.236049,
+    "system_loss": 31
+  },
+  {
+    "file": "002_mqtt-duplicate_drop_oldest_c8_r200_n4s_b3_duplicate_x0.json",
+    "sut": "mqtt",
+    "policy": "drop_oldest",
+    "capacity": 8,
+    "rate": 200,
+    "repeat": 0,
+    "mutant": "duplicate",
+    "status": "ok",
+    "verdict": "FAIL",
+    "p95_staleness_ms": 24.61,
+    "loss_rate": 0.466325,
+    "system_loss": -15
+  },
+  {
+    "file": "003_rocketmq-delay_drop_oldest_c8_r200_n4s_b3_delay_x0.json",
+    "sut": "rocketmq",
+    "policy": "drop_oldest",
+    "capacity": 8,
+    "rate": 200,
+    "repeat": 0,
+    "mutant": "delay",
+    "status": "ok",
+    "verdict": "FAIL",
+    "p95_staleness_ms": 322.15,
+    "loss_rate": 0.228352,
+    "system_loss": 0
+  },
+  {
+    "file": "004_spark-silent_drop_drop_oldest_c8_r200_n4s_b3_silent_drop_x0.json",
+    "sut": "spark",
+    "policy": "drop_oldest",
+    "capacity": 8,
+    "rate": 200,
+    "repeat": 0,
+    "mutant": "silent_drop",
+    "status": "ok",
+    "verdict": "FAIL",
+    "p95_staleness_ms": 207.29,
+    "loss_rate": 0.780629,
+    "system_loss": 31
+  },
+  {
+    "file": "005_flink-reorder_drop_oldest_c8_r200_n4s_b3_reorder_x0.json",
+    "sut": "flink",
+    "policy": "drop_oldest",
+    "capacity": 8,
+    "rate": 200,
+    "repeat": 0,
+    "mutant": "reorder",
+    "status": "ok",
+    "verdict": "FAIL",
+    "p95_staleness_ms": 27.77,
+    "loss_rate": 0.497755,
+    "system_loss": 0
+  }
+]
