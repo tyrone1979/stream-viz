@@ -60,7 +60,7 @@ and the manuscript tables are rebuilt from it without touching a system.
 
 ```bash
 pip install streamviz-probe            # core, no third-party dependencies
-pip install "streamviz-probe[all]"     # + redis, nats-py, confluent-kafka, etcd3
+pip install "streamviz-probe[all]"     # every adapter client, plus matplotlib and numpy
 pip install "streamviz-probe[report]"  # + matplotlib, numpy, for `svprobe report`
 ```
 
@@ -166,13 +166,13 @@ gets a latency budget its trigger interval actually meets.
 svprobe serve --runs runs --campaigns campaigns --port 8765
 ```
 
-![one run from the UI](docs/ui-run.png)
+![one run from the UI](https://raw.githubusercontent.com/tyrone1979/stream-viz/main/docs/ui-run.png)
 
 Four tabs: configure a single run (the fields of `svprobe run`), pick and watch a
 campaign with per-run progress, browse and filter every record on disk, and rebuild
 the report in the page from whichever run directories you tick.
 
-![the report, rebuilt in the page](docs/ui-report.png)
+![the report, rebuilt in the page](https://raw.githubusercontent.com/tyrone1979/stream-viz/main/docs/ui-report.png)
 
 The page is `http.server` and one HTML string — standard library only, no build
 step. Runs started from it land in `runs/ui/`, so a demo never mixes with a
@@ -195,11 +195,11 @@ you have caught it?" with a number rather than an opinion.
 
 ## Documentation
 
-* [`docs/quickstart.md`](docs/quickstart.md) — from install to a first FAIL.
-* [`docs/architecture.md`](docs/architecture.md) — the run sequence and the counters.
-* [`docs/checks.md`](docs/checks.md) — every check, its threshold and its blind spots.
-* [`docs/writing-an-adapter.md`](docs/writing-an-adapter.md) — about 60 lines to add a system.
-* [`docs/deploying-the-engines.md`](docs/deploying-the-engines.md) — standing up the Spark and Flink jobs and what breaks.
+* [`docs/quickstart.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/quickstart.md) — from install to a first FAIL.
+* [`docs/architecture.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/architecture.md) — the run sequence and the counters.
+* [`docs/checks.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/checks.md) — every check, its threshold and its blind spots.
+* [`docs/writing-an-adapter.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/writing-an-adapter.md) — about 60 lines to add a system.
+* [`docs/deploying-the-engines.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/deploying-the-engines.md) — standing up the Spark and Flink jobs and what breaks.
 
 ## What the evaluation measured
 
@@ -213,13 +213,13 @@ campaigns (387 runs, about an hour of wall clock):
 | `mutation` | 19 runs | would the checks have caught a known fault? |
 | `extended*` | the same three shapes over AMQP, MQTT, RocketMQ, Spark, Flink | does the answer survive a different transport, and a different delivery model? |
 
-The report in [`report/report.md`](report/report.md) is generated from
-`measurements/runs/`; the manuscript in [`paper/probe/main.pdf`](paper/probe/main.pdf)
-uses the same records. Neither needs the systems to be up.
+The report in [`report/report.md`](https://github.com/tyrone1979/stream-viz/blob/main/report/report.md) is generated from
+`measurements/runs/`; the manuscript uses the same records. Neither needs the
+systems to be up.
 
 ## Citing
 
-See [`CITATION.cff`](CITATION.cff). Licensed under MIT.
+See [`CITATION.cff`](https://github.com/tyrone1979/stream-viz/blob/main/CITATION.cff). Licensed under MIT.
 
 ## Status
 

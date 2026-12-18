@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,13 +8,13 @@ version = "0.2.0"
 description = "Black-box probing of loss and display-freshness contracts in streaming distributed systems"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "StreamViz authors" }]
 keywords = ["software testing", "test oracle", "streaming systems", "freshness", "backpressure"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
@@ -32,18 +32,21 @@ amqp = ["pika>=1.3"]
 mqtt = ["paho-mqtt>=1.6"]
 rocketmq = ["rocketmq>=0.4.4"]
 pipeline = ["confluent-kafka>=2.3"]
-report = ["matplotlib>=3.7", "numpy>=1.24"]
+report = ["matplotlib>=3.7", "numpy>=1.25"]
+# rocketmq ships manylinux and macOS wheels only; keep [all] installable on Windows.
 all = ["redis>=5.0", "nats-py>=2.6", "confluent-kafka>=2.3", "etcd3>=0.12", "protobuf>=3.20",
-       "pika>=1.3", "paho-mqtt>=1.6", "rocketmq>=0.4.4",
-       "matplotlib>=3.7", "numpy>=1.24"]
+       "pika>=1.3", "paho-mqtt>=1.6", "rocketmq>=0.4.4; sys_platform != 'win32'",
+       "matplotlib>=3.7", "numpy>=1.25"]
 dev = ["pytest>=7.4"]
 
 [project.scripts]
 svprobe = "streamviz_probe.cli:main"
 
 [project.urls]
-Documentation = "https://github.com/streamviz/streamviz-probe#readme"
-Source = "https://github.com/streamviz/streamviz-probe"
+Homepage = "https://github.com/tyrone1979/stream-viz"
+Documentation = "https://github.com/tyrone1979/stream-viz#readme"
+Source = "https://github.com/tyrone1979/stream-viz"
+Changelog = "https://github.com/tyrone1979/stream-viz/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["streamviz_probe*"]

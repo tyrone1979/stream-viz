@@ -45,6 +45,15 @@ records in the report, 192 of them in the four-policy overload campaign).
   method, five rules, a seven-step recipe, the test triangle, a comparison table of
   every adapter and a symptom → cause table built from the defects met here.
 
+### Packaging
+
+* The source distribution now ships `docs/`, `campaigns/`, `scripts/`, `CHANGELOG.md`
+  and `CITATION.cff` with the package.
+* `[all]` stays installable on Windows: the RocketMQ client has no Windows wheel, so
+  that dependency is skipped there. `[report]` asks for `numpy>=1.25`, which current
+  matplotlib requires.
+* Project URLs point at `https://github.com/tyrone1979/stream-viz`.
+
 ## 0.1.0 — 2026-12-18
 
 First public shape of the tool. The measurement model is the part that is meant to

@@ -61,6 +61,7 @@ class RocketMqSource(Source):
         self.sent = 0
         self.send_errors = 0
         self.received = 0
+        self.decode_errors = 0
         self.consumer_error = ""
         self.last_error = ""
         self.warmup_s = -1.0
@@ -212,6 +213,7 @@ class RocketMqSource(Source):
 
     def stats(self) -> dict:
         return {"sent": self.sent, "send_errors": self.send_errors,
-                "received": self.received, "topic": self.topic, "group": self.group,
+                "received": self.received, "decode_errors": self.decode_errors,
+                "topic": self.topic, "group": self.group,
                 "oneway": self.oneway, "consumer_error": self.consumer_error,
                 "warmup_s": self.warmup_s}

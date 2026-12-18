@@ -21,7 +21,7 @@ def test_run_writes_a_record(tmp_path):
     rc = main(["run", "--sut", "loopback", "--rate", "200", "--duration", "1",
                "--json-out", str(out)])
     assert rc == 0
-    rec = json.loads(out.read_text())
+    rec = json.loads(out.read_text(encoding="utf-8"))
     assert rec["verdict"] == "PASS"
     assert rec["metrics"]["produced"] > 0
 
@@ -39,7 +39,7 @@ def test_campaign_then_report(tmp_path):
     assert main(["campaign", "--config", str(cfg), "--out", str(runs)]) == 0
     assert len(load_records(str(runs))) == 2
     assert main(["report", "--runs", str(runs), "--out", str(tmp_path / "rep")]) == 0
-    report = (tmp_path / "rep" / "report.md").read_text()
+    report = (tmp_path / "rep" / "report.md").read_text(encoding="utf-8")
     assert "loopback" in report
     assert os.path.exists(tmp_path / "rep" / "report.md")
 
@@ -55,4 +55,4 @@ def test_report_accepts_several_directories(tmp_path):
     assert main(["campaign", "--config", str(cfg), "--out", str(a)]) == 0
     assert main(["campaign", "--config", str(cfg), "--out", str(b)]) == 0
     assert main(["report", "--runs", str(a), str(b), "--out", str(tmp_path / "rep")]) == 0
-    assert "2 campaign directories" in (tmp_path / "rep" / "report.md").read_text()
+    assert "2 campaign directories" in (tmp_path / "rep" / "report.md").read_text(encoding="utf-8")

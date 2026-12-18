@@ -13,7 +13,7 @@ abstract: >-
   user measure what the checks detect rather than assuming it.
 type: software
 license: MIT
-version: 0.1.0
+version: 0.2.0
 date-released: "2026-12-18"
 keywords:
   - streaming systems
@@ -25,4 +25,4 @@ keywords:
 authors:
   - family-names: "StreamViz authors"
     name: "The streamviz-probe authors"
-repository-code: "https://example.org/streamviz-probe"
+repository-code: "https://github.com/tyrone1979/stream-viz"
