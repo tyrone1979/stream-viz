@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Contract runs: every system under the same declared contract ($\rho{=}0.5$, a view buffer of 8 or 64 samples, all four admission policies, two repetitions). A pass means every deciding check held. The two engines are measured end to end through a deployed job and carry their own latency budget (Flink the broker's 50\,ms, Spark 300\,ms for a 200\,ms micro-batch trigger).}
+\label{tab:contract}
+\begin{tabular}{lrrrrr}
+\toprule
+System & runs & pass/fail & worst p95 (ms) & worst loss & unexplained \\
+\midrule
+RabbitMQ 3.12 & 16 & 16/0 & 19.1 & 0.0 & 0 \\
+etcd 3.4 & 16 & 16/0 & 20.8 & 1.2 & 0 \\
+Flink 1.20 & 16 & 16/0 & 21.0 & 0.0 & 0 \\
+Kafka 3.7 & 16 & 16/0 & 21.7 & 0.0 & 0 \\
+MQTT QoS 0 & 16 & 16/0 & 18.7 & 0.0 & 0 \\
+MQTT QoS 1 & 16 & 16/0 & 39.2 & 4.8 & 0 \\
+NATS core & 16 & 16/0 & 18.2 & 0.0 & 0 \\
+NATS JetStream & 16 & 16/0 & 19.0 & 0.0 & 0 \\
+Redis 7 & 16 & 16/0 & 19.5 & 0.0 & 0 \\
+RocketMQ 5.5 & 16 & 16/0 & 21.1 & 0.0 & 0 \\
+Spark 3.5 & 16 & 16/0 & 224.8 & 73.0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

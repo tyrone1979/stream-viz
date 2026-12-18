@@ -1,0 +1,582 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{xspace}
+
+\newcommand{\tool}{\textsf{svprobe}\xspace}
+\newcommand{\pkg}{\textsf{streamviz-probe}\xspace}
+
+\journal{Journal of Systems and Software --- Tools Track}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{\pkg: black-box measurement of loss and view freshness in streaming systems}
+
+\author{The StreamViz authors}
+\address{}
+
+\begin{abstract}
+When a live view --- a dashboard, a monitoring wall, an operator console --- cannot
+keep up with its source, two different failures appear at once: samples are lost,
+and the samples that survive are displayed late. A discard counter reports the first
+and is silent about the second, and neither can be attributed to the system or to
+the consumer without instrumenting both. We present \pkg, a black-box probe that
+attaches to a running streaming system as an ordinary client, offers load at a
+controlled rate, consumes it back through a bounded queue with a configurable
+admission policy and fold rate, and decides PASS or FAIL against a contract the user
+declares. Its measurement rests on a conservation identity over its own counters,
+which separates frames discarded by the consumer from frames the system never
+delivered, and on a per-fold staleness definition that is the age of the newest
+sample on screen when the screen was redrawn. We evaluate the tool on eleven widely
+deployed configurations --- Apache Kafka, NATS (JetStream and core), etcd, Redis Streams,
+RabbitMQ, MQTT at two quality-of-service levels, RocketMQ, and the Spark and Flink
+stream-processing engines ---
+under a contract campaign, an overload campaign and a mutation campaign with six
+planted faults. The mutation campaign measures what the checks detect rather than
+asserting it, and the same records regenerate every table and figure in this paper.
+\end{abstract}
+
+\begin{keyword}
+streaming systems \sep live views \sep data loss \sep freshness \sep
+black-box testing \sep test oracles \sep mutation testing
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Motivation}
+
+A dashboard that shows a live signal is a queueing system with a display attached.
+The producer sets the arrival rate; the consumer's fold loop sets the service rate;
+between them sits a buffer whose admission policy decides what happens when the two
+disagree. Every policy trades one visible failure for another. Discarding the oldest
+sample keeps the display current and loses data. Blocking the producer loses nothing
+and lets the display age. Which trade is acceptable depends on what the display is
+for, and the decision needs numbers for both sides at once.
+
+Those numbers are awkward to obtain. Instrumenting the consumer measures the
+consumer, not the path; instrumenting the system measures the system, not what a
+particular client with a particular buffer actually showed. The quantity that
+matters --- the age of what is on screen, and how many produced samples never got
+there --- is end-to-end, and it belongs to a deployment rather than to a unit test.
+
+This paper describes a tool that measures exactly that from outside. The tool is
+deliberately not a framework and not a library: it is a client, so it can be pointed
+at a system that is already running, in a language and a build the system knows
+nothing about, without a code change on either side.
+
+\paragraph{What the tool is not} It does not measure the system's throughput in
+isolation, it does not certify a product, and it does not see semantic corruption of
+payloads. It measures one path, from one producer to one view, under a contract the
+user states, and it reports the split of any loss between the two halves of that
+path. Section~\ref{sec:limits} is explicit about the consequences.
+
+\section{Related work}
+
+\paragraph{Benchmarks and load generators} Key-value and cloud benchmarks
+\cite{cooper2010ycsb} and streaming benchmarks for dataflow engines
+\cite{chintapalli2016benchmarking,hesse2020theodolite} measure throughput and latency
+of the system as a whole, usually with the client inside the measurement loop.
+\pkg borrows their discipline --- a fixed run sequence, recorded parameters,
+repeated runs --- and inverts the object of study: the system is a black box and the
+consumer, including its buffer, is the part under configuration.
+
+\paragraph{Latency and its tail} End-to-end latency in a serving path is dominated
+by its tail \cite{dean2013tail}, and measuring tails requires care about how load is
+offered: open-loop and closed-loop generators answer different questions
+\cite{schroeder2006open}. \pkg offers load open-loop, from a rate schedule
+integrated over time, so that a slow consumer does not silently reduce the offered
+rate and flatter itself.
+
+\paragraph{Measurement bias} Performance numbers are easy to produce and hard to
+trust \cite{mytkowicz2009producing,georges2007statistically}. Two habits follow from
+that literature and are built into the tool: the accounting is checked by an identity
+on every run, and a set of planted faults is run alongside the healthy configurations
+so that a green result means something.
+
+\paragraph{Test oracles and mutation} Deciding whether a run is correct needs an
+oracle \cite{barr2015oracle}. \pkg's oracles are inequalities over measured
+quantities --- a p95 age below a budget, zero unexplained frames --- and their
+detection power is measured the way mutation testing measures a test suite
+\cite{jia2011mutation}: by planting one fault at a time on top of a real system and
+counting how often a check fires.
+
+\paragraph{The systems used} Apache Kafka \cite{kreps2011kafka}, NATS
+\cite{natsdocs}, etcd \cite{etcddocs} (Raft \cite{ongaro2014raft}), Redis Streams
+\cite{redisdocs}, RabbitMQ (AMQP 0-9-1), MQTT, Apache RocketMQ \cite{rocketmqdocs}
+and the two stream-processing engines Spark Structured Streaming \cite{sparkdocs}
+and Flink \cite{flinkdocs} are used as test subjects because they are widely
+deployed and because they differ in the property that matters here: what they
+promise when a consumer falls behind. The last two differ in a second way that turns
+out to matter for the tool: they do not move bytes, they transform them, and they do
+it on a schedule the operator, not the producer, chooses.
+
+\section{The measurement model}
+\label{sec:model}
+
+\subsection{One run}
+
+A run has a fixed shape, so that a number in a record always comes from the same
+sequence of operations:
+
+\begin{enumerate}
+\item \textbf{open} the path: connect, create a per-run namespace, and wait until
+the consumer holds a partition \emph{and} can resolve its offsets. Waiting is not
+politeness: a consumer that joins during the load charges the join to the first
+frame and turns a healthy system into a latency failure.
+\item \textbf{start} the sink: one thread, one tick of $T$ seconds, at most $C$
+samples folded per tick. $C/T$ is the fold service rate.
+\item \textbf{offer load} open-loop for the main duration, then a short tail at a
+low rate. A live source does not stop dead, and the tail is what lets a recovery
+check observe the view coming back.
+\item \textbf{settle}: wait until every produced frame has reached the sink. A frame
+still inside the transport at the end of the load is not a loss, it is a delivery
+not yet observed.
+\item \textbf{close} the path, then \textbf{stop} the sink; samples still queued are
+counted as discarded at shutdown, never dropped silently.
+\item \textbf{evaluate} the checks and write one JSON record.
+\end{enumerate}
+
+\subsection{Accounting}
+
+Frames pass three stages, and the counters name each of them:
+
+\begin{equation}
+\text{produced} = \text{folded} + \text{sink\_loss} + \text{system\_loss} + \text{malformed}
+\label{eq:conservation}
+\end{equation}
+
+where $\text{sink\_loss}$ sums every way the sink discards a frame (refused,
+evicted, block timeout, shutdown) and $\text{system\_loss}$ is what the system never
+handed over. Three stages rather than two are necessary: a frame can be admitted and
+then evicted before the fold loop touches it, and with two counters that eviction
+would be counted twice, so a healthy run would fail its own identity.
+
+Equation~\ref{eq:conservation} is checked on every run and is reported first. It is
+a statement about the measurement, not about the system: when it fails, no other
+number in the record is interpreted.
+
+\subsection{Staleness}
+
+Staleness is defined per non-empty fold:
+\begin{equation}
+\text{staleness} = t_{\text{fold end}} - \max_{s \in \text{fold}} t_{\text{produce}}(s)
+\end{equation}
+the age of the \emph{newest} sample on screen at the moment the screen was redrawn.
+A fold that moves one old and nine fresh samples is fresh; a fold that moves nothing
+is not measured, because there is no view update that could be stale.
+
+This definition is what makes the two failure modes separable in one run. Under
+drop-oldest the view stays young and data is lost; under block the data is kept and
+the view ages. A single discard counter sees the first and is blind to the second.
+
+\subsection{The contract, and when a check abstains}
+
+Eight checks: one identity (Eq.~\ref{eq:conservation}), four assertions about the
+declared contract --- no unexplained frames, no reordering or duplication, p95
+staleness within budget, p99 delivery latency within budget --- and three about
+liveness and consistency --- recovery after the load ends, the view holding the
+newest sample it has folded, and the fold loop still ticking.
+
+Two of them abstain under conditions the tool can recognise, and the abstention is
+recorded rather than hidden:
+
+\begin{itemize}
+\item \emph{Delivery is not promised.} Core NATS is at-most-once. Asserting
+no-loss there would produce a confident and meaningless failure, so the check is
+advisory for that system by declaration in the campaign file.
+\item \emph{The probe ran out of patience.} If the settle window expires while
+frames are still arriving, the run cannot say whether the remainder was lost or
+merely late. The check becomes advisory and says so. A probe that reports its own
+impatience as the system's fault is worse than no probe.
+\end{itemize}
+
+\subsection{Planted faults}
+
+Six mutants break one property each, on top of a real adapter or the sink itself:
+silent drop, duplicate, reorder, delay, outage, and a view that keeps redrawing the
+oldest sample of its window. Everything else --- transport, serialisation, timing ---
+stays identical to a healthy run, so a check that fires can only be explained by the
+planted fault. Detection is reported as a rate, and specificity as the share of
+unmutated runs that stay green.
+
+\section{Implementation}
+\label{sec:impl}
+
+\pkg\ is a Python package with no required third-party dependency: the in-process
+adapter and all checks run on the standard library, and each system adapter pulls in
+its own client through an extra. The command line offers six verbs --- \texttt{run},
+\texttt{campaign}, \texttt{report}, \texttt{list}, \texttt{selfcheck},
+\texttt{serve} --- and the exit code follows the verdict, so it drops into CI
+unchanged. \texttt{serve} is the same surface for a person: a page on
+\texttt{localhost} where a run is configured with the same fields as the verb, a
+campaign is started and watched, records are filtered, and the report is rebuilt
+from whichever run directories are ticked. It is \texttt{http.server} and one HTML
+string, so the interface costs no dependency, and it binds the loopback address
+because anyone who can reach it can start load against any host the probe can
+reach.
+
+An adapter implements five methods (\texttt{open}, \texttt{publish},
+\texttt{start\_consume}, \texttt{flush}, \texttt{close}) and optional counters; the
+wire format, the timestamping, the accounting and the checks live above it, which is
+what makes numbers from different systems comparable. Two rules in the adapter
+interface exist because they were learned the hard way: every run gets its own
+namespace (a shared topic replays history into the new consumer group, and the
+symptom is a run that offers 20 frames and receives 2{,}418), and consumer state is
+never read from a thread other than the one polling (several clients deadlock, and a
+deadlock in a measurement tool looks exactly like a system that stopped delivering).
+A third rule was added when the engine adapters arrived: the frame \texttt{open()}
+pushes to prove the path works travels on a channel the sink ignores, because a sink
+that is at-least-once can deliver that frame twice and a probe that counted it would
+report a duplicate the system never made.
+
+Campaigns are JSON matrices of runs. Records are plain JSON, one per run; the report
+and every table in this paper are regenerated from them without re-running anything.
+
+\section{Evaluation}
+\label{sec:eval}
+
+\paragraph{Testbed} Two hosts, each 4 vCPU and 15\,GB: one runs the systems under
+test (a three-broker Kafka 3.7 cluster in KRaft mode, a three-node NATS 2.10 cluster
+with JetStream, a three-node etcd 3.4 cluster, a single-instance Redis 7, RabbitMQ
+3.12, mosquitto 2.0 as the MQTT broker, and a RocketMQ 5.5 name server with one
+broker), the other runs the probe together with the two engine jobs, which read
+their input topic from the first host and write their output topic back to it. Loads
+are offered across the network, not in loopback.
+
+\paragraph{Campaigns} Three shapes, each run over two sets of systems. The
+\emph{contract} campaign holds every system to the same contract at $\rho = 0.5$
+(offered load at half the fold service rate), with buffers of 8 and 64 samples and all
+four policies, twice: 176 runs over eleven system configurations, eight deciding
+checks each. The \emph{overload} campaign raises the offered rate to $\rho = 1, 2, 4$
+with the latency checks advisory, because breaching them there is the expected
+outcome; what is measured is where the loss lands (192 runs, all four policies at a
+buffer of 8). The \emph{mutation}
+campaign plants each fault on top of a real base and is scored for detection and
+specificity (19 runs).
+
+\paragraph{RQ1: agreement with the systems' own promises}
+Table~\ref{tab:contract} reports the contract campaign: 176 runs, eleven
+configurations, two buffer sizes, four admission policies, two repetitions, every
+check deciding. All 176 pass. The worst staleness among the record-at-a-time systems
+is 39.2\,ms against a 50\,ms budget; the worst loss is 4.8\,\% (MQTT at QoS 1, all of
+it discarded by the view buffer and none of it missing from the transport); no run
+loses a frame the system accepted; ordering holds everywhere; and the accounting
+identity closes in every run. Ten of the eleven configurations are therefore
+indistinguishable on this contract, which is the intended result: at half the service
+rate the interesting differences have not started yet.
+
+The eleventh is the exception that justifies measuring rather than assuming. Spark
+Structured Streaming passes all sixteen of its contract runs, but it needs a
+different budget to do so (p95 300\,ms rather than 50\,ms: the run's floor is the
+200\,ms micro-batch trigger, not the transport) and, with a buffer of eight samples
+under the two discarding policies, it discards 73\,\% of what it is offered while
+every broker discards none. Both facts are properties of the engine: deliveries arrive
+in batches of hundreds of records every 200\,ms, so a buffer of eight overflows three
+times in the time a broker would have handed over eight records one at a time. With
+the capped policy the same engine discards nothing. A tool that reported only the
+latency would have called this engine healthy at a rate where its view actually
+reaches the operator with one frame in four.
+
+One earlier version of the Kafka adapter failed 7 of its 16 contract runs. The
+failures were not in the system (Section~\ref{sec:limits}); they were the probe's own
+start-up, and they are the reason the adapter now primes the path before the load
+starts.
+
+\input{tables/contract.tex}
+
+\paragraph{When the identity cannot be closed} Five overload runs end with frames
+still in flight when the settle budget expires: two Kafka runs and three of the added
+systems (MQTT at both QoS levels, RocketMQ), all with the blocking policy at four
+times the service rate, between 830 and 3\,221 frames outstanding. The identity cannot
+be closed there, and the run says so: the frames are counted as unretrieved,
+\texttt{no\_system\_loss} becomes advisory instead of deciding, and the run is not
+reported as a system fault. A tool without that distinction would have counted
+13\,\% loss against a system that had simply not finished delivering.
+
+\paragraph{RQ2: where the frames go when the consumer falls behind}
+Table~\ref{tab:policy-loss} and Table~\ref{tab:policy-stale} put the four policies
+side by side at $\rho=1$ over all eleven configurations. At exactly the service rate
+the choice of policy is almost invisible in the loss column: only seven of the eleven
+discard anything under the two discarding policies, and the two that hold or block
+discard nothing anywhere. What the systems discard differs by an order of magnitude,
+and the differences are properties of the deployment, not of the tool: etcd 6\,\%,
+Kafka 4\,\%, RocketMQ and Flink 3\,\%, MQTT at QoS~0 2\,\%, and two outliers --- MQTT
+at QoS~1 at 51\,\% and Spark at 87\,\%. Both outliers are explained by a limit
+downstream of the fold loop: the broker's in-flight window caps a QoS~1 client at 20
+messages by default, and Spark delivers in micro-batches, so a fold loop that ticks
+every 20\,ms sees a burst and then nothing. The staleness column is where the policies
+separate, and not in the direction a single deployment would predict: on etcd the
+blocking policy is the most expensive one, 160\,ms against 15\,ms for drop-oldest,
+because blocking the watch consumer stops etcd pushing and the whole stream shifts
+behind the fold loop; MQTT at QoS~1 shows the same pattern from the opposite side (75
+against 22\,ms), for the same reason --- a stalled consumer with a full window stops
+the broker; on the other systems the same policy costs a few milliseconds more than
+the discarding ones, because at exactly the service rate nothing has to be held for
+long. The trade between completeness and freshness is real, its size is
+system-specific, and this is the measurement a per-deployment probe exists to make.
+
+Table~\ref{tab:rates} follows drop-oldest past the service rate for all eleven
+configurations, where the loss becomes the whole story. On the ten record-at-a-time
+systems the answer is almost aggressively uniform: 49--50\,\% at twice the fold rate
+and 74--75\,\% at four times, within a point of the $1-\mu/\lambda$ that a buffer of
+eight samples with a fixed fold interval predicts, whatever the broker or engine
+behind it. Staleness does not grow with the offered rate in that regime, because the
+buffer discards rather than queues; a monitor watching staleness alone would report a
+healthy view while three quarters of the frames were being dropped. Three systems
+leave the line, each for a reason the tool can name:
+
+\begin{itemize}
+\item MQTT at QoS~1 loses 52\,\% already at $\rho=1$, because the broker's in-flight
+window (20 messages by default) limits each client, so the publisher queues and the
+excess is dropped upstream of the fold loop --- a limit of the broker's configuration,
+recorded with the numbers.
+\item etcd's publisher cannot reach the nominal rate: one Raft round trip per frame
+caps it at roughly 500 samples/s, so its last two cells are at 1.4 and 1.2 times the
+service rate rather than 2 and 4, and the run prints the achieved rate next to the
+nominal one instead of labelling a column the publisher never reached.
+\item Spark sits an order of magnitude above the others in both columns: at every
+rate its view is 200--233\,ms old and it discards 71--96\,\% of the frames, because
+the micro-batch pattern that made its contract runs bursty is now the dominant term.
+The engine's own throughput is not the problem; the shape of its delivery is.
+\end{itemize}
+
+Four runs in this campaign fail a deciding check, and each failure is a distinct
+thing that a single-number report would have merged:
+
+\begin{itemize}
+\item One RocketMQ run loses exactly one frame at four times the rate. Its adapter
+publishes with \texttt{send\_oneway}, the only fire-and-forget call the binding
+offers, so a frame the broker refuses under pressure is lost without a return code
+--- at-most-once publish semantics, visible as a single frame in 9{,}639. An earlier
+repetition of the same configuration delivered three duplicate frames instead, which is
+the same adapter's at-least-once counterpart: the run names the property it broke
+rather than reporting a loss percentage.
+\item Three runs cannot close the conservation identity because their consumer was
+still being served when the settle budget expired: MQTT at both QoS levels and
+RocketMQ, all with the blocking policy at four times the service rate, 1{,}229,
+1{,}230 and 3{,}222 frames outstanding. The frames are counted as unretrieved,
+\texttt{no\_system\_loss} becomes advisory instead of deciding, and the run is not
+reported as a system fault.
+\end{itemize}
+
+\input{tables/policy.tex}
+\input{tables/rates.tex}
+
+\paragraph{RQ3: whether the checks would have caught it}
+Table~\ref{tab:detection} is the answer the tool gives about itself. All seventeen
+mutant runs are caught, each by the check that owns the property: silently dropped
+frames trip \texttt{no\_system\_loss}, duplicated and out-of-order frames trip
+\texttt{ordering}, a delay trips \texttt{freshness\_sla}, \texttt{latency\_sla} and
+\texttt{recovery}, and a view that lags its queue by four folds trips
+\texttt{view\_consistency}. The same six faults are caught on the in-process base, on
+Redis and --- one fault each --- on all five adapters added later (AMQP, MQTT,
+RocketMQ, Spark, Flink), so detection does not depend on the transport being real or on
+which protocol the adapter speaks.
+
+Specificity is the other half: 366 of the 370 unmutated runs raised no deciding alarm,
+and the four that did are the overload runs described above --- three where the settle
+budget expired and conservation could not close, and one single-frame loss on RocketMQ's
+one-way publish path. None of them is a
+probe artefact: each is a property of the system at four times the service rate, and
+each names the property rather than a score.
+
+The interesting entries are the ones where more than one check fires. A delay ages
+the view, delays delivery and pushes recovery past its budget; a reorder leaves
+frames out of sequence and also reports 371\,ms p99 latency, because the mutant holds
+a window before releasing it; the same reorder on top of Flink trips
+\texttt{ordering} and \texttt{latency\_sla} at once. A report that said only
+``detected'' would hide which property actually failed, and the operator's next
+action differs in each case.
+
+\input{tables/detection.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../../report/figures/staleness_vs_rate.png}
+\caption{p95 staleness of the folded view against the offered rate, one panel per
+system and one line per admission policy. The fold service rate is 400 samples/s;
+the vertical axis is logarithmic because the policies differ by orders of magnitude
+once the load passes it.}
+\label{fig:stale}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{../../report/figures/loss_split.png}
+\caption{Where the frames went at the heaviest rate each system reached, taken from the
+worst run whose accounting closed. The bar is split into frames the consumer's buffer
+discarded and frames the system never delivered; the second share is empty on every
+system, so at these rates the loss belongs to the consumer, and a report that showed a
+single loss number would have blamed the wrong half of the path.}
+\label{fig:loss}
+\end{figure}
+
+\paragraph{Cost} A run costs one main duration plus a tail and a settle window ---
+seven to fourteen seconds here, of which seven are the contract duration --- and the
+probe host is idle between runs. The 387 runs behind this paper took 60 minutes of
+wall time on two commodity hosts, and the record set is 23\,MB of JSON, which matters
+for a tool meant to be pointed at a deployment rather than at a paper. The two engine
+adapters add one off-budget cost: their jobs are deployed once and stay up, so the
+first micro-batch after a cold job start is paid in \texttt{warmup\_s} (0.6\,s for
+Spark, 1.0\,s for Flink here) rather than in the first frames of the run.
+
+\section{Threats to validity}
+\label{sec:limits}
+
+\paragraph{Construct} The tool measures what one client received. A system that
+serves one client well and another badly will look healthy here; the unit of
+measurement is the path, and the report says so.
+
+\paragraph{Internal} The probe's own host is part of the path: a saturated probe
+host would look like a slow system. The generator is open-loop and time-integrated,
+and the offered rate achieved is recorded per run so that a flattered run is
+visible. The two engine jobs run on the probe host for want of a third machine, so
+their CPU shares a host with the generator; that arrangement can only make the
+engines look slower than they are, never faster, and the generator is idle during the
+fold. Nine systems, one version each, two hosts: the numbers characterise
+configurations, not vendors.
+
+\paragraph{Instrumentation} An early version of the Kafka adapter reported a p99
+delivery latency of 0.7--0.8\,s in about one run in three, with a median of 3\,ms.
+The slow frames were always the first 200--250 of the run and arrived in a burst, so
+the spike was the client library still in its metadata back-off when the load
+started, not the broker. The adapter now pushes one throwaway frame through the
+producer and consumes it before the sink exists; the same six runs then report a p99
+between 3.5 and 4.0\,ms with no frame above 150\,ms. The warm-up round trip is
+recorded as \texttt{warmup\_s} and excluded from the accounting, and the episode is
+the reason the adapter contract asks for a primed path rather than a connected one:
+a probe that measures start-up as if it were the system will find faults that are
+its own.
+
+\paragraph{External} The eleven configurations were chosen to differ in what they promise
+when a consumer falls behind, not to be a representative sample of streaming
+software. The adapter interface is the generalisation claim, and it is testable:
+adding a system is about sixty lines, which is what the five adapters added after the
+first evaluation took. Two of them (AMQP, MQTT) were written from their documentation
+and passed their first live run after one defect each; RocketMQ cost four defects,
+all in the binding rather than in the model, and two of them --- a message body treated
+as a C string, and a first send on a route that does not exist yet --- could only be
+found by running it. The engine adapters needed no change to the probe at all, only to
+their own deployment, but they did force one change above the adapter line: a sink that
+is at-least-once can deliver the frame \texttt{open()} uses to prove the path twice,
+and the contract now requires that frame to travel on a channel the sink ignores.
+
+\paragraph{Detection is measured against six faults} Mutation detection is only as
+good as the mutant set; a fault outside it may be invisible. The list is published
+with the code so that it can be extended and the claim re-measured.
+
+\section{Availability and reproducibility}
+
+The package, the ten adapters, the six mutants, the six campaign files, the 29 unit
+tests and the scripts that build every table and figure from the records are available
+under the MIT licence, together with the two engine jobs and the two adaptation guides
+(one for writing an adapter, one for deploying the engines). A single command re-runs
+the evaluation, and a single command rebuilds the report from records without touching
+the systems.
+
+\section*{Acknowledgements}
+
+% left for the authors
+
+\bibliographystyle{elsarticle-num}
+
+\begin{thebibliography}{99}
+
+\bibitem{cooper2010ycsb}
+B.~F. Cooper, A.~Silberstein, E.~Tam, R.~Ramakrishnan, R.~Sears,
+Benchmarking cloud serving systems with {YCSB},
+in: Proceedings of the 1st ACM Symposium on Cloud Computing (SoCC), 2010.
+
+\bibitem{chintapalli2016benchmarking}
+S.~Chintapalli, D.~Dagit, B.~Evans, R.~Farivar, T.~Graves, M.~Holderbaugh,
+Z.~Liu, K.~Nusbaum, K.~Patil, B.~J. Peng, P.~Poulos,
+Benchmarking streaming computation engines: {Storm}, {Flink} and {Spark} streaming,
+in: IEEE International Parallel and Distributed Processing Symposium Workshops
+(IPDPSW), 2016.
+
+\bibitem{hesse2020theodolite}
+G.~Hesse, C.~Matthies, M.~Uflacker,
+How fast can you react? {Theodolite}: scalability benchmarking of distributed stream
+processing engines in microservice architectures,
+in: IEEE International Conference on Big Data, 2020.
+
+\bibitem{dean2013tail}
+J.~Dean, L.~A. Barroso, The tail at scale,
+Communications of the ACM 56~(2) (2013) 74--80.
+
+\bibitem{schroeder2006open}
+B.~Schroeder, A.~Wierman, M.~Harchol-Balter, Open versus closed: a cautionary tale,
+in: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and
+Implementation (NSDI), 2006.
+
+\bibitem{mytkowicz2009producing}
+T.~Mytkowicz, A.~Diwan, M.~Hauswirth, P.~F. Sweeney,
+Producing wrong data without doing anything obviously wrong!,
+in: Proceedings of the 14th International Conference on Architectural Support for
+Programming Languages and Operating Systems (ASPLOS), 2009.
+
+\bibitem{georges2007statistically}
+A.~Georges, D.~Buytaert, L.~Eeckhout,
+Statistically rigorous {Java} performance evaluation,
+in: Proceedings of the 22nd ACM SIGPLAN Conference on Object-Oriented Programming
+Systems and Applications (OOPSLA), 2007.
+
+\bibitem{barr2015oracle}
+E.~T. Barr, M.~Harman, P.~McMinn, M.~Shahbaz, S.~Yoo,
+The oracle problem in software testing: a survey,
+IEEE Transactions on Software Engineering 41~(5) (2015) 507--525.
+
+\bibitem{jia2011mutation}
+Y.~Jia, M.~Harman,
+An analysis and survey of the development of mutation testing,
+IEEE Transactions on Software Engineering 37~(5) (2011) 649--678.
+
+\bibitem{kreps2011kafka}
+J.~Kreps, N.~Narkhede, J.~Rao,
+{Kafka}: a distributed messaging system for log processing,
+in: Proceedings of the NetDB Workshop, 2011.
+
+\bibitem{ongaro2014raft}
+D.~Ongaro, J.~Ousterhout,
+In search of an understandable consensus algorithm,
+in: Proceedings of the USENIX Annual Technical Conference (ATC), 2014.
+
+\bibitem{natsdocs}
+{NATS} documentation, \url{https://docs.nats.io/}, accessed 2026-12.
+
+\bibitem{etcddocs}
+{etcd} documentation, \url{https://etcd.io/docs/}, accessed 2026-12.
+
+\bibitem{redisdocs}
+{Redis} streams documentation, \url{https://redis.io/docs/latest/develop/data-types/streams/},
+accessed 2026-12.
+
+\bibitem{kafkadocs}
+{Apache Kafka} documentation, \url{https://kafka.apache.org/documentation/},
+accessed 2026-12.
+
+\bibitem{rocketmqdocs}
+{Apache RocketMQ} documentation, \url{https://rocketmq.apache.org/docs/},
+accessed 2026-12.
+
+\bibitem{sparkdocs}
+{Apache Spark} structured streaming programming guide,
+\url{https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html},
+accessed 2026-12.
+
+\bibitem{flinkdocs}
+{Apache Flink} documentation, \url{https://nightlies.apache.org/flink/},
+accessed 2026-12.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,47 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Where the frames go when the offered load equals the fold service rate ($\rho{=}1$, 400 samples/s, buffer of 8). Each cell is percentage of offered frames discarded by the sink / percentage never delivered by the system.}
+\label{tab:policy-loss}
+\begin{tabular}{lrrrr}
+\toprule
+System & drop-oldest & drop-newest & block & capped \\
+\midrule
+RabbitMQ 3.12 & 0/0 & 0/0 & 0/0 & 0/0 \\
+etcd 3.4 & 6/0 & 6/0 & 0/0 & 0/0 \\
+Flink 1.20 & 3/0 & 3/0 & 0/0 & 0/0 \\
+Kafka 3.7 & 4/0 & 3/0 & 0/0 & 0/0 \\
+MQTT QoS 0 & 2/0 & 2/0 & 0/0 & 0/0 \\
+MQTT QoS 1 & 51/0 & 52/0 & 0/0 & 0/0 \\
+NATS core & 0/0 & 0/0 & 0/0 & 0/0 \\
+NATS JetStream & 0/0 & 0/0 & 0/0 & 0/0 \\
+Redis 7 & 0/0 & 0/0 & 0/0 & 0/0 \\
+RocketMQ 5.5 & 3/0 & 3/0 & 0/0 & 0/0 \\
+Spark 3.5 & 87/0 & 83/0 & 0/0 & 0/0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{p95 staleness of the folded view at $\rho{=}1$ (400 samples/s, buffer of 8), in milliseconds. At exactly the service rate the blocking policy still keeps the view young on most systems; past it they age without bound (Fig.~\ref{fig:stale}).}
+\label{tab:policy-stale}
+\begin{tabular}{lrrrr}
+\toprule
+System & drop-oldest & drop-newest & block & capped \\
+\midrule
+RabbitMQ 3.12 & 12 & 18 & 16 & 18 \\
+etcd 3.4 & 15 & 19 & 160 & 180 \\
+Flink 1.20 & 15 & 19 & 19 & 22 \\
+Kafka 3.7 & 19 & 18 & 21 & 18 \\
+MQTT QoS 0 & 12 & 19 & 12 & 18 \\
+MQTT QoS 1 & 22 & 59 & 75 & 80 \\
+NATS core & 16 & 13 & 15 & 15 \\
+NATS JetStream & 18 & 12 & 18 & 13 \\
+Redis 7 & 16 & 16 & 16 & 17 \\
+RocketMQ 5.5 & 14 & 20 & 16 & 14 \\
+Spark 3.5 & 214 & 242 & 245 & 227 \\
+\bottomrule
+\end{tabular}
+\end{table}

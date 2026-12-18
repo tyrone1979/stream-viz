@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Planted faults and the checks that caught them. A run counts as detected when at least one deciding check fails; the last column counts firing occurrences over the runs of that fault.}
+\label{tab:detection}
+\begin{tabular}{lrrl}
+\toprule
+Planted fault & runs & detected & checks that fired (count) \\
+\midrule
+amqp-silent\_drop & 1 & 1/1 & no\_system\_loss (1) \\
+flink-reorder & 1 & 1/1 & latency\_sla (1), ordering (1) \\
+loopback-delay & 1 & 1/1 & freshness\_sla (1), latency\_sla (1), recovery (1) \\
+loopback-duplicate & 1 & 1/1 & ordering (1) \\
+loopback-outage & 1 & 1/1 & no\_system\_loss (1) \\
+loopback-reorder & 1 & 1/1 & latency\_sla (1), ordering (1) \\
+loopback-silent\_drop & 1 & 1/1 & no\_system\_loss (1) \\
+loopback-stale\_view & 1 & 1/1 & view\_consistency (1) \\
+mqtt-duplicate & 1 & 1/1 & ordering (1) \\
+redis-delay & 1 & 1/1 & freshness\_sla (1), latency\_sla (1), recovery (1) \\
+redis-duplicate & 1 & 1/1 & ordering (1) \\
+redis-outage & 1 & 1/1 & no\_system\_loss (1) \\
+redis-reorder & 1 & 1/1 & latency\_sla (1), ordering (1) \\
+redis-silent\_drop & 1 & 1/1 & no\_system\_loss (1) \\
+redis-stale\_view & 1 & 1/1 & view\_consistency (1) \\
+rocketmq-delay & 1 & 1/1 & freshness\_sla (1), latency\_sla (1), recovery (1) \\
+spark-silent\_drop & 1 & 1/1 & no\_system\_loss (1) \\
+\midrule
+\multicolumn{4}{l}{Specificity: 366 of 370 unmutated runs stayed green (1.1\% false alarms).} \\
+\bottomrule
+\end{tabular}
+\end{table}
