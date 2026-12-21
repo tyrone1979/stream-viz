@@ -4941,6 +4941,14 @@
    "advisory": false
   },
   {
+   "name": "view_freeze",
+   "passed": false,
+   "value": 3.14,
+   "limit": 1.0,
+   "detail": "longest interval of the load window without a view update (s)",
+   "advisory": false
+  },
+  {
    "name": "view_consistency",
    "passed": true,
    "value": 0,
@@ -4957,7 +4965,7 @@
    "advisory": false
   }
  ],
- "verdict": "PASS",
+ "verdict": "FAIL",
  "slug": "nats_drop_oldest_c8_r200_n12s_x0",
  "revision": {
   "load_start": 1797831837.2258852,

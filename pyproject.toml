@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "streamviz-probe"
-version = "0.4.0"
+version = "0.4.1"
 description = "Black-box probing of loss and display-freshness contracts in streaming distributed systems"
 readme = "README.md"
 requires-python = ">=3.10"

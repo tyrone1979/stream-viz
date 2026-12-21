@@ -16,6 +16,7 @@ streaming pipeline would ask:
 ``freshness_sla``       is the folded view within the declared age budget?
 ``latency_sla``         is the delivery path within the declared latency budget?
 ``recovery``            after the load stops, does the view come back under budget?
+``view_freeze``         during the load, does the view ever go too long without an update?
 ``view_consistency``    does the folded view hold exactly the newest accepted sample?
 ``fold_liveness``       is the fold loop actually ticking?
 """
@@ -78,6 +79,26 @@ def accounting(record: dict) -> dict:
         "loss_rate": total_loss / produced if produced else 0.0,
         "system_loss_rate": system_loss / produced if produced else 0.0,
     }
+
+
+def longest_freeze(record: dict) -> float:
+    """Longest interval in [t0, t_end] without a non-empty fold, edges included."""
+    t0, t_end = record["load"]["t0"], record["load"]["t_end"]
+    if t_end <= t0:
+        return 0.0
+    folds = [t for t in record["sink"]["fold_end_s"] if t0 <= t <= t_end]
+    edges = [t0, *folds, t_end]
+    return max(b - a for a, b in zip(edges, edges[1:]))
+
+
+def rescore(record: dict) -> dict:
+    """Re-apply the current checks to a stored record, leaving the measurements alone."""
+    spec = record["spec"]
+    check_list = evaluate(record, enforce_sla=spec.get("enforce_sla", True),
+                          expect_no_system_loss=spec.get("expect_no_system_loss", True))
+    record["checks"] = [c.as_dict() for c in check_list]
+    record["verdict"] = verdict(check_list)
+    return record
 
 
 def evaluate(record: dict, enforce_sla: bool = True, expect_no_system_loss: bool = True) -> list[Check]:
@@ -154,6 +175,21 @@ def evaluate(record: dict, enforce_sla: bool = True, expect_no_system_loss: bool
         "never" if recovery == float("inf") else round(recovery, 3),
         spec["recovery_budget_s"],
         "seconds from end of load to the first fold under budget",
+        advisory=not enforce_sla,
+    ))
+
+    # Staleness is scored on the folds that happen, so a view that stops updating
+    # and later resumes with fresh samples keeps a low p95.  The freeze closes that
+    # gap: the window edges count, so a view that never updates freezes for the
+    # whole load.
+    freeze = longest_freeze(record)
+    max_freeze = spec.get("sla_max_freeze_s", 1.0)
+    checks.append(Check(
+        "view_freeze",
+        freeze <= max_freeze,
+        round(freeze, 3),
+        max_freeze,
+        "longest interval of the load window without a view update (s)",
         advisory=not enforce_sla,
     ))
 

@@ -4,6 +4,7 @@
     svprobe run --sut redis --address 10.0.0.5:6379 --rate 600 --duration 8
     svprobe campaign --config campaign.json --out runs/
     svprobe report --runs runs/ --out report/
+    svprobe rescore --runs runs/ --write
     svprobe selfcheck
 """
 
@@ -38,6 +39,8 @@ def _add_common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--sla-p95-ms", type=float, default=50.0)
     p.add_argument("--sla-p99-ms", type=float, default=200.0)
     p.add_argument("--recovery-budget", type=float, default=2.0)
+    p.add_argument("--sla-max-freeze", type=float, default=1.0,
+                   help="longest time the view may go without an update during the load, s")
     p.add_argument("--no-sla", action="store_true", help="report SLA checks as advisory")
     p.add_argument("--mutant", default="", help="sink mutant, e.g. stale_view")
     p.add_argument("--settle", type=float, default=1.5, help="seconds to keep draining after load")
@@ -64,6 +67,7 @@ def _spec_from_args(a: argparse.Namespace) -> RunSpec:
         sla_p95_staleness_ms=a.sla_p95_ms,
         sla_p99_latency_ms=a.sla_p99_ms,
         recovery_budget_s=a.recovery_budget,
+        sla_max_freeze_s=a.sla_max_freeze,
         enforce_sla=not a.no_sla,
         mutant=a.mutant,
     )
@@ -121,6 +125,34 @@ def cmd_campaign(args) -> int:
     specs = campaign_mod.build_specs(cfg, _options(args.override))
     print(f"{len(specs)} runs -> {args.out}")
     run_campaign(specs, args.out)
+    return 0
+
+
+def cmd_rescore(args) -> int:
+    from . import checks as checks_mod
+    changed = total = 0
+    for name in sorted(os.listdir(args.runs)):
+        path = os.path.join(args.runs, name)
+        if not name.endswith(".json") or name == "index.json":
+            continue
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        record = json.loads(text)
+        if record.get("status", "ok") != "ok" or "sink" not in record:
+            continue
+        total += 1
+        before = record.get("verdict")
+        checks_mod.rescore(record)
+        if record["verdict"] != before:
+            changed += 1
+            failed = [c["name"] for c in record["checks"] if not c["passed"] and not c["advisory"]]
+            print(f"  {before} -> {record['verdict']}  {name}  {', '.join(failed)}")
+        if args.write:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                json.dump(record, f, indent=1, default=str)
+                if text.endswith("\n"):
+                    f.write("\n")
+    print(f"{total} records, {changed} verdicts changed" + ("" if args.write else " (dry run; --write to save)"))
     return 0
 
 
@@ -204,6 +236,11 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--out", required=True)
     rep.add_argument("--title", default="StreamViz probe report")
     rep.set_defaults(func=cmd_report)
+
+    rs = sub.add_parser("rescore", help="re-apply the current checks to stored records")
+    rs.add_argument("--runs", required=True, help="run directory")
+    rs.add_argument("--write", action="store_true", help="save the new checks and verdicts")
+    rs.set_defaults(func=cmd_rescore)
 
     ins = sub.add_parser("inspect", help="recognise a recording and print its layout")
     ins.add_argument("path")

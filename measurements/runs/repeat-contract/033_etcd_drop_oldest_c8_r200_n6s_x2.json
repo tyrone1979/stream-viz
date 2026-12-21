@@ -2793,6 +2793,14 @@
    "advisory": false
   },
   {
+   "name": "view_freeze",
+   "passed": true,
+   "value": 0.22,
+   "limit": 1.0,
+   "detail": "longest interval of the load window without a view update (s)",
+   "advisory": false
+  },
+  {
    "name": "view_consistency",
    "passed": true,
    "value": 0,

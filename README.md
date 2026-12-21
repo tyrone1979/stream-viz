@@ -160,6 +160,7 @@ code:
 | `freshness_sla` | is the folded view, at p95, younger than the budget? |
 | `latency_sla` | is p99 produce-to-consume latency inside the budget? |
 | `recovery` | after the load stops, does the view return to budget in time? |
+| `view_freeze` | during the load, did the view ever go longer than the budget without an update? |
 | `view_consistency` | does the view hold the newest sample it has folded? |
 | `fold_liveness` | is the fold loop still ticking? |
 
@@ -179,6 +180,7 @@ re-running anything:
 ```bash
 svprobe campaign --config campaigns/contract.json --out runs/contract
 svprobe report   --runs runs/contract --out report/
+svprobe rescore  --runs runs/contract --write   # re-apply the current checks to stored records
 ```
 
 `campaigns/` holds the matrices used in the evaluation: `contract.json`
@@ -277,4 +279,4 @@ See [`CITATION.cff`](https://github.com/tyrone1979/stream-viz/blob/main/CITATION
 ## Status
 
 Research software: the measurement model and the checks are stable, the adapter set
-covers brokers, log stores and stream engines. Version `0.4.0`.
+covers brokers, log stores and stream engines. Version `0.4.1`.

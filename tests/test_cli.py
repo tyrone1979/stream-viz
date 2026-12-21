@@ -26,6 +26,26 @@ def test_run_writes_a_record(tmp_path):
     assert rec["metrics"]["produced"] > 0
 
 
+def test_rescore_fails_a_frozen_record_only_with_write(tmp_path, capsys):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    path = runs / "rec.json"
+    assert main(["run", "--sut", "loopback", "--rate", "200", "--duration", "3",
+                 "--json-out", str(path)]) == 0
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    t0 = rec["load"]["t0"]
+    keep = [i for i, t in enumerate(rec["sink"]["fold_end_s"]) if not t0 + 0.5 <= t < t0 + 2.0]
+    for key in ("fold_end_s", "staleness_ms"):
+        rec["sink"][key] = [rec["sink"][key][i] for i in keep]
+    path.write_text(json.dumps(rec), encoding="utf-8")
+
+    assert main(["rescore", "--runs", str(runs)]) == 0
+    assert "PASS -> FAIL" in capsys.readouterr().out
+    assert json.loads(path.read_text(encoding="utf-8"))["verdict"] == "PASS"
+    assert main(["rescore", "--runs", str(runs), "--write"]) == 0
+    assert json.loads(path.read_text(encoding="utf-8"))["verdict"] == "FAIL"
+
+
 def test_campaign_then_report(tmp_path):
     campaign = {
         "suts": [{"name": "loopback", "address": ""}],

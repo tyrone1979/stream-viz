@@ -88,6 +88,8 @@ class RunSpec:
     sla_p95_staleness_ms: float = 50.0
     sla_p99_latency_ms: float = 200.0
     recovery_budget_s: float = 2.0
+    # Longest interval of the load window that the view may go without an update.
+    sla_max_freeze_s: float = 1.0
     enforce_sla: bool = True
     expect_no_system_loss: bool = True
     # Bookkeeping.
