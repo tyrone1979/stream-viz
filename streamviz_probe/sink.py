@@ -90,6 +90,7 @@ class BoundedSink:
         self._q: deque[tuple[bytes, float]] = deque()
         self._cv = threading.Condition()
         self._stop = threading.Event()
+        self._closing = False
         self._thread: threading.Thread | None = None
         self.c = Counters()
         self._staleness: list[float] = []
@@ -147,6 +148,11 @@ class BoundedSink:
     def _admit(self, raw: bytes, ts: float, arrival: float) -> bool:
         now = time.time()
         while True:
+            if self._closing:
+                # The fold loop is gone and the drain may already have run, so a
+                # frame queued now would be neither folded nor counted.
+                self.c.shutdown_discards += 1
+                return False
             n = len(self._q)
             if n < self.limit:
                 self._q.append((raw, ts))
@@ -165,7 +171,7 @@ class BoundedSink:
                 continue
             # block: wait for the fold loop to make room, then drop on timeout
             deadline = now + self.spec.block_timeout_s
-            while len(self._q) >= self.limit:
+            while len(self._q) >= self.limit and not self._closing:
                 remaining = deadline - time.time()
                 if remaining <= 0:
                     self.c.dropped_block_timeout += 1
@@ -205,6 +211,9 @@ class BoundedSink:
                 self.c.folds += 1
                 self._cv.notify_all()
             t_fold = time.time()
+            if self._tick_end:
+                self._tick_sum += t_fold - self._tick_end[-1]
+                self._tick_n += 1
             self._tick_end.append(t_fold)
             if batch:
                 newest = 0.0
@@ -219,8 +228,6 @@ class BoundedSink:
                 self._staleness.append((t_fold - newest) * 1000.0)
                 self._fold_end.append(t_fold)
                 self._view_stamp = t_fold
-            self._tick_sum += tick
-            self._tick_n += 1
             if self._stop.is_set():
                 break
 
@@ -233,6 +240,7 @@ class BoundedSink:
     def stop(self, drain: bool = True) -> SinkResult:
         self._stop.set()
         with self._cv:
+            self._closing = True
             self._cv.notify_all()
         if self._thread is not None:
             self._thread.join(timeout=5.0)

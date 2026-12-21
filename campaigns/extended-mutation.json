@@ -1,25 +1,25 @@
 {
   "name": "extended-mutation",
-  "comment": "One planted fault per newly added system, to show the checks are wired to the adapter and not only to the loopback: the fault is injected next to the transport, so a failing check can only be explained by the fault.",
+  "comment": "One planted fault per newly added system, to show the checks are wired to the adapter and not only to the loopback: the fault is injected next to the transport, so a failing check can only be explained by the fault. The load bursts to three times the rate for 0.9 s of every 3 s, as in mutation.json.",
   "sla": {"p95_staleness_ms": 50.0, "p99_latency_ms": 200.0, "recovery_budget_s": 2.0},
   "enforce_sla": true,
   "runs": [
     {"sut": "amqp", "address": "172.17.19.239:5672", "label": "amqp-silent_drop",
-     "mutant": "silent_drop", "load": {"duration_s": 4, "rate": 200},
+     "mutant": "silent_drop", "load": {"duration_s": 4, "rate": 200, "burst_factor": 3},
      "sink": {"capacity": 8, "policy": "drop_oldest"}},
     {"sut": "mqtt", "address": "172.17.19.239:1883", "label": "mqtt-duplicate",
      "mutant": "duplicate", "options": {"qos": 1},
-     "load": {"duration_s": 4, "rate": 200}, "sink": {"capacity": 8, "policy": "drop_oldest"}},
+     "load": {"duration_s": 4, "rate": 200, "burst_factor": 3}, "sink": {"capacity": 8, "policy": "drop_oldest"}},
     {"sut": "rocketmq", "address": "172.17.19.239:9876", "label": "rocketmq-delay",
-     "mutant": "delay", "load": {"duration_s": 4, "rate": 200},
+     "mutant": "delay", "load": {"duration_s": 4, "rate": 200, "burst_factor": 3},
      "sink": {"capacity": 8, "policy": "drop_oldest"}},
     {"sut": "spark", "address": "172.17.19.239:19092", "label": "spark-silent_drop",
      "mutant": "silent_drop",
      "options": {"prime_budget_s": 120},
-     "load": {"duration_s": 4, "rate": 200}, "sink": {"capacity": 8, "policy": "drop_oldest"}},
+     "load": {"duration_s": 4, "rate": 200, "burst_factor": 3}, "sink": {"capacity": 8, "policy": "drop_oldest"}},
     {"sut": "flink", "address": "172.17.19.239:19092", "label": "flink-reorder",
      "mutant": "reorder",
      "options": {"prime_budget_s": 120},
-     "load": {"duration_s": 4, "rate": 200}, "sink": {"capacity": 8, "policy": "drop_oldest"}}
+     "load": {"duration_s": 4, "rate": 200, "burst_factor": 3}, "sink": {"capacity": 8, "policy": "drop_oldest"}}
   ]
 }

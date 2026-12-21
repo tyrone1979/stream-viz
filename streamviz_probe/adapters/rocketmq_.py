@@ -56,6 +56,7 @@ class RocketMqSource(Source):
         self._consumer = None
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._drain: threading.Thread | None = None
         self._buf: collections.deque = collections.deque()
         self._lock = threading.Lock()
         self.sent = 0
@@ -182,7 +183,9 @@ class RocketMqSource(Source):
 
     def start_consume(self, on_sample: OnSample) -> None:
         def loop() -> None:
-            while not self._stop.is_set():
+            # Keep handing frames over until stopped *and* empty: a frame the client
+            # already received belongs to the sink, not to the system's loss.
+            while True:
                 # Batch the hand-off so the probe's own per-frame cost stays out of
                 # the staleness numbers; the callback is the system's delivery point.
                 batch = []
@@ -194,12 +197,14 @@ class RocketMqSource(Source):
                         continue
                     on_sample(raw, ts)
                 if not batch:
+                    if self._stop.is_set():
+                        return
                     time.sleep(0.002)
 
-        threading.Thread(target=loop, name="rocketmq-drain", daemon=True).start()
+        self._drain = threading.Thread(target=loop, name="rocketmq-drain", daemon=True)
+        self._drain.start()
 
     def close(self) -> None:
-        self._stop.set()
         # shutdown() is what makes the consumer thread's start() return; calling
         # shutdown before start is legal in this binding and simply fails to start.
         for obj in (self._consumer, self._producer):
@@ -208,8 +213,11 @@ class RocketMqSource(Source):
                     obj.shutdown()
             except Exception:
                 pass
+        self._stop.set()
         if self._thread is not None:
             self._thread.join(timeout=5.0)
+        if self._drain is not None:
+            self._drain.join(timeout=30.0)
 
     def stats(self) -> dict:
         return {"sent": self.sent, "send_errors": self.send_errors,

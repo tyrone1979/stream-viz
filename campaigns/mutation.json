@@ -1,6 +1,6 @@
 {
   "name": "mutation",
-  "comment": "Planted faults: each mutant breaks exactly one property. Detection is a failing non-advisory check; a healthy run must stay green.",
+  "comment": "Planted faults: each mutant breaks exactly one property. Detection is a failing non-advisory check; a healthy run must stay green. The load bursts to three times the rate for 0.9 s of every 3 s.",
   "sla": {
     "p95_staleness_ms": 50.0,
     "p99_latency_ms": 200.0,
@@ -15,7 +15,7 @@
       "mutant": "",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -29,7 +29,7 @@
       "mutant": "silent_drop",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -43,7 +43,7 @@
       "mutant": "duplicate",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -57,7 +57,7 @@
       "mutant": "reorder",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -71,7 +71,7 @@
       "mutant": "delay",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -85,7 +85,7 @@
       "mutant": "outage",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -99,7 +99,7 @@
       "mutant": "stale_view",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -113,7 +113,7 @@
       "mutant": "",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -127,7 +127,7 @@
       "mutant": "silent_drop",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -141,7 +141,7 @@
       "mutant": "duplicate",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -155,7 +155,7 @@
       "mutant": "reorder",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -169,7 +169,7 @@
       "mutant": "delay",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -183,7 +183,7 @@
       "mutant": "outage",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,
@@ -197,7 +197,7 @@
       "mutant": "stale_view",
       "load": {
         "duration_s": 4,
-        "rate": 200
+        "rate": 200, "burst_factor": 3
       },
       "sink": {
         "capacity": 8,

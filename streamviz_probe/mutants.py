@@ -193,7 +193,7 @@ class Delay(MutantSource):
 
 
 class Outage(MutantSource):
-    """Drops every frame published during a 300 ms window starting at t=2 s."""
+    """Drops every frame published during a 300 ms window starting 2 s into the load."""
 
     mutant = "outage"
 
@@ -201,10 +201,12 @@ class Outage(MutantSource):
         super().__init__(address, inner_cls=inner_cls, **options)
         self.at_s = at_s
         self.length_s = length_s
-        self._t0 = time.time()
+        self._t0: float | None = None
         self._dropped = 0
 
     def _corrupt_publish(self, batch: list[bytes]) -> list[bytes]:
+        if self._t0 is None:
+            self._t0 = time.time()  # the first publish is the start of the load
         elapsed = time.time() - self._t0
         if self.at_s <= elapsed < self.at_s + self.length_s:
             self._dropped += len(batch)

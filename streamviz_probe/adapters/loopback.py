@@ -33,10 +33,12 @@ class LoopbackSource(Source):
 
     def start_consume(self, on_sample: OnSample) -> None:
         def loop() -> None:
-            while not self._stop.is_set():
+            while True:
                 try:
                     raw = self._q.get(timeout=0.02)
                 except queue.Empty:
+                    if self._stop.is_set():
+                        return
                     continue
                 on_sample(raw, time.time())
 
@@ -46,7 +48,7 @@ class LoopbackSource(Source):
     def close(self) -> None:
         self._stop.set()
         if self._thread is not None:
-            self._thread.join(timeout=2.0)
+            self._thread.join(timeout=30.0)
 
     def stats(self) -> dict:
         return {"queued": self._q.qsize()}

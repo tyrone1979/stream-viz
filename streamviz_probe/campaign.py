@@ -94,7 +94,8 @@ def build_specs(cfg: dict, overrides: dict | None = None) -> list[RunSpec]:
 
 def _spec_from_dict(run: dict, sla: dict, overrides: dict) -> RunSpec:
     run = {**run, **overrides}
-    load = LoadSpec(**{k: v for k, v in run.get("load", {}).items()})
+    # LoadSpec defaults to a bursty load; a hand-written run gets one only when it asks.
+    load = LoadSpec(**{"burst_factor": 1.0, **run.get("load", {})})
     sink = SinkSpec(**{k: v for k, v in run.get("sink", {}).items()})
     return RunSpec(
         sut=run["sut"],

@@ -117,7 +117,9 @@ class MqttSource(Source):
 
     def start_consume(self, on_sample: OnSample) -> None:
         def loop() -> None:
-            while not self._stop.is_set():
+            # Keep handing frames over until stopped *and* empty: a frame the client
+            # already received belongs to the sink, not to the system's loss.
+            while True:
                 batch = []
                 with self._lock:
                     while self._buf:
@@ -127,20 +129,22 @@ class MqttSource(Source):
                         continue
                     on_sample(raw, ts)
                 if not batch:
+                    if self._stop.is_set():
+                        return
                     time.sleep(0.002)
 
         self._thread = threading.Thread(target=loop, name="mqtt-consume", daemon=True)
         self._thread.start()
 
     def close(self) -> None:
-        self._stop.set()
-        if self._thread is not None:
-            self._thread.join(timeout=5.0)
         try:
             self._client.disconnect()
             self._client.loop_stop()
         except Exception:
             pass
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=30.0)
 
     def stats(self) -> dict:
         return {"published": self.published, "publish_errors": self.publish_errors,

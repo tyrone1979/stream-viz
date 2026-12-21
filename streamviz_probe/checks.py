@@ -63,7 +63,10 @@ def accounting(record: dict) -> dict:
     """Split every published frame into folded, discarded and undelivered."""
     c = _counters(record)
     produced = record["load"]["produced"]
-    handed = c["offered"] - c["malformed"]
+    # A second delivery of a frame is offered and folded like any other, but it is
+    # not a frame the publisher produced: it must not offset a frame the system lost.
+    duplicates = c.get("duplicate_deliveries", 0)
+    handed = c["offered"] - c["malformed"] - duplicates
     sink_loss = (c["dropped_fifo"] + c["dropped_hardcap"] + c["dropped_block_timeout"]
                  + c["shutdown_discards"] + c["residual"])
     system_loss = produced - handed
@@ -75,6 +78,7 @@ def accounting(record: dict) -> dict:
         "sink_loss": sink_loss,
         "system_loss": system_loss,
         "malformed": c["malformed"],
+        "duplicates": duplicates,
         "residual": c["shutdown_discards"] + c["residual"],
         "loss_rate": total_loss / produced if produced else 0.0,
         "system_loss_rate": system_loss / produced if produced else 0.0,
@@ -112,13 +116,15 @@ def evaluate(record: dict, enforce_sla: bool = True, expect_no_system_loss: bool
     checks: list[Check] = []
 
     accounted = acc["delivered"] + acc["sink_loss"] + acc["system_loss"] + acc["malformed"]
+    expected = acc["produced"] + acc["duplicates"]
     checks.append(Check(
         "conservation",
-        accounted == acc["produced"],
+        accounted == expected,
         accounted,
-        acc["produced"],
+        expected,
         f"delivered {acc['delivered']} + sink_loss {acc['sink_loss']} + "
-        f"system_loss {acc['system_loss']} + malformed {acc['malformed']}",
+        f"system_loss {acc['system_loss']} + malformed {acc['malformed']}"
+        + (f"; produced {acc['produced']} + duplicates {acc['duplicates']}" if acc["duplicates"] else ""),
     ))
 
     settle = record.get("settle", {})

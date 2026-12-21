@@ -46,11 +46,15 @@ class LoadGenerator:
                 break
             if count_main == 0 and elapsed >= load.duration_s:
                 count_main = count
+                # Frames the main phase could not publish are not owed to the tail.
+                debt = 0.0
             if stop_flag is not None and stop_flag.is_set():
                 break
             dt = now - last
             last = now
-            debt += load.rate_at(elapsed) * dt
+            rate = load.rate_at(elapsed)
+            # A generator that falls behind catches up by at most one second of load.
+            debt = min(debt + rate * dt, max(float(self.batch_max), rate))
             n = min(int(debt), self.batch_max)
             if n > 0:
                 debt -= n
