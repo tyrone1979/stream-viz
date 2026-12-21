@@ -44,14 +44,16 @@ def build_specs(cfg: dict, overrides: dict | None = None) -> list[RunSpec]:
         return specs
 
     m = {**{"policies": ["drop_oldest"], "capacities": [8], "rates": [600.0],
-            "repeats": 1, "duration_s": 8.0, "channels": 4}, **cfg.get("matrix", {})}
+            "repeats": 1, "duration_s": 8.0, "channels": 4, "fold_batches": [0]},
+         **cfg.get("matrix", {})}
     load_cfg = {**cfg.get("load", {})}
     for sut in cfg["suts"]:
         # A per-system contract: a micro-batch engine and a broker do not have the
         # same floor, and declaring that in the campaign keeps it out of the code.
         sut_sla = {**sla, **sut.get("sla", {})}
-        for policy, cap, rate, rep in itertools.product(
-                m["policies"], m["capacities"], m["rates"], range(int(m["repeats"]))):
+        for policy, cap, fold_batch, rate, rep in itertools.product(
+                m["policies"], m["capacities"], m["fold_batches"], m["rates"],
+                range(int(m["repeats"]))):
             load = LoadSpec(
                 duration_s=float(m["duration_s"]),
                 rate=float(rate),
@@ -72,7 +74,8 @@ def build_specs(cfg: dict, overrides: dict | None = None) -> list[RunSpec]:
                 address=sut.get("address", ""),
                 load=load,
                 sink=SinkSpec(capacity=int(cap), policy=policy,
-                              tick_s=float(m.get("tick_s", 0.020))),
+                              tick_s=float(m.get("tick_s", 0.020)),
+                              fold_batch=int(fold_batch)),
                 sla_p95_staleness_ms=float(sut_sla["p95_staleness_ms"]),
                 sla_p99_latency_ms=sut_sla["p99_latency_ms"],
                 recovery_budget_s=sut_sla["recovery_budget_s"],

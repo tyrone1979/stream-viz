@@ -1,0 +1,41 @@
+{
+  "name": "ceiling-high",
+  "comment": "Continuation of ceiling: offered rates above 51,200 samples/s, with a fold rate of 819,200 samples/s so the consumer is never the bottleneck.",
+  "sla": {
+    "p95_staleness_ms": 50.0,
+    "p99_latency_ms": 200.0,
+    "recovery_budget_s": 2.0
+  },
+  "enforce_sla": false,
+  "suts": [
+    {
+      "name": "loopback",
+      "label": "loopback"
+    },
+    {
+      "name": "kafka",
+      "label": "kafka",
+      "address": "172.17.19.239:19092"
+    }
+  ],
+  "matrix": {
+    "policies": [
+      "drop_oldest"
+    ],
+    "capacities": [
+      16384
+    ],
+    "fold_batches": [
+      16384
+    ],
+    "rates": [
+      102400,
+      204800,
+      409600
+    ],
+    "repeats": 3,
+    "duration_s": 6,
+    "channels": 4,
+    "tick_s": 0.02
+  }
+}

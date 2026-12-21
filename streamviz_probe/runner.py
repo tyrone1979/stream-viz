@@ -162,9 +162,9 @@ def _metrics(record: dict) -> dict:
     load = record["load"]
     spec = record["spec"]
     acc = checks_mod.accounting(record)
-    cap = spec["sink"]["capacity"]
+    per_tick = spec["sink"].get("fold_batch") or spec["sink"]["capacity"]
     tick = spec["sink"]["tick_s"]
-    service_rate = cap / tick if tick else 0.0
+    service_rate = per_tick / tick if tick else 0.0
     stale = sink["staleness_ms"]
     out = {
         "produced": acc["produced"],

@@ -30,6 +30,8 @@ def _add_common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--policy", default="drop_oldest",
                    choices=["drop_oldest", "drop_newest", "block", "unbounded"])
     p.add_argument("--tick", type=float, default=0.020, help="fold period, seconds")
+    p.add_argument("--fold-batch", type=int, default=0,
+                   help="samples folded per tick; 0 folds up to one queue's worth")
     p.add_argument("--burst", type=float, default=1.0, help="burst factor")
     p.add_argument("--outage-at", type=float, default=-1.0)
     p.add_argument("--outage", type=float, default=0.0)
@@ -57,7 +59,8 @@ def _spec_from_args(a: argparse.Namespace) -> RunSpec:
                       burst_factor=a.burst, outage_at_s=a.outage_at, outage_s=a.outage,
                       dataset_path=a.dataset, dataset_format=a.dataset_format,
                       dataset_options=_options(a.dataset_option)),
-        sink=SinkSpec(capacity=a.capacity, policy=a.policy, tick_s=a.tick),
+        sink=SinkSpec(capacity=a.capacity, policy=a.policy, tick_s=a.tick,
+                      fold_batch=a.fold_batch),
         sla_p95_staleness_ms=a.sla_p95_ms,
         sla_p99_latency_ms=a.sla_p99_ms,
         recovery_budget_s=a.recovery_budget,

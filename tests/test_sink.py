@@ -75,6 +75,22 @@ def test_fold_records_staleness_and_view():
     assert res.view_seq == {0: 2, 1: 3}
 
 
+def test_fold_batch_caps_each_fold_below_queue_depth():
+    sink = BoundedSink(SinkSpec(capacity=64, policy="drop_oldest", tick_s=0.05, fold_batch=4))
+    for seq in range(40):
+        sink.push(_frame(seq), time.time())
+    sink.start()
+    time.sleep(0.12)
+    sink._stop.set()
+    res = sink.stop(drain=False)
+    assert res.fold_size and max(res.fold_size) == 4
+
+
+def test_fold_batch_defaults_to_queue_depth():
+    assert SinkSpec(capacity=64).per_tick == 64
+    assert SinkSpec(capacity=64, fold_batch=8).per_tick == 8
+
+
 def test_duplicates_and_reordering_are_counted():
     sink = BoundedSink(SinkSpec(capacity=32, policy="drop_newest", tick_s=0.05))
     sink._stop.set()

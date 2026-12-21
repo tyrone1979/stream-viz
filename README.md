@@ -128,6 +128,11 @@ rho 1.0  p95 staleness 5.2 ms  p99 latency 31.4 ms  folds 400
 Exit code is `0` on PASS, `1` on FAIL, `2` if the run could not be executed — so it
 drops into CI as is.
 
+The fold loop drains at most one queue's worth per tick, so by default the fold rate
+is `capacity / tick`. `--fold-batch N` (or `fold_batches` in a campaign matrix) fixes
+the frames folded per tick instead, which keeps the fold rate constant while the
+queue depth varies.
+
 Adapters, each taking `--address host:port`:
 
 | category | `--sut` | client |
@@ -248,6 +253,20 @@ synthetic campaigns are 387 runs. The recording campaigns are a separate set of
 | `recording-skab` | 11 runs | does the SKAB valve-1 recording pass that contract on eight sensor channels? |
 | `recording-overload` | 44 runs | under `block` and capped growth, where does the excess of a real recording go? |
 
+Five further sets of records extend those campaigns:
+
+| records | shape | what it answers |
+|---|---|---|
+| `repeat-contract` + `repeat-overload` | 220 runs | how far do loss and staleness move across five repetitions of a cell? |
+| `depth` | 72 runs | with the fold rate fixed by `fold_batches`, what does the queue depth alone change? |
+| `ceiling` + `ceiling-high` | 48 runs | at what offered rate does the probe itself stop keeping up? |
+| `faults` | 45 runs | do the checks catch broker crashes, delays and partitions injected on the system host? |
+| `lag` | 24 runs | does Kafka consumer lag show the frames a consumer read and then discarded? |
+
+The `faults` and `lag` records were taken with the faults and the lag sampling
+driven from outside the probe; each record stores the fault command and its
+timestamps, or the sampled lag, next to the probe's own measurements.
+
 The report in [`report/report.md`](https://github.com/tyrone1979/stream-viz/blob/main/report/report.md) is generated from
 `measurements/runs/`. It does not need the systems to be up.
 
@@ -258,4 +277,4 @@ See [`CITATION.cff`](https://github.com/tyrone1979/stream-viz/blob/main/CITATION
 ## Status
 
 Research software: the measurement model and the checks are stable, the adapter set
-covers brokers, log stores and stream engines. Version `0.3.0`.
+covers brokers, log stores and stream engines. Version `0.4.0`.

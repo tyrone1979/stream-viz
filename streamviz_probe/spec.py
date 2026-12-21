@@ -66,6 +66,14 @@ class SinkSpec:
     tick_s: float = 0.020
     block_timeout_s: float = 2.0
     growth_factor: int = 50
+    # Frames folded per tick.  0 means one queue's worth, so the fold rate is
+    # capacity / tick_s; a positive value fixes the fold rate while the queue
+    # depth varies.
+    fold_batch: int = 0
+
+    @property
+    def per_tick(self) -> int:
+        return self.fold_batch if self.fold_batch > 0 else self.capacity
 
 
 @dataclass
@@ -99,8 +107,10 @@ class RunSpec:
         return cls(load=load, sink=sink, **head)
 
     def slug(self) -> str:
-        parts = [self.label or self.sut or "sut", self.sink.policy, f"c{self.sink.capacity}",
-                 f"r{self.load.rate:g}", f"n{int(self.load.duration_s)}s"]
+        parts = [self.label or self.sut or "sut", self.sink.policy, f"c{self.sink.capacity}"]
+        if self.sink.fold_batch > 0:
+            parts.append(f"f{self.sink.fold_batch}")
+        parts += [f"r{self.load.rate:g}", f"n{int(self.load.duration_s)}s"]
         if self.load.outage_s > 0:
             parts.append(f"out{self.load.outage_s:g}")
         if self.load.burst_factor > 1:
