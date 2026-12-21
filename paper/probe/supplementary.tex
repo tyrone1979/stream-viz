@@ -1,0 +1,128 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\journal{Journal of Systems and Software}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\makeatletter
+\long\def\pprintMaketitle{\clearpage
+  \resetTitleCounters
+  \def\baselinestretch{1}%
+  \printFirstPageNotes
+  \begin{\elsarticletitlealign}%
+ \thispagestyle{pprintTitle}%
+   \def\baselinestretch{1}%
+    \Large\@title\par\vskip18pt%
+    \hrule\vskip12pt
+    \end{\elsarticletitlealign}%
+    \gdef\thefootnote{\arabic{footnote}}%
+  }
+\makeatother
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Supplementary material\\streamviz-probe: black-box measurement of loss and view freshness in streaming systems}
+\end{frontmatter}
+
+\noindent
+This supplement holds the full experimental tables, the figures that the main text does not print, and the per-run listings. Every number is regenerated from the JSON records under \texttt{measurements/runs/}. A contract run offers 200 samples/s. The fold loop ticks every 20\,ms and folds at most 8 samples per tick, so the service rate is 400 samples/s. Loss below is the share of produced frames that did not reach the folded view. Staleness is the p95 age of the newest sample when a fold finished.
+
+\section{Contract campaign}
+\label{sec:s-contract}
+
+Table~\ref{tab:contract} reports the worst p95 staleness and the worst loss of each system on the contract campaign. Each system ran 16 times at half the service rate, with buffers of 8 and 64 samples, all four admission policies, and two repetitions. All 176 runs passed, and no run lost a frame that the system accepted. Every system stays at or below 39.2\,ms and 4.8\% loss, against the same 50\,ms budget. Spark, in continuous mode, stays at or below 22.4\,ms and discards nothing.
+
+\input{supplement/contract.tex}
+
+\section{Policies at the fold service rate}
+\label{sec:s-policy}
+
+Tables~\ref{tab:policy-loss} and~\ref{tab:policy-stale} hold the offered load at the fold service rate, 400 samples/s, with a buffer of 8. Block and capped growth discarded nothing on any system, and no run lost a frame that the system accepted. Under the two discarding policies the loss is small on most systems: 0 to 6\%. MQTT at QoS~1 discards 51\% and 52\%, because the broker's in-flight window limits each client. Spark discards 5\% and 4\%. Staleness stays near 20\,ms under the discarding policies. etcd under block and capped growth is already 160\,ms and 180\,ms, because blocking the watch consumer stops etcd pushing. Spark stays at 16--24\,ms under every policy.
+
+\input{supplement/policy.tex}
+
+\section{Drop-oldest above the fold service rate}
+\label{sec:s-rates}
+
+Table~\ref{tab:rates} follows drop-oldest as the offered rate rises. Each cell is p95 staleness in milliseconds and loss in percent. On the systems whose publishers reached the nominal rate, loss is 49--50\% at 800 samples/s and 74--75\% at 1600 samples/s, within a point of \(1 - \mu/\lambda\). The view stays young: p95 staleness stays below 40\,ms on those systems. etcd cannot reach the nominal rate, so its loss stays near 30\%. MQTT at QoS~1 already loses 51\% at 400 samples/s. Spark loses 0\%, 5\%, 50\%, and 75\% at the four rates, and its p95 staleness stays at or below 22\,ms.
+
+\input{supplement/rates.tex}
+
+\section{Block and capped growth above the fold service rate}
+\label{sec:s-holding}
+
+Table~\ref{tab:holding} reports the two policies that keep frames. Each cell is sink loss and system loss, both as a percentage of produced frames. Block discards nothing at the sink. At 1600 samples/s the loss that appears under block is system loss: frames still unretrieved when the settle window expires. Redis, both NATS configurations, and etcd stay at 0 system loss under block at that rate. Capped growth discards 37--42\% at 800 samples/s and 68--71\% at 1600 samples/s on the systems whose publishers reached the nominal rate. etcd stays at 21\% and 23\%, because its publisher does not reach those rates.
+
+\input{supplement/holding.tex}
+
+\section{Planted faults}
+\label{sec:s-detection}
+
+Table~\ref{tab:detection} lists the check that fired on each planted fault. All 17 mutant runs were detected. A silent drop trips \texttt{no\_system\_loss}. A duplicate or a reorder trips \texttt{ordering}. A delay trips \texttt{freshness\_sla}, \texttt{latency\_sla}, and \texttt{recovery}. A view that lags its queue trips \texttt{view\_consistency}. Of the 370 unmutated runs, 366 stayed green. The four alarms are overload runs: three on which conservation could not close, and one RocketMQ run that lost a single frame.
+
+\input{supplement/detection.tex}
+
+\section{Real recordings}
+\label{sec:s-recording}
+
+Table~\ref{tab:recording} replays MIT-BIH record 100 and the SKAB valve~1 recording at the contract used above: drop-oldest, a buffer of 8, and 200 samples/s. All 22 runs passed, and the largest system loss was 0. Spark discards nothing, with p95 staleness of 18.5\,ms and 22.1\,ms. MQTT at QoS~1 discards 4.4\% and 4.8\%. The other systems stay near zero loss. Table~\ref{tab:recording-holding} repeats the MIT-BIH recording above the fold rate, under block and capped growth. Block keeps the frames. Capped growth discards 37\% at 800 samples/s and 68\% at 1600 samples/s on the systems that reached those rates. Spark matches that capped loss, 37\% and 68\%.
+
+\input{supplement/recording.tex}
+
+\section{Staleness and loss figures}
+\label{sec:s-figures}
+
+Figure~\ref{fig:s-stale-rate} plots p95 staleness against the offered rate, one panel per system and one line per admission policy. Drop-oldest and drop-newest keep the view young after the fold rate is passed. Block lets the view age by orders of magnitude. Capped growth rises and then stops growing once the queue reaches 50 times the buffer.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{staleness_vs_rate.png}
+\caption{p95 staleness against the offered rate, one panel per system and one line per admission policy.}
+\label{fig:s-stale-rate}
+\end{figure}
+
+Figure~\ref{fig:s-loss-split} separates frames the sink discarded from frames the system never delivered, on the worst closed run at the heaviest rate each system reached. On these runs the loss is almost entirely sink loss. etcd is lower because its publisher does not reach the offered rate.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{loss_split.png}
+\caption{Sink discards and frames never delivered, on the worst closed run at the heaviest rate each system reached.}
+\label{fig:s-loss-split}
+\end{figure}
+
+Figure~\ref{fig:s-stale-heat} shows p95 staleness at 1600 samples/s, by system and admission policy. The discarding policies stay in the tens of milliseconds. Block reaches seconds. Capped growth sits between them, near the age of a queue that has stopped growing.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{staleness_heatmap.png}
+\caption{p95 staleness at 1600 samples/s, by system and admission policy.}
+\label{fig:s-stale-heat}
+\end{figure}
+
+\section{Every synthetic-payload run}
+\label{sec:s-runs}
+
+Table~\ref{tab:runs-synthetic} lists every synthetic-payload run in the contract, overload, and mutation campaigns: 387 runs. Each row gives the campaign, the system, the policy, the buffer, the offered rate, p95 staleness, loss, the sink discard count, the system-loss count, and the verdict.
+
+\input{supplement/runs-synthetic.tex}
+
+\section{Every recording replay}
+\label{sec:s-runs-recording}
+
+Table~\ref{tab:runs-recording} lists every recording replay: the MIT-BIH contract runs, the SKAB contract runs, and the MIT-BIH overload runs under block and capped growth. The columns are the same as in Table~\ref{tab:runs-synthetic}.
+
+\input{supplement/runs-recording.tex}
+
+\end{document}

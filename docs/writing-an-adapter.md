@@ -152,7 +152,7 @@ Read the failures carefully:
 | AMQP (RabbitMQ) | queue per run | broker push, `basic_consume` | declare + sentinel through `basic_get` | one `BlockingConnection` on two threads; publish and consume need separate connections |
 | MQTT | topic per run | broker push via callback | sentinel **after** SUBACK | `subscribe()` returns before the SUBACK; frames published in between are simply not delivered |
 | RocketMQ | topic + group per run | broker long-poll push | sentinel **after** the producer has created the topic | the binding's body is a C string (see below); a consumer that subscribes before the topic exists gets no route for 30 s |
-| Spark (Structured Streaming) | pinned in/out topics, job deployed once | micro-batch, at-least-once sink | a frame must cross the job and come back | `kafka-clients` needs `commons-pool2` next to it, or every batch dies on `ClassNotFoundException` |
+| Spark (Structured Streaming) | pinned in/out topics, job deployed once | continuous mode, at-least-once sink | a frame must cross the job and come back | `kafka-clients` needs `commons-pool2` next to it, or every batch dies on `ClassNotFoundException` |
 | Flink (Table API, raw format) | same pinned in/out topics | record-at-a-time | same round trip | `raw` format on the sink requires `sink.partitioner`; any structured format re-serialises the frame |
 
 Two of these are worth spelling out because they are the general case.
@@ -168,16 +168,15 @@ sink) never runs on the client's thread.
 start-up, so the topics cannot be per-run and cannot be created by the probe at
 `open()`. Consequences: pin the topics (`svprobe.spark.in/out`), start the consumer
 at `latest` so an earlier run is not replayed, never delete the topics in
-`close()`, and let the prime fetch wait long enough for the engine's first
-micro-batch (60 s covers a cold job). The adapter measures the *pipeline*, and the
-report says so: the number is "age of the newest record that survived the engine".
+`close()`, and let the prime fetch wait long enough for a cold job (60 s covers
+it). The adapter measures the *pipeline*, and the report says so: the number is
+"age of the newest record that survived the engine".
 
-The two engines also differ in a way that shows up in the numbers, not the code:
-Flink is record-at-a-time and lands at the latency of the broker that carries it;
-Spark is a micro-batch engine whose floor is its trigger interval, so its run
-carries a **per-system SLA** in the campaign (`sut.sla`) instead of the broker's
-50 ms. Declaring the budget per system is the honest option; tuning the trigger
-until the number looks like a broker's would be measuring the tuning.
+The campaign deploys Spark in continuous mode, with a 1 ms Kafka fetch wait, so
+the job moves a record without waiting for a micro-batch boundary. Both engines
+are then judged against the broker budget of 50 ms. A 200 ms micro-batch remains
+available through `SPARK_TRIGGER`; that operating point delivers a burst larger
+than a buffer of eight, and the campaign files record whichever job was running.
 
 **A binding that treats the body as a C string (RocketMQ).** `rocketmq-python`
 passes the payload to `librocketmq` as a NUL-terminated string: a body whose first

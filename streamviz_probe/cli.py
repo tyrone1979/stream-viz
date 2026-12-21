@@ -39,6 +39,11 @@ def _add_common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--no-sla", action="store_true", help="report SLA checks as advisory")
     p.add_argument("--mutant", default="", help="sink mutant, e.g. stale_view")
     p.add_argument("--settle", type=float, default=1.5, help="seconds to keep draining after load")
+    p.add_argument("--dataset", default="", help="recording whose samples fill the payload")
+    p.add_argument("--dataset-format", default="auto",
+                   help="auto, delimited, json, jsonl, npy, wfdb, edf, hdf5, mat, mseed")
+    p.add_argument("--dataset-option", action="append", default=[], metavar="K=V",
+                   help="dataset override, repeatable: delimiter, columns, header, sample_rate_hz")
     p.add_argument("--option", action="append", default=[], metavar="K=V",
                    help="adapter option, repeatable")
     p.add_argument("--json-out", default="", help="write the raw record here")
@@ -49,7 +54,9 @@ def _spec_from_args(a: argparse.Namespace) -> RunSpec:
         sut=a.sut,
         address=a.address,
         load=LoadSpec(duration_s=a.duration, rate=a.rate, channels=a.channels,
-                      burst_factor=a.burst, outage_at_s=a.outage_at, outage_s=a.outage),
+                      burst_factor=a.burst, outage_at_s=a.outage_at, outage_s=a.outage,
+                      dataset_path=a.dataset, dataset_format=a.dataset_format,
+                      dataset_options=_options(a.dataset_option)),
         sink=SinkSpec(capacity=a.capacity, policy=a.policy, tick_s=a.tick),
         sla_p95_staleness_ms=a.sla_p95_ms,
         sla_p99_latency_ms=a.sla_p99_ms,
@@ -121,6 +128,17 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_inspect(args) -> int:
+    from .datasets import DatasetError, recognize
+    try:
+        info = recognize(args.path, args.dataset_format, _options(args.dataset_option))
+    except (DatasetError, OSError) as exc:
+        print(f"inspect failed: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(info.as_dict(), indent=2))
+    return 0 if info.readable else 1
+
+
 def cmd_list(args) -> int:
     for name in adapter_names():
         try:
@@ -183,6 +201,12 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--out", required=True)
     rep.add_argument("--title", default="StreamViz probe report")
     rep.set_defaults(func=cmd_report)
+
+    ins = sub.add_parser("inspect", help="recognise a recording and print its layout")
+    ins.add_argument("path")
+    ins.add_argument("--dataset-format", default="auto")
+    ins.add_argument("--dataset-option", action="append", default=[], metavar="K=V")
+    ins.set_defaults(func=cmd_inspect)
 
     ls = sub.add_parser("list", help="list adapters and their client requirement")
     ls.set_defaults(func=cmd_list)

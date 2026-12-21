@@ -329,7 +329,7 @@ def _figures(records: list[dict], fig_dir: str) -> dict:
     plot_suts = [s for s in suts if s != "loopback" and not s.endswith("-healthy")
                  and not any(r["spec"].get("mutant") for r in by_sut[s])]
     if plot_suts:
-        fig, ax = plt.subplots(figsize=(6.4, 2.8))
+        fig, ax = plt.subplots(figsize=(8.4, 3.8))
         labels, sink_l, sys_l = [], [], []
         for sut in plot_suts:
             heaviest = max(r["spec"]["load"]["rate"] for r in by_sut[sut])
@@ -346,17 +346,22 @@ def _figures(records: list[dict], fig_dir: str) -> dict:
             sys_l.append(100.0 * worst["metrics"]["system_loss"] / prod)
             # What was offered, not what was asked for: a publisher that cannot
             # reach the nominal rate would otherwise be read as a system that
-            # survived it.
-            labels.append(f"{sut}\n{worst['load']['achieved_rate']:.0f}/s of {heaviest:g}")
+            # survived it. The rate goes on its own line, and the labels are
+            # rotated, so neighbouring names do not run into each other.
+            achieved = worst["load"]["achieved_rate"]
+            if abs(achieved - heaviest) > 0.05 * heaviest:
+                labels.append(f"{sut}\n{achieved:.0f}/s")
+            else:
+                labels.append(sut)
         x = list(range(len(labels)))
-        ax.bar(x, sink_l, width=0.6, label="discarded by the sink", color="#4c72b0")
-        ax.bar(x, sys_l, width=0.6, bottom=sink_l, label="never delivered by the system",
+        ax.bar(x, sink_l, width=0.62, label="discarded by the sink", color="#4c72b0")
+        ax.bar(x, sys_l, width=0.62, bottom=sink_l, label="never delivered by the system",
                color="#c44e52")
         ax.set_xticks(x)
-        ax.set_xticklabels(labels, fontsize=7)
+        ax.set_xticklabels(labels, fontsize=8, rotation=35, ha="right")
         ax.set_ylabel("share of produced frames (%)", fontsize=8)
-        ax.set_ylim(0, 112)
-        ax.tick_params(labelsize=7)
+        ax.set_ylim(0, 118)
+        ax.tick_params(labelsize=8)
         ax.legend(fontsize=7, ncol=2, loc="upper center", frameon=False)
         ax.grid(alpha=0.3, axis="y", lw=0.5)
         fig.tight_layout()

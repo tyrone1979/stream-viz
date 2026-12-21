@@ -1129,8 +1129,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 204.83,
-    "loss_rate": 0.692494,
+    "p95_staleness_ms": 20.75,
+    "loss_rate": 0.0,
     "system_loss": 0
   },
   {
@@ -1143,8 +1143,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 204.16,
-    "loss_rate": 0.727199,
+    "p95_staleness_ms": 21.18,
+    "loss_rate": 0.0,
     "system_loss": 0
   },
   {
@@ -1157,7 +1157,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 194.25,
+    "p95_staleness_ms": 21.25,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1171,7 +1171,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 204.23,
+    "p95_staleness_ms": 17.09,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1185,8 +1185,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 224.66,
-    "loss_rate": 0.714286,
+    "p95_staleness_ms": 14.9,
+    "loss_rate": 0.0,
     "system_loss": 0
   },
   {
@@ -1199,8 +1199,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 224.83,
-    "loss_rate": 0.729621,
+    "p95_staleness_ms": 21.3,
+    "loss_rate": 0.0,
     "system_loss": 0
   },
   {
@@ -1213,7 +1213,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 195.02,
+    "p95_staleness_ms": 21.26,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1227,7 +1227,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 208.77,
+    "p95_staleness_ms": 19.59,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1241,7 +1241,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 218.97,
+    "p95_staleness_ms": 22.41,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1255,7 +1255,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 209.66,
+    "p95_staleness_ms": 17.74,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1269,7 +1269,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 209.49,
+    "p95_staleness_ms": 22.34,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1283,7 +1283,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 209.01,
+    "p95_staleness_ms": 21.8,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1297,7 +1297,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 223.95,
+    "p95_staleness_ms": 15.19,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1311,7 +1311,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 209.15,
+    "p95_staleness_ms": 21.09,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1325,7 +1325,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 204.33,
+    "p95_staleness_ms": 18.97,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -1339,7 +1339,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 208.85,
+    "p95_staleness_ms": 19.88,
     "loss_rate": 0.0,
     "system_loss": 0
   }

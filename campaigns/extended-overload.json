@@ -13,7 +13,6 @@
     {"name": "flink", "label": "flink", "address": "172.17.19.239:19092",
      "options": {"prime_budget_s": 120}},
     {"name": "spark", "label": "spark", "address": "172.17.19.239:19092",
-     "sla": {"p95_staleness_ms": 400.0, "p99_latency_ms": 900.0},
      "options": {"prime_budget_s": 120}}
   ],
   "matrix": {

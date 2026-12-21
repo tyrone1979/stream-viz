@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "streamviz-probe"
-version = "0.2.0"
+version = "0.3.0"
 description = "Black-box probing of loss and display-freshness contracts in streaming distributed systems"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -33,6 +33,7 @@ mqtt = ["paho-mqtt>=1.6"]
 rocketmq = ["rocketmq>=0.4.4"]
 pipeline = ["confluent-kafka>=2.3"]
 report = ["matplotlib>=3.7", "numpy>=1.25"]
+datasets = ["h5py>=3.8", "scipy>=1.10", "obspy>=1.4"]
 # rocketmq ships manylinux and macOS wheels only; keep [all] installable on Windows.
 all = ["redis>=5.0", "nats-py>=2.6", "confluent-kafka>=2.3", "etcd3>=0.12", "protobuf>=3.20",
        "pika>=1.3", "paho-mqtt>=1.6", "rocketmq>=0.4.4; sys_platform != 'win32'",

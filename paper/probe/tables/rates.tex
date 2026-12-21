@@ -1,7 +1,8 @@
-\begin{table}[t]
+\begin{table}[H]
 \centering
-\small
-\caption{Drop-oldest at a buffer of 8: p95 staleness (ms) / loss (\%) as the offered rate rises past the fold service rate of 400 samples/s. A parenthesised rate is the rate actually offered, where the publisher could not reach the nominal one; $1-\mu/\lambda$ predicts 50\% and 75\% loss at twice and four times the service rate.}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Drop-oldest p95 staleness and loss as the offered rate rises past the fold service rate.}
 \label{tab:rates}
 \begin{tabular}{lrrrr}
 \toprule
@@ -17,7 +18,8 @@ NATS core & 12 / 0\% & 16 / 0\% & 15 / 49\% & 14 / 75\% \\
 NATS JetStream & 15 / 0\% & 18 / 0\% & 20 / 49\% & 16 / 75\% \\
 Redis 7 & 17 / 0\% & 16 / 0\% & 14 / 49\% & 16 / 75\% \\
 RocketMQ 5.5 & 19 / 0\% & 14 / 3\% & 19 / 50\% & 18 / 75\% \\
-Spark 3.5 & 204 / 71\% & 214 / 87\% & 216 / 92\% & 203 / 96\% \\
+Spark 3.5 & 21 / 0\% & 16 / 5\% & 22 / 50\% & 17 / 75\% \\
 \bottomrule
 \end{tabular}
+\par\smallskip{\footnotesize Buffer of 8. Each cell is p95 staleness in ms / loss in \%. A parenthesised rate is the rate actually offered, where the publisher could not reach the nominal one. $1-\mu/\lambda$ predicts 50\% and 75\% loss at twice and four times the service rate of 400 samples/s.}
 \end{table}

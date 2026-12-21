@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A minimal Spark Structured Streaming job used as a system under test.
 
-    kafka: svprobe.spark.in  ->  Spark (micro-batch)  ->  kafka: svprobe.spark.out
+    kafka: svprobe.spark.in  ->  Spark  ->  kafka: svprobe.spark.out
 
 It does nothing to the payload: the probe's frame goes in one side and out the
 other, so the age the sink reports is the age of a record that survived a real
@@ -20,6 +20,33 @@ import argparse
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col
+from pyspark.sql.streaming import StreamingQueryListener
+
+
+class BatchLog(StreamingQueryListener):
+    """One line per micro-batch, so a run can be checked against the trigger."""
+
+    def onQueryStarted(self, event) -> None:
+        print(f"spark query started {event.id}", flush=True)
+
+    def onQueryProgress(self, event) -> None:
+        progress = event.progress
+        duration = progress.durationMs
+        if isinstance(duration, dict):
+            trigger_ms = duration.get("triggerExecution", duration.get("addBatch"))
+            parts = " ".join(f"{key}={value}" for key, value in duration.items())
+        else:
+            trigger_ms = duration
+            parts = ""
+        print(
+            f"spark batch id={progress.batchId} rows={progress.numInputRows} "
+            f"trigger_ms={trigger_ms} input_rps={progress.inputRowsPerSecond:.1f} "
+            f"processed_rps={progress.processedRowsPerSecond:.1f} {parts}",
+            flush=True,
+        )
+
+    def onQueryTerminated(self, event) -> None:
+        print(f"spark query terminated {event.id}", flush=True)
 
 
 def main() -> None:
@@ -34,9 +61,11 @@ def main() -> None:
     spark = (SparkSession.builder
              .appName("svprobe-pipeline")
              .config("spark.sql.shuffle.partitions", "1")
+             .config("spark.default.parallelism", "1")
              .config("spark.ui.enabled", "false")
              .getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
+    spark.streams.addListener(BatchLog())
 
     source = (spark.readStream.format("kafka")
               .option("kafka.bootstrap.servers", args.bootstrap)
@@ -44,18 +73,30 @@ def main() -> None:
               .option("startingOffsets", "latest")
               .option("failOnDataLoss", "false")
               .option("maxOffsetsPerTrigger", "20000")
+              # Kafka's default fetch wait is 500 ms. A fetch that starts while
+              # the topic is quiet then holds the next record until that wait
+              # expires or a later record fills it, which adds about one
+              # inter-arrival of delay. 1 ms keeps the continuous reader from
+              # sitting on a record that has already arrived.
+              .option("kafka.fetch.max.wait.ms", "1")
               .load())
 
     # value in, value out: the payload must arrive byte-identical, otherwise the
     # probe would be measuring the job's serialisation rather than its latency.
     frames = source.select(col("value"))
 
-    query = (frames.writeStream.format("kafka")
-             .option("kafka.bootstrap.servers", args.bootstrap)
-             .option("topic", args.out_topic)
-             .option("checkpointLocation", args.checkpoint)
-             .trigger(processingTime=args.trigger)
-             .start())
+    writer = (frames.writeStream.format("kafka")
+              .option("kafka.bootstrap.servers", args.bootstrap)
+              .option("topic", args.out_topic)
+              .option("checkpointLocation", args.checkpoint))
+    # "continuous 1 second" selects the experimental continuous engine.
+    # Any other value is a micro-batch processing-time trigger.
+    if args.trigger.startswith("continuous"):
+        interval = args.trigger[len("continuous"):].strip() or "1 second"
+        writer = writer.trigger(continuous=interval)
+    else:
+        writer = writer.trigger(processingTime=args.trigger)
+    query = writer.start()
 
     print(f"spark pipeline {args.in_topic} -> {args.out_topic}, trigger {args.trigger}",
           flush=True)

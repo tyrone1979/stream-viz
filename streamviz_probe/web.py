@@ -198,6 +198,9 @@ def _spec_from_payload(p: dict) -> RunSpec:
         tail_s=float(p.get("tail_s", 2.0)),
         tail_rate=float(p.get("tail_rate", 20.0)),
         payload_bytes=int(p.get("payload_bytes", 32)),
+        dataset_path=str(p.get("dataset_path") or ""),
+        dataset_format=str(p.get("dataset_format") or "auto"),
+        dataset_options=p.get("dataset_options") or {},
     )
     sink = SinkSpec(capacity=int(p.get("capacity", 8)),
                     policy=p.get("policy", "drop_oldest"),
@@ -372,6 +375,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         url = urlparse(self.path)
         body = self._body()
+        if url.path == "/api/dataset/inspect":
+            from .datasets import DatasetError, recognize
+            path = str(body.get("path") or "").strip()
+            if not path:
+                self._json({"error": "recording path is empty"}, 400)
+                return
+            try:
+                info = recognize(path, body.get("format") or "auto",
+                                 body.get("options") or {})
+            except (DatasetError, OSError, ValueError) as exc:
+                self._json({"error": str(exc)}, 400)
+                return
+            self._json(info.as_dict())
+            return
         if url.path == "/api/run":
             payload = body or {}
             job = self.registry.start("run", lambda j: self.registry.run_one(j, payload))
@@ -617,10 +634,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
   <button id="lang">EN</button>
 </header>
 <nav>
-  <button class="on" data-tab="run">单次运行</button>
-  <button data-tab="camp">战役</button>
-  <button data-tab="rec">记录</button>
-  <button data-tab="rep">报告</button>
+  <button class="on" data-tab="run" data-t="tabRun">单次运行</button>
+  <button data-tab="camp" data-t="tabCamp">战役</button>
+  <button data-tab="rec" data-t="tabRec">记录</button>
+  <button data-tab="rep" data-t="tabRep">报告</button>
 </nav>
 <main>
 <div class="card">
@@ -632,9 +649,25 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
   </div>
   <p class="muted" id="hostHint" data-t="hostHint">单次运行和战役都使用这里的主机 IP。端口随所选系统变化，战役保留各系统自己的端口。</p>
 </div>
+<div class="card">
+  <h2 data-t="dsTitle">数据集</h2>
+  <div class="grid">
+    <div><label data-t="dsPath">记录路径</label><input id="dataset_path" placeholder="D:\\data\\100.hea"></div>
+    <div><label data-t="dsFmt">格式</label><select id="dataset_format"></select></div>
+    <div><label data-t="dsDelim">分隔符（可空）</label><input id="dataset_delimiter" placeholder=","></div>
+    <div><label data-t="dsCols">通道列（可空，逗号分隔）</label><input id="dataset_columns" placeholder="MLII,V5"></div>
+    <div><label data-t="dsRate">记录采样率 Hz（可空）</label><input id="dataset_rate" type="number" step="any"></div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button class="ghost" id="inspectDs" data-t="dsInspect">识别格式</button>
+    <label class="pick"><input type="checkbox" id="dataset_use_rate"><span data-t="dsUseRate">用记录采样率作为投放速率</span></label>
+  </div>
+  <p class="muted" id="datasetHint" data-t="dsHint">留空则发送合成负载。识别后仍可改格式和通道；运行时按识别结果循环读取样本，探针自己写序号和时间戳。</p>
+  <pre id="datasetPreview" style="display:none;margin-top:10px"></pre>
+</div>
 <section id="tab-run" class="on">
   <div class="card">
-    <h2>配置一次运行</h2>
+    <h2 data-t="runTitle">配置一次运行</h2>
     <div class="grid">
       <div><label data-t="sut">被测系统</label><select id="sut"></select></div>
       <div><label data-t="label">标签（可选）</label><input id="label" placeholder="prod-redis"></div>
@@ -665,7 +698,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
 
 <section id="tab-camp">
   <div class="card">
-    <h2>战役（campaigns）</h2>
+    <h2 data-t="campaign">战役（campaigns）</h2>
     <p class="muted" data-t="campIntro">战役文件是 runs 的矩阵：系统 × 策略 × 容量 × 速率 × 重复次数。</p>
     <div id="campList"></div>
   </div>
@@ -682,7 +715,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     <div id="dirPicks"></div>
     <div style="margin:12px 0;display:flex;gap:10px;align-items:center">
       <button class="ghost" id="loadRecs" data-t="load">读取记录</button>
-      <input id="filter" placeholder="过滤：系统 / 名字" style="max-width:260px">
+      <input id="filter" data-ph="filter" placeholder="过滤：系统 / 名字" style="max-width:260px">
       <span class="muted" id="recCount"></span>
     </div>
     <div id="recTable"></div>
@@ -696,7 +729,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     <div id="repPicks"></div>
     <div style="margin:12px 0;display:flex;gap:10px;align-items:center">
       <button class="primary" id="genRep" data-t="gen">生成报告</button>
-      <a id="dlMd" class="muted" style="display:none" download="report.md">下载 Markdown</a>
+      <a id="dlMd" class="muted" style="display:none" download="report.md" data-t="dlMd">下载 Markdown</a>
     </div>
   </div>
   <div class="card" id="reportPane" style="display:none"></div>
@@ -704,7 +737,13 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
 </main>
 <script>
 const T = {
- zh:{ver:'版本',hostTitle:'测试主机',host:'主机 IP',port:'端口',
+ zh:{tabRun:'单次运行',tabCamp:'战役',tabRec:'记录',tabRep:'报告',
+  runTitle:'配置一次运行',filter:'过滤：系统 / 名字',dlMd:'下载 Markdown',
+  ver:'版本',dsTitle:'数据集',dsPath:'记录路径',dsFmt:'格式',dsDelim:'分隔符（可空）',
+  dsCols:'通道列（可空，逗号分隔）',dsRate:'记录采样率 Hz（可空）',dsInspect:'识别格式',
+  dsUseRate:'用记录采样率作为投放速率',
+  dsHint:'留空则发送合成负载。识别后仍可改格式和通道；运行时按识别结果循环读取样本，探针自己写序号和时间戳。',
+  hostTitle:'测试主机',host:'主机 IP',port:'端口',
   hostHint:'单次运行和战役都使用这里的主机 IP。端口随所选系统变化，战役保留各系统自己的端口。',
   sut:'被测系统',addr:'连接地址 host:port',label:'标签（可选）',
   rate:'投放速率 samples/s',dur:'主负载时长 s',cap:'视图缓冲容量',pol:'缓冲策略',
@@ -717,7 +756,14 @@ const T = {
   start:'开始',running:'运行中…',done:'完成',failed:'失败',none:'（无）',
   checks:'判据',metrics:'指标',raw:'原始记录 JSON',pickDirs:'运行目录',
   no_figures:'本机没有 matplotlib，报告只有表格没有图；装 `pip install "streamviz-probe[report]"` 后再生成即可出图。'},
- en:{ver:'version',hostTitle:'test host',host:'host IP',port:'port',
+ en:{tabRun:'single run',tabCamp:'campaigns',tabRec:'records',tabRep:'report',
+  runTitle:'configure one run',filter:'filter: system / name',dlMd:'download Markdown',
+  ver:'version',dsTitle:'dataset',dsPath:'recording path',dsFmt:'format',
+  dsDelim:'delimiter (optional)',dsCols:'channel columns (optional, comma separated)',
+  dsRate:'recording sample rate, Hz (optional)',dsInspect:'recognise format',
+  dsUseRate:'use the recording sample rate as the offered rate',
+  dsHint:'Leave the path empty to send a synthetic payload. Recognition can still be overridden. A run loops over the samples; the probe writes the sequence number and the timestamps.',
+  hostTitle:'test host',host:'host IP',port:'port',
   hostHint:'Single runs and campaigns use this host IP. The port follows the selected system; a campaign keeps each system on its own port.',
   sut:'system under test',addr:'connect address host:port',label:'label (optional)',
   rate:'offered rate, samples/s',dur:'main duration, s',cap:'view buffer capacity',pol:'buffer policy',
@@ -738,6 +784,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 
 function applyLang(){
   document.querySelectorAll('[data-t]').forEach(n=>{const k=n.dataset.t;if(T[LANG][k])n.textContent=T[LANG][k];});
+  document.querySelectorAll('[data-ph]').forEach(n=>{const k=n.dataset.ph;if(T[LANG][k])n.placeholder=T[LANG][k];});
   $('lang').textContent = LANG==='zh' ? 'EN' : '中文';
   document.documentElement.lang = LANG==='zh'?'zh':'en';
 }
@@ -779,6 +826,45 @@ function fillSelects(){
   STATE.policies.forEach(x=>{const o=el('option',null,x.label);o.value=x.value;p.appendChild(o);});
   const m=$('mutant'); m.innerHTML='';
   STATE.mutants.forEach(v=>{const o=el('option',null,v||T[LANG].none);o.value=v;m.appendChild(o);});
+  const fmtSel=$('dataset_format');
+  if(fmtSel && !fmtSel.options.length){
+    ['auto','delimited','json','jsonl','npy','wfdb','edf','hdf5','mat','mseed'].forEach(v=>{
+      const o=el('option',null,v); o.value=v; fmtSel.appendChild(o);
+    });
+  }
+}
+function datasetOptions(){
+  const opt={};
+  const delim=$('dataset_delimiter').value;
+  if(delim) opt.delimiter = delim==='\\t' ? '\t' : delim;
+  const cols=$('dataset_columns').value.trim();
+  if(cols) opt.columns = cols;
+  const rate=$('dataset_rate').value.trim();
+  if(rate) opt.sample_rate_hz = +rate;
+  return opt;
+}
+async function inspectDataset(){
+  const path=$('dataset_path').value.trim();
+  if(!path){ $('datasetHint').textContent=T[LANG].dsHint; $('datasetPreview').style.display='none'; return; }
+  try{
+    const info=await api('/api/dataset/inspect',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({path, format:$('dataset_format').value, options:datasetOptions()})});
+    $('dataset_format').value = info.format || 'auto';
+    if(info.sample_rate_hz) $('dataset_rate').value = info.sample_rate_hz;
+    if(info.columns && info.columns.length) $('dataset_columns').value = info.columns.join(',');
+    if(info.delimiter) $('dataset_delimiter').value = info.delimiter==='\t' ? '\\t' : info.delimiter;
+    const bits=[info.format, info.channels+' ch'];
+    if(info.rows!=null) bits.push(info.rows+' rows');
+    if(info.sample_rate_hz) bits.push(info.sample_rate_hz+' Hz');
+    if(!info.readable) bits.push(info.missing||'not readable');
+    $('datasetHint').textContent = bits.join(' · ');
+    $('datasetPreview').style.display='block';
+    $('datasetPreview').textContent = JSON.stringify({columns:info.columns, preview:info.preview, notes:info.notes}, null, 1);
+    if($('dataset_use_rate').checked && info.sample_rate_hz) $('rate').value = info.sample_rate_hz;
+  }catch(e){
+    $('datasetHint').textContent = e.message;
+    $('datasetPreview').style.display='none';
+  }
 }
 function fmt(v,d){ if(v==null) return '—'; if(typeof v==='number') return v.toFixed(d==null?1:d); return String(v); }
 
@@ -793,8 +879,12 @@ async function startRun(){
     recovery_budget_s:+$('recovery_budget_s').value,
     enforce_sla:$('enforce_sla').checked,
     expect_no_system_loss:$('expect_no_system_loss').checked,
-    burst_factor:$('burst').checked?3:1
+    burst_factor:$('burst').checked?3:1,
+    dataset_path:$('dataset_path').value.trim(),
+    dataset_format:$('dataset_format').value || 'auto',
+    dataset_options:datasetOptions()
   };
+  if($('dataset_use_rate').checked && $('dataset_rate').value) payload.rate = +$('dataset_rate').value;
   $('go').disabled=true; $('hint').textContent=T[LANG].running;
   $('resultCard').style.display='block'; $('jobBody').innerHTML='';
   try{
@@ -819,6 +909,13 @@ async function pollJob(id){
 }
 function renderRecord(rec){
   if(!rec){ return; }
+  if(rec.status==='error'){
+    $('jobBody').innerHTML='<div class="err">'+(rec.error||'run failed')+'</div>';
+    const d=el('details'); d.appendChild(el('summary',null,T[LANG].raw));
+    d.appendChild(el('pre',null,JSON.stringify(rec,null,1)));
+    $('jobBody').appendChild(d);
+    return;
+  }
   const m=rec.metrics||{}, c=rec.checks||[];
   const v=rec.verdict||'?';
   const head=el('div');
@@ -840,7 +937,7 @@ function renderRecord(rec){
     const state=x.passed?'ok':(x.advisory?'adv':'bad');
     tr.innerHTML='<td><span class="'+state+'">'+(x.passed?'ok':(x.advisory?'advisory':'FAIL'))+
       '</span> <code>'+x.name+'</code></td><td class="num">'+fmt(x.value,2)+
-      '</td><td class="num">'+fmt(x.limit,2)+'</td><td class="muted">'+(x.note||'')+'</td>';
+      '</td><td class="num">'+fmt(x.limit,2)+'</td><td class="muted">'+(x.detail||'')+'</td>';
     body.appendChild(tr);
   });
   tb.appendChild(body); $('jobBody').appendChild(tb);
@@ -940,7 +1037,15 @@ async function boot(){
   $('ver').textContent='v'+STATE.version; $('runsdir').textContent=STATE.runs_dir;
   applyLang(); fillSelects(); fillCampaigns();
   dirCheckboxes($('dirPicks'),'d-'); dirCheckboxes($('repPicks'),'r-');
-  $('go').onclick=startRun; $('loadRecs').onclick=refreshRecords;
+  $('go').onclick=startRun; $('inspectDs').onclick=inspectDataset; $('loadRecs').onclick=refreshRecords;
+  $('dataset_path').onchange=()=>{
+    $('dataset_format').value='auto';
+    $('dataset_delimiter').value='';
+    $('dataset_columns').value='';
+    $('dataset_rate').value='';
+    $('datasetHint').textContent=T[LANG].dsHint;
+    $('datasetPreview').style.display='none';
+  };
   $('genRep').onclick=buildReport; $('filter').oninput=refreshRecords;
   $('lang').onclick=()=>{LANG=LANG==='zh'?'en':'zh';applyLang();fillSelects();fillCampaigns();
     dirCheckboxes($('dirPicks'),'d-');dirCheckboxes($('repPicks'),'r-');};

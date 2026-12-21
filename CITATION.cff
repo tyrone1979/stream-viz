@@ -13,8 +13,8 @@ abstract: >-
   user measure what the checks detect rather than assuming it.
 type: software
 license: MIT
-version: 0.2.0
-date-released: "2026-12-18"
+version: 0.3.0
+date-released: "2026-12-21"
 keywords:
   - streaming systems
   - live views

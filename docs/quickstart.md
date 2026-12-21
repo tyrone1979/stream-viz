@@ -35,6 +35,14 @@ You need an address the probe can reach:
 | Redis | `server:6379` | uses a Stream, one key per run |
 | etcd | `server:2379` | gRPC watch, needs the v3 API |
 
+To replay a recording instead of a synthetic payload, name the file. The format
+is recognised from the file, and `svprobe inspect` prints the layout:
+
+```bash
+svprobe inspect path/to/100.hea
+svprobe run --sut loopback --dataset path/to/100.hea --rate 200 --duration 4
+```
+
 ```bash
 svprobe run --sut nats --address 10.0.0.5:4222 \
             --rate 400 --duration 8 --capacity 8 --policy drop_oldest

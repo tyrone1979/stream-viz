@@ -20,6 +20,7 @@ __pycache__/
 venv/
 *.egg-info/
 build/
+dist/
 
 # LaTeX intermediate files (the manuscript itself is tracked)
 *.aux

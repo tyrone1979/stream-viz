@@ -849,8 +849,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 213.71,
-    "loss_rate": 0.869619,
+    "p95_staleness_ms": 16.23,
+    "loss_rate": 0.052071,
     "system_loss": 0
   },
   {
@@ -863,8 +863,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 215.91,
-    "loss_rate": 0.924158,
+    "p95_staleness_ms": 22.08,
+    "loss_rate": 0.495144,
     "system_loss": 0
   },
   {
@@ -877,8 +877,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 203.36,
-    "loss_rate": 0.960261,
+    "p95_staleness_ms": 16.75,
+    "loss_rate": 0.746135,
     "system_loss": 0
   },
   {
@@ -891,8 +891,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 241.88,
-    "loss_rate": 0.834358,
+    "p95_staleness_ms": 16.65,
+    "loss_rate": 0.04469,
     "system_loss": 0
   },
   {
@@ -905,8 +905,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 234.29,
-    "loss_rate": 0.911965,
+    "p95_staleness_ms": 16.63,
+    "loss_rate": 0.495144,
     "system_loss": 0
   },
   {
@@ -919,8 +919,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 240.46,
-    "loss_rate": 0.955281,
+    "p95_staleness_ms": 22.7,
+    "loss_rate": 0.746213,
     "system_loss": 0
   },
   {
@@ -933,7 +933,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 244.78,
+    "p95_staleness_ms": 17.29,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -947,7 +947,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 5798.16,
+    "p95_staleness_ms": 5697.25,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -961,9 +961,9 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 11439.94,
-    "loss_rate": 0.336757,
-    "system_loss": 3246
+    "p95_staleness_ms": 11428.83,
+    "loss_rate": 0.335028,
+    "system_loss": 3229
   },
   {
     "file": "070_spark_unbounded_c8_r400_n6s_x0.json",
@@ -975,7 +975,7 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 226.96,
+    "p95_staleness_ms": 23.82,
     "loss_rate": 0.0,
     "system_loss": 0
   },
@@ -989,8 +989,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 937.71,
-    "loss_rate": 0.413309,
+    "p95_staleness_ms": 799.25,
+    "loss_rate": 0.414135,
     "system_loss": 0
   },
   {
@@ -1003,8 +1003,8 @@
     "mutant": "",
     "status": "ok",
     "verdict": "PASS",
-    "p95_staleness_ms": 826.34,
-    "loss_rate": 0.703807,
+    "p95_staleness_ms": 721.82,
+    "loss_rate": 0.705437,
     "system_loss": 0
   }
 ]

@@ -4,7 +4,9 @@ The probe is four pieces in a line: a load generator writes frames, an adapter
 carries them into the system under test, the same adapter carries them back, and a
 sink folds them into a view while counting everything it does. Checks read the
 counters afterwards. Nothing in that line knows about Kafka, NATS, etcd or Redis
-except the adapter.
+except the adapter. A recording, when one is named, only fills the payload. The
+reader recognises the file format and the layout can still be overridden. See
+[`datasets.md`](datasets.md).
 
 ```
 loadgen.py        spec.py         adapters/*.py        sink.py         checks.py
