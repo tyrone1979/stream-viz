@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0 — 2026-12-21
+
+The fold rate and the queue depth can be set apart.
+
+### Measurement
+
+* `SinkSpec.fold_batch`, `svprobe run --fold-batch N` and `fold_batches` in a
+  campaign matrix fix the frames folded per tick. The default, 0, keeps the
+  previous behaviour of folding up to one queue's worth, so the fold rate stays
+  `capacity / tick_s`. The reported service rate uses the fold batch when it is set,
+  and run slugs gain an `f<N>` part.
+
+### Records
+
+* `measurements/runs/` adds the repetition, queue-depth, capacity, real-fault and
+  consumer-lag records, with the campaign files of the first three in `campaigns/`.
+
 ## 0.3.0 — 2026-12-21
 
 A run can replay a real recording. The format is recognised from the file, the
