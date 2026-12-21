@@ -11,7 +11,15 @@ svprobe run --sut loopback --dataset path/to/100.hea --rate 200 --duration 4
 
 `inspect` recognises the format and prints the channels, the delimiter and the
 sample rate when the file stores one. The web UI has the same recognition, and
-every recognised field can be overridden before the run.
+every recognised field can be overridden before the run. Changing the recording
+path clears the previous format and column overrides.
+
+The repository ships two recordings used by the recording campaigns:
+
+* `measurements/recordings/100.hea` with `100.dat` — MIT-BIH record 100, WFDB,
+  channels `MLII` and `V5`, 360 Hz;
+* `measurements/recordings/skab-valve1-1.csv` — SKAB valve 1, semicolon-delimited,
+  with a `datetime` column that is not sent as a channel.
 
 ## Formats read with the standard library
 
@@ -46,6 +54,7 @@ missing.
 ```bash
 svprobe inspect recording.dat --dataset-format delimited --dataset-option delimiter=',' --dataset-option columns=1,2
 svprobe run --sut kafka --address 10.0.0.5:19092 --dataset recording.csv --dataset-option columns=ax,ay
+svprobe run --sut loopback --dataset measurements/recordings/100.hea --dataset-option columns=MLII,V5
 ```
 
 A campaign file puts the same fields under `load`:
