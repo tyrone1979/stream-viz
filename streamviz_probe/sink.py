@@ -1,7 +1,7 @@
 """The consumer pipeline under test.
 
 The sink owns one bounded queue, one admission policy and one fold loop.  Adapter
-threads call :meth:`BoundedSink.push`; the fold loop drains at most ``capacity``
+threads call :meth:`BoundedSink.push`; the fold loop drains at most ``per_tick``
 samples per tick, folds them into a view and stamps the freshness of that view.
 
 The counters are chosen so that one identity closes for every policy::
@@ -198,9 +198,9 @@ class BoundedSink:
                 time.sleep(delay)
             batch: list[tuple[bytes, float]] = []
             with self._cv:
-                while self._q and len(batch) < self.spec.capacity:
+                while self._q and len(batch) < self.spec.per_tick:
                     batch.append(self._q.popleft())
-                if len(batch) >= self.spec.capacity and self._q:
+                if len(batch) >= self.spec.per_tick and self._q:
                     self.c.folds_hit_limit += 1
                 self.c.folds += 1
                 self._cv.notify_all()

@@ -1,0 +1,43 @@
+{
+  "name": "ceiling",
+  "comment": "Capacity of the probe itself: the loopback adapter, which has no system under test, and Kafka, offered rates up to 51,200 samples/s with a fold rate of 204,800 samples/s so the consumer is never the bottleneck.",
+  "sla": {
+    "p95_staleness_ms": 50.0,
+    "p99_latency_ms": 200.0,
+    "recovery_budget_s": 2.0
+  },
+  "enforce_sla": false,
+  "suts": [
+    {
+      "name": "loopback",
+      "label": "loopback"
+    },
+    {
+      "name": "kafka",
+      "label": "kafka",
+      "address": "172.17.19.239:19092"
+    }
+  ],
+  "matrix": {
+    "policies": [
+      "drop_oldest"
+    ],
+    "capacities": [
+      4096
+    ],
+    "fold_batches": [
+      4096
+    ],
+    "rates": [
+      800,
+      3200,
+      12800,
+      25600,
+      51200
+    ],
+    "repeats": 3,
+    "duration_s": 6,
+    "channels": 4,
+    "tick_s": 0.02
+  }
+}
