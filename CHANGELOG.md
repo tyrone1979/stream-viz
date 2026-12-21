@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.4.2 — 2026-12-21
+
+Accounting edge cases, and the fault and lag campaigns in the repository.
+
+### Measurement
+
+* `system_loss` no longer counts duplicate deliveries as handed frames, so a
+  redelivery cannot hide a lost frame; `conservation` compares with
+  `produced + duplicate_deliveries`.
+* A frame offered once the sink has begun to stop is a `shutdown_discard`
+  instead of a queued frame nobody counts. A blocked producer is released when
+  the sink stops.
+* The MQTT, RocketMQ and loopback adapters hand their client-side buffer to the
+  sink before closing.
+* Delivery latencies and discard ages are thinned evenly across the run when a
+  record holds more than 50,000 of them; earlier records keep the first 50,000,
+  which covers only the start of a fast run.
+* `tick_measured_s` is the mean interval between fold ticks, not the nominal tick.
+* The load generator carries at most one second of unpublished load, and drops
+  the main phase's backlog when the tail starts.
+* The `outage` mutant times its window from the first publish rather than from
+  construction.
+
+### Campaigns
+
+* A hand-written `runs` entry gets a constant load unless its `load` block sets
+  `burst_factor`. `mutation.json` and `extended-mutation.json` now say
+  `burst_factor: 3`, which they always ran with.
+* `scripts/faults/` holds the fault and lag campaigns: both plans, the fault
+  injector, the per-run driver and an SSH orchestrator that reads no credentials.
+
+### Records
+
+* `svprobe rescore` over all 818 records in `measurements/runs/` changes no
+  check and no verdict.
+
 ## 0.4.1 — 2026-12-21
 
 A view that stops updating fails the contract.

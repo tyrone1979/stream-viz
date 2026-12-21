@@ -90,8 +90,8 @@ def run(spec: RunSpec, adapter_options: dict | None = None, settle_s: float = 1.
             "staleness_ms": [round(v, 3) for v in sink_res.staleness_ms],
             "fold_end_s": [round(v, 6) for v in sink_res.fold_end_s],
             "tick_end_s": [round(v, 6) for v in sink_res.tick_end_s],
-            "discard_age_ms": [round(v, 3) for v in sink_res.discard_age_ms[:MAX_LATENCY_SAMPLES]],
-            "latency_ms": [round(v, 3) for v in sink_res.latency_ms[:MAX_LATENCY_SAMPLES]],
+            "discard_age_ms": [round(v, 3) for v in _thin(sink_res.discard_age_ms, MAX_LATENCY_SAMPLES)],
+            "latency_ms": [round(v, 3) for v in _thin(sink_res.latency_ms, MAX_LATENCY_SAMPLES)],
             "accepted_max_seq": {str(k): v for k, v in sink_res.accepted_max_seq.items()},
             "folded_max_seq": {str(k): v for k, v in sink_res.folded_max_seq.items()},
             "view_seq": {str(k): v for k, v in sink_res.view_seq.items()},
@@ -137,6 +137,17 @@ def _settle(sink: BoundedSink, produced: int, timeout: float, stall_s: float):
             return False, True
         time.sleep(0.02)
     return sink.c.offered >= produced, False
+
+
+def _thin(values: list[float], limit: int) -> list[float]:
+    """At most ``limit`` values taken evenly across the whole run, in order.
+
+    Keeping the first ``limit`` would describe only the start of a fast run.
+    """
+    if len(values) <= limit:
+        return list(values)
+    step = len(values) / limit
+    return [values[int(i * step)] for i in range(limit)]
 
 
 def _jsonable(obj):

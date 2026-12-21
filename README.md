@@ -46,7 +46,7 @@ streamviz_probe/          the package (adapters, sink, checks, report, web UI)
 campaigns/                run matrices: contract, overload, mutation, extended*, recording*
 docs/                     quickstart, architecture, checks, datasets, adapters, engines
 tests/                    the unit tests (no external service needed)
-scripts/                  the Spark/Flink engine jobs and SUT start/stop
+scripts/                  the Spark/Flink engine jobs, SUT start/stop, the fault and lag campaigns
 report/                   the generated report and its figures
 measurements/recordings/  the MIT-BIH and SKAB files used by the recording campaigns
 measurements/runs/        every record the evaluation produced, as plain JSON
@@ -194,6 +194,22 @@ replay the files in `measurements/recordings/`. Those paths are the lab paths
 them here. A system entry may declare its own `sla` when the deployment cannot
 meet the broker budget.
 
+The fault and lag campaigns need a second host whose systems can be crashed,
+delayed and partitioned, so they are driven over SSH rather than by
+`svprobe campaign`. `scripts/faults/` holds both plans (`faults.json`, `lag.json`),
+the fault injector that runs on the system host (`fault.sh`), the per-run driver
+that runs on the probe host (`faultrun.py`) and the orchestrator:
+
+```bash
+export SVPROBE_SUT_HOST=sut.example SVPROBE_PROBE_HOST=probe.example
+python scripts/faults/orchestrate.py scripts/faults/faults.json   # writes measurements/runs/faults/
+python scripts/faults/orchestrate.py scripts/faults/lag.json      # writes measurements/runs/lag/
+```
+
+SSH uses your own keys and `known_hosts`. The system addresses in the two plans
+are the lab's; on the system host, `fault.sh` takes its addresses and interface
+from `SVPROBE_SUT_IP`, `SVPROBE_PROBE_IP` and `SVPROBE_DEV`.
+
 ## The same thing in a browser
 
 ```bash
@@ -279,4 +295,4 @@ See [`CITATION.cff`](https://github.com/tyrone1979/stream-viz/blob/main/CITATION
 ## Status
 
 Research software: the measurement model and the checks are stable, the adapter set
-covers brokers, log stores and stream engines. Version `0.4.1`.
+covers brokers, log stores and stream engines. Version `0.4.2`.

@@ -1,0 +1,12 @@
+{
+  "name": "lag",
+  "comment": "Kafka consumer lag sampled every 0.25 s beside the probe's own loss and staleness: 20 s runs (several 5 s auto-commit intervals), drop-oldest and block, four rates, queue of 8 frames. Run with scripts/faults/orchestrate.py.",
+  "duration_s": 20,
+  "repeats": 3,
+  "capacity": 8,
+  "lag": true,
+  "suts": {
+    "kafka": {"adapter": "kafka", "address": "172.17.19.239:19092", "options": [], "ports": "19092,19093,19094"}
+  },
+  "plan": {"sut": "kafka", "policies": ["drop_oldest", "block"], "rates": [200, 400, 800, 1600]}
+}

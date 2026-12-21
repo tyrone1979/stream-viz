@@ -1,0 +1,32 @@
+{
+  "name": "faults",
+  "comment": "Real faults injected on the host of the systems under test during a 12 s run at 200 samples/s, drop-oldest, queue of 8 frames, contract deciding. Each fault starts 4 s after the load begins. Run with scripts/faults/orchestrate.py.",
+  "duration_s": 12,
+  "inject_at_s": 4.0,
+  "repeats": 3,
+  "policy": "drop_oldest",
+  "capacity": 8,
+  "rate": 200,
+  "lag": false,
+  "suts": {
+    "kafka":     {"adapter": "kafka", "address": "172.17.19.239:19092", "options": [], "ports": "19092,19093,19094"},
+    "nats-js":   {"adapter": "nats",  "address": "172.17.19.239:4222",  "options": [], "ports": "4222"},
+    "nats-core": {"adapter": "nats",  "address": "172.17.19.239:4222",  "options": ["core=true"], "ports": "4222"},
+    "redis":     {"adapter": "redis", "address": "172.17.19.239:6379",  "options": [], "ports": "6379"},
+    "mqtt-qos1": {"adapter": "mqtt",  "address": "172.17.19.239:1883",  "options": ["qos=1"], "ports": "1883"}
+  },
+  "cells": [
+    ["none", "kafka"], ["none", "nats-js"], ["none", "nats-core"], ["none", "redis"], ["none", "mqtt-qos1"],
+    ["crash", "redis"], ["crash", "mqtt-qos1"], ["crash", "nats-js"],
+    ["leader", "kafka"],
+    ["delay", "kafka"], ["delay", "nats-js"], ["delay", "redis"],
+    ["part", "kafka"], ["part", "nats-core"], ["part", "redis"]
+  ],
+  "faults": {
+    "crash":  {"hold_s": 3, "targets": {"redis": "redis", "mqtt-qos1": "mqtt", "nats-js": "nats1"}},
+    "leader": {"hold_s": 5, "comment": "the Kafka broker that leads the run's topic; target kafka<N> with N = leader port - 19091"},
+    "delay":  {"hold_s": 3, "delay_ms": 200},
+    "part":   {"hold_s": 3}
+  },
+  "rejoin_wait_s": 45
+}

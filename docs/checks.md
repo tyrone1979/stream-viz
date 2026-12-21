@@ -19,6 +19,17 @@ reported first.
 
 Observed value: `produced`. Limit: the same number, computed the other way.
 
+`system_loss` is the residual `produced − (offered − malformed − duplicate_deliveries)`.
+A second delivery of a frame is offered and folded like any other, so it appears
+on the left of the identity as well: with duplicates the limit becomes
+`produced + duplicate_deliveries`. Subtracting them keeps a redelivery from
+cancelling a frame the system lost.
+
+A frame offered after the sink has begun to stop is counted as a
+`shutdown_discard`, and adapters that buffer frames inside the client (MQTT,
+RocketMQ) hand that buffer to the sink before they close, so a frame the client
+already received is never reported as the system's loss.
+
 ## `no_system_loss` — deciding, with two qualifications
 
 *Observed:* `system_loss` — frames handed to the system that never came back.
