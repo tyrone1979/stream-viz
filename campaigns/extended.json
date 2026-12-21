@@ -14,8 +14,7 @@
      "comment": "record-at-a-time engine: expected to meet the same budget a broker does, and it does.",
      "options": {"prime_budget_s": 120}},
     {"name": "spark", "label": "spark", "address": "172.17.19.239:19092",
-     "sla": {"p95_staleness_ms": 300.0, "p99_latency_ms": 500.0, "recovery_budget_s": 5.0},
-     "comment": "micro-batch engine: a 200 ms trigger plus the Kafka write is the latency floor, so the budgets are declared per system rather than inherited from the broker default (p95 50 / p99 200).",
+     "comment": "continuous engine, record at a time: judged against the same budget a broker uses.",
      "options": {"prime_budget_s": 120}}
   ],
   "matrix": {

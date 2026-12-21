@@ -1,0 +1,1054 @@
+%% Supplementary tables for the StreamViz IST manuscript.
+%% Compiled separately so these pages are not part of the main article.
+\documentclass[3p,times]{elsarticle}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\journal{Information and Software Technology}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\newcommand{\stab}[2]{%
+  \par\medskip
+  \refstepcounter{table}%
+  \noindent\textbf{Table~\thetable.} #1\label{#2}\par
+  \smallskip
+}
+
+%% A longtable with an empty \LTcaptype does not step its own counter, so every
+%% longtable would share one set of column widths in the auxiliary file.
+%% \stabLTnext gives each longtable its own number.
+\makeatletter
+\newcommand{\stabLTnext}{\global\advance\c@LT@tables\@ne}
+\makeatother
+
+\makeatletter
+\patchcmd{\MaketitleBox}{%
+    \hrule\vskip12pt
+    \ifvoid\absbox\else\unvbox\absbox\par\vskip10pt\fi
+    \ifvoid\keybox\else\unvbox\keybox\par\vskip10pt\fi
+    \hrule\vskip12pt
+}{%
+    \hrule\vskip12pt
+}{}{\errmessage{title rule patch failed}}
+\makeatother
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Supplementary material}
+\end{frontmatter}
+
+Each entry below is the median of three executions of one configuration.
+Staleness is the post-fold 95th percentile, in milliseconds.
+Discards are frame-FIFO packets.
+Where a cell contains a slash, the first number is staleness and the second is the discard count.
+A range in brackets is the minimum and maximum of the three executions.
+
+\section{Offered-load matrix}
+\label{sec:s1}
+
+Table~\ref{tab:s1} is the record-100 matrix.
+Record 100 is from the MIT-BIH Arrhythmia Database~\cite{moody2001,goldberger2000}.
+The rows are offered-load ratio and frame-FIFO capacity in packets.
+At a fixed ratio the configured arrival rate scales with capacity, so a larger FIFO in one row is not the same absolute rate as a smaller FIFO in the row above it.
+Through ratio 0.8 every policy discards nothing.
+From ratio 1.25 the staleness medians separate as drop-oldest, capped-growth, drop-newest, then block.
+
+\stab{Record 100, every offered-load cell.}{tab:s1}
+\begin{center}
+\footnotesize
+\begin{tabular}{rrrrrr}
+\toprule
+Ratio & $C$ & Drop-oldest & Drop-newest & Block & Capped-growth \\
+\midrule
+0.50 & 8 & 9.0 / 0 & 10.0 / 0 & 10.0 / 0 & 9.0 / 0 \\
+0.50 & 16 & 5.0 / 0 & 6.0 / 0 & 6.0 / 0 & 6.0 / 0 \\
+0.50 & 32 & 5.0 / 0 & 5.0 / 0 & 5.0 / 0 & 5.0 / 0 \\
+0.80 & 8 & 6.0 / 0 & 6.0 / 0 & 6.0 / 0 & 6.0 / 0 \\
+0.80 & 16 & 5.0 / 0 & 5.0 / 0 & 5.0 / 0 & 5.0 / 0 \\
+0.80 & 32 & 5.0 / 0 & 5.0 / 0 & 5.0 / 0 & 5.0 / 0 \\
+1.00 & 8 & 5.0 / 32 & 6.0 / 34 & 36.0 / 0 & 6.0 / 0 \\
+1.00 & 16 & 5.0 / 60 & 5.0 / 59 & 20.0 / 0 & 5.0 / 0 \\
+1.00 & 32 & 5.0 / 20 & 5.0 / 24 & 12.0 / 0 & 5.0 / 0 \\
+1.25 & 8 & 5.0 / 310 & 9.6 / 310 & 595.2 / 284 & 5.0 / 0 \\
+1.25 & 16 & 4.3 / 311 & 9.0 / 310 & 298.2 / 268 & 5.0 / 0 \\
+1.25 & 32 & 5.0 / 301 & 9.0 / 304 & 151.6 / 228 & 6.0 / 0 \\
+1.50 & 8 & 5.0 / 505 & 12.0 / 504 & 810.6 / 484 & 5.0 / 0 \\
+1.50 & 16 & 5.0 / 502 & 12.0 / 505 & 407.3 / 462 & 5.0 / 0 \\
+1.50 & 32 & 4.5 / 498 & 11.0 / 495 & 207.2 / 432 & 7.0 / 0 \\
+2.00 & 8 & 4.3 / 752 & 15.0 / 752 & 911.3 / 732 & 5.0 / 0 \\
+2.00 & 16 & 4.7 / 748 & 15.0 / 748 & 457.1 / 716 & 5.0 / 0 \\
+2.00 & 32 & 6.0 / 735 & 16.0 / 748 & 228.5 / 668 & 6.7 / 0 \\
+3.00 & 8 & 3.0 / 996 & 17.0 / 999 & 798.7 / 980 & 5.0 / 0 \\
+3.00 & 16 & 4.0 / 996 & 17.0 / 988 & 400.8 / 958 & 6.5 / 0 \\
+3.00 & 32 & 7.4 / 974 & 18.2 / 980 & 210.6 / 896 & 12.2 / 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\par\medskip
+\noindent\begin{minipage}{\textwidth}
+\centering
+\refstepcounter{figure}%
+\includegraphics[width=0.6\textwidth]{Fig_E1_capacity.png}
+\par\smallskip
+\noindent\textbf{Figure~\thefigure.} Record 100 at nominal ratio 1.5 in Table~\ref{tab:s1}. (a)~Post-fold staleness p95 divided by run length. Block stays near 330\,ms/s at all three capacities. (b)~Frame-FIFO discards. Each marker is the median of three executions. Run lengths are 2.5, 1.25, and 0.625\,s.\label{fig:s-capacity}
+\end{minipage}
+\par\medskip
+
+\section{Fixed arrival rate}
+\label{sec:s2}
+
+Table~\ref{tab:s2} is E1-B, executed independently of the offered-load matrix in Table~\ref{tab:s1}.
+It holds the producer at 11.776\,Mbit/s, the rate that realizes an offered-load ratio of 2 when the frame FIFO holds 8 packets, and changes only the capacity.
+The implied ratios are then 2, 1, and 0.5 at 8, 16, and 32 packets.
+The capacity-8 medians lie near the matrix cell at ratio 2 and capacity 8, and they come from this separate execution.
+At capacity 8, drop-oldest is 4.0\,ms here and 4.35\,ms in the matrix, both with 752 discards.
+Each run sends 3000 datagrams.
+At 32 packets the maximum occupancy is 18 and every policy discards nothing.
+
+\stab{Record 100 at a fixed 11.776\,Mbit/s.}{tab:s2}
+\begin{center}
+\footnotesize
+\begin{tabular}{llrr}
+\toprule
+Capacity (packets) & Policy & Staleness p95 & FIFO discards \\
+\midrule
+8 & drop-oldest & 4.0 [4.0, 5.0] & 752 [752, 753] \\
+8 & drop-newest & 14.35 [14.0, 15.0] & 752 [752, 753] \\
+8 & block & 903.5 [901.5, 904.5] & 736 [732, 737] \\
+8 & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] \\
+16 & drop-oldest & 5.0 [5.0, 5.0] & 54 [54, 62] \\
+16 & drop-newest & 5.0 [5.0, 5.3] & 56 [54, 59] \\
+16 & block & 20.0 [19.0, 20.0] & 0 [0, 0] \\
+16 & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] \\
+32 & drop-oldest & 5.0 [5.0, 5.0] & 0 [0, 0] \\
+32 & drop-newest & 5.0 [5.0, 5.0] & 0 [0, 0] \\
+32 & block & 5.0 [5.0, 5.0] & 0 [0, 0] \\
+32 & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Budget sweep}
+\label{sec:s-budget}
+
+Table~\ref{tab:s-budget} is the budget sweep of the main text.
+The link is 8\,Mbit/s and the frame FIFO holds 8 packets.
+Each cell is the median of three executions.
+
+\stab{Budget sweep on record 100 at 8\,Mbit/s and 8 packets.}{tab:s-budget}
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Injected budget (ms) & Drop-oldest & Drop-newest & Block & Capped-growth & \shortstack[r]{Capped-growth\\packets per frame} \\
+\midrule
+20 & 5.0 / 402   & 10.0 / 404   & 715.5 / 380   & 5.0 / 0 & 10.9 \\
+40 & 5.0 / 945   & 30.0 / 946   & 1659.6 / 932  & 6.0 / 0 & 21.7 \\
+80 & 5.0 / 1212  & 70.0 / 1213  & 2125.8 / 1204 & 7.0 / 0 & 42.7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\par\smallskip
+{\footnotesize Post-fold staleness p95 in milliseconds, then frame-FIFO discards. The last column is the median number of packets folded per frame under capped-growth. Every block discard follows a block timeout, and capped-growth recorded no hard-cap discard.\par}
+
+\section{Burst seeds}
+\label{sec:s3}
+
+Table~\ref{tab:s3} repeats one synthetic schedule on ten seeds.
+The burst is 0.9\,s and the outage is 0.4\,s on every seed.
+The seed changes the sample values and leaves the schedule fixed.
+The staleness order is drop-oldest, capped-growth, drop-newest, then block on all ten seeds.
+These rows and the burst figure in the main text are separate executions.
+Section~\ref{sec:repro} gives the script and the raw file for each.
+
+\stab{Burst results on ten seeds.}{tab:s3}
+\begin{center}
+\footnotesize
+\begin{tabular}{rrrrr}
+\toprule
+Seed & Drop-oldest & Drop-newest & Block & Capped-growth \\
+\midrule
+11 & 5.0 / 4160 & 42.0 / 4161 & 5998.6 / 3634 & 7.0 / 0 \\
+19 & 5.0 / 4158 & 42.0 / 4160 & 5996.6 / 3633 & 7.0 / 0 \\
+29 & 6.0 / 4160 & 42.0 / 4159 & 5995.6 / 3633 & 7.0 / 0 \\
+37 & 6.0 / 4160 & 42.0 / 4159 & 5998.6 / 3633 & 7.0 / 0 \\
+53 & 6.0 / 4160 & 42.0 / 4158 & 5995.6 / 3633 & 7.0 / 0 \\
+71 & 6.0 / 4160 & 42.0 / 4161 & 5994.5 / 3633 & 7.0 / 0 \\
+89 & 6.0 / 4158 & 42.0 / 4158 & 5994.6 / 3634 & 7.0 / 0 \\
+113 & 6.0 / 4160 & 42.0 / 4160 & 5997.6 / 3633 & 7.0 / 0 \\
+131 & 5.0 / 4160 & 42.0 / 4160 & 5996.6 / 3634 & 7.0 / 0 \\
+149 & 5.5 / 4159 & 42.0 / 4160 & 5993.6 / 3633 & 7.0 / 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Dashboard polling}
+\label{sec:s4}
+
+Table~\ref{tab:s4} is the observer-effect grid on record 100.
+The replay is 8\,Mbit/s into a frame FIFO of 8 packets, for 6000 datagrams.
+CPU is process cores.
+Latency is the median request time in milliseconds, and is left blank when no poll was issued.
+The staleness median stays at 5.0\,ms in every cell.
+For drop-oldest, process CPU rises from 0.152 cores with no dashboard to 0.204 cores at 8\,Hz.
+
+\stab{Dashboard polling on record 100.}{tab:s4}
+\begin{center}
+\footnotesize
+\begin{tabular}{llrrrrr}
+\toprule
+Mode & Policy & Staleness p95 & Discards & CPU & Polls & Latency \\
+\midrule
+headless & drop-oldest & 5.0 [5.0, 5.0] & 811 [806, 812] & 0.152 & 0 & -- \\
+connected twice & drop-oldest & 5.0 [5.0, 5.0] & 810 [809, 813] & 0.152 & 2 & 8.6 \\
+poll 1\,Hz & drop-oldest & 5.0 [5.0, 5.0] & 812 [808, 813] & 0.159 & 6 & 8.2 \\
+poll 4\,Hz & drop-oldest & 5.0 [5.0, 5.0] & 811 [811, 811] & 0.181 & 24 & 8.0 \\
+poll 8\,Hz & drop-oldest & 5.0 [5.0, 5.0] & 813 [810, 814] & 0.204 & 47 & 5.3 \\
+headless & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] & 0.160 & 0 & -- \\
+connected twice & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] & 0.157 & 2 & 8.1 \\
+poll 1\,Hz & capped-growth (50$\times$) & 5.0 [5.0, 5.3] & 0 [0, 0] & 0.169 & 6 & 7.6 \\
+poll 4\,Hz & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] & 0.187 & 24 & 7.3 \\
+poll 8\,Hz & capped-growth (50$\times$) & 5.0 [5.0, 6.0] & 0 [0, 0] & 0.203 & 47 & 5.5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Reproducing the reported runs}
+\label{sec:repro}
+
+The main text gives the repository address.
+This section names the files that correspond to the reported runs.
+In the code, the policy called capped-growth in the main text is selected by the identifier \texttt{unbounded}, and that is also its stored policy name.
+Python 3.14.10 is the interpreter recorded in the metadata of E1, E1-B, E2, E2-B, and E3,
+and the E5 batches ran on Python 3.12.3.
+Package floors are in \path{requirements.txt}.
+The host is the Dell Precision 7920 named in the main text.
+Table~\ref{tab:runners} names the runner and the raw record for each batch.
+
+\stab{Runner and raw record for each batch.}{tab:runners}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Batch & Runner & Raw record \\
+\midrule
+E1 & \path{experiments/replay/run_e1.py} & \path{measurements/ist/E1_rate_capacity/raw/} \\
+E1-B & \path{experiments/replay/run_e1b.py} & \path{measurements/ist/E1B_fixed_rate/raw/} \\
+E2 & \path{experiments/replay/run_e2.py} & \path{measurements/ist/E2_burst_robustness/raw/} \\
+E2-B & \path{experiments/replay/run_e2b.py} & \path{measurements/ist/E2B_burst_profiles/raw/} \\
+E3 & \path{experiments/replay/run_e3.py} & \path{measurements/ist/E3_observer_effect/raw/} \\
+Budget & \path{examples/run_policy_ablation.py} & \path{measurements/ist/budget_rerun/policy_ablation.json} \\
+Burst figure & \path{examples/run_extreme_scenario.py} & \path{measurements/ist/burst_rerun/extreme_scenario.json} \\
+E1-C & \path{experiments/replay/run_e1_fixed.py} & \path{measurements/ist/E1C_fixed_duration/raw/} \\
+E5 & \path{experiments/replay/run_domains.py} & \path{measurements/ist/E5_domains/short/raw/} \\
+E5-C & \path{experiments/replay/run_domains.py} & \path{measurements/ist/E5_domains/steady/raw/} \\
+E5-L & \path{experiments/replay/run_domains.py} & \path{measurements/ist/E5_domains/long/raw/} \\
+E1-R & \path{experiments/replay/run_domains.py} & \path{measurements/ist/E5_domains/dell_sleep/raw/} \\
+E5-S & \path{experiments/replay/run_split.py} & \path{measurements/ist/E5_split/headline/} \\
+E5-P & \path{experiments/replay/run_split.py} & \path{measurements/ist/E5_split/poll/} \\
+E4 & \path{experiments/replay/run_e4.py} & \path{measurements/ist/E4_measurement_validation/oracle_results.json} \\
+E4 seeded & \path{experiments/replay/oracle_seeded_report.py} & \path{measurements/ist/E4_seeded/report.json} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The test oracle implementation is \path{tests/measurement_oracle/}.
+Cell medians of E1--E3 are recomputed by \path{experiments/replay/analyze.py}.
+The 30\,s medians are taken from the raw records in \path{measurements/ist/E1C_fixed_duration/raw/}.
+The E5 medians are taken from the three raw directories named above, and those of E1-R, E5-S, and E5-P from the three named with them.
+The clock comparisons of E5-S and E5-P are stored next to their raw records, in \path{headline_clock.json} and \path{poll_clock.json}.
+In both batches the sender ran \path{experiments/replay/run_split.py} on the workstation, and the receiver on the second host ran \path{experiments/replay/remote_cell.py}.
+The capacity, budget, and burst figures are drawn by \path{examples/make_figures.py}.
+The E2 seed-11 median and the burst-figure median come from the two files above.
+They are separate executions and are left as separate records.
+The address in the main text is \url{https://github.com/tyrone1979/stream-viz}.
+The budget file records \path{seconds_per_run} as 30.0.
+Each of its 72 executions sent 3000 datagrams and lasted 3.26--3.37\,s.
+\section{Fold count, measured tick, and effective load}
+\label{sec:s6}
+
+Table~\ref{tab:s6} is every E1 cell.
+\(n\) is the median number of non-empty folds.
+The tick is the median interval between consecutive ticks of a run.
+The table gives the median of the three executions.
+Effective load is the nominal ratio scaled by the measured tick divided by the configured 20\,ms tick.
+The configured ratio is the value used to choose the sending rate.
+Cells that share it share the measured tick to within 0.1\,ms.
+
+\stab{Fold count, tick, and effective load for every E1 cell.}{tab:s6}
+\begingroup
+\footnotesize
+\def\LTcaptype{}%
+\edef\stabTableNumber{\arabic{table}}%
+\stabLTnext
+\begin{longtable}{lrrlrrr}
+\toprule
+Recording & Ratio & Capacity & Policy & \(n\) & Tick (ms) & Effective load \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\textbf{Table~\thetable\ (continued)}}\\
+\toprule
+Recording & Ratio & Capacity & Policy & \(n\) & Tick (ms) & Effective load \\
+\midrule
+\endhead
+GW150914 & 0.5 & 8 & drop-oldest & 372 & 20.2 & 0.505 \\
+GW150914 & 0.5 & 8 & drop-newest & 372 & 20.2 & 0.505 \\
+GW150914 & 0.5 & 8 & block & 372 & 20.2 & 0.505 \\
+GW150914 & 0.5 & 8 & capped-growth (50$\times$) & 373 & 20.2 & 0.505 \\
+GW150914 & 1 & 8 & drop-oldest & 186 & 20.2 & 1.010 \\
+GW150914 & 1 & 8 & drop-newest & 186 & 20.2 & 1.010 \\
+GW150914 & 1 & 8 & block & 187 & 20.2 & 1.010 \\
+GW150914 & 1 & 8 & capped-growth (50$\times$) & 186 & 20.2 & 1.010 \\
+GW150914 & 3 & 8 & drop-oldest & 62 & 20.2 & 3.030 \\
+GW150914 & 3 & 8 & drop-newest & 63 & 20.2 & 3.030 \\
+GW150914 & 3 & 8 & block & 63 & 20.2 & 3.030 \\
+GW150914 & 3 & 8 & capped-growth (50$\times$) & 63 & 20.2 & 3.030 \\
+record 100 & 0.5 & 8 & drop-oldest & 373 & 20.2 & 0.505 \\
+record 100 & 0.5 & 8 & drop-newest & 373 & 20.2 & 0.505 \\
+record 100 & 0.5 & 8 & block & 373 & 20.2 & 0.505 \\
+record 100 & 0.5 & 8 & capped-growth (50$\times$) & 373 & 20.2 & 0.505 \\
+record 100 & 0.5 & 16 & drop-oldest & 187 & 20.2 & 0.505 \\
+record 100 & 0.5 & 16 & drop-newest & 187 & 20.2 & 0.505 \\
+record 100 & 0.5 & 16 & block & 187 & 20.2 & 0.505 \\
+record 100 & 0.5 & 16 & capped-growth (50$\times$) & 187 & 20.2 & 0.505 \\
+record 100 & 0.5 & 32 & drop-oldest & 94 & 20.2 & 0.505 \\
+record 100 & 0.5 & 32 & drop-newest & 94 & 20.2 & 0.505 \\
+record 100 & 0.5 & 32 & block & 94 & 20.2 & 0.505 \\
+record 100 & 0.5 & 32 & capped-growth (50$\times$) & 94 & 20.2 & 0.505 \\
+record 100 & 0.8 & 8 & drop-oldest & 233 & 20.2 & 0.808 \\
+record 100 & 0.8 & 8 & drop-newest & 233 & 20.1 & 0.804 \\
+record 100 & 0.8 & 8 & block & 233 & 20.2 & 0.808 \\
+record 100 & 0.8 & 8 & capped-growth (50$\times$) & 233 & 20.2 & 0.808 \\
+record 100 & 0.8 & 16 & drop-oldest & 117 & 20.2 & 0.808 \\
+record 100 & 0.8 & 16 & drop-newest & 117 & 20.2 & 0.808 \\
+record 100 & 0.8 & 16 & block & 117 & 20.2 & 0.808 \\
+record 100 & 0.8 & 16 & capped-growth (50$\times$) & 117 & 20.2 & 0.808 \\
+record 100 & 0.8 & 32 & drop-oldest & 59 & 20.2 & 0.808 \\
+record 100 & 0.8 & 32 & drop-newest & 59 & 20.2 & 0.808 \\
+record 100 & 0.8 & 32 & block & 59 & 20.2 & 0.808 \\
+record 100 & 0.8 & 32 & capped-growth (50$\times$) & 59 & 20.2 & 0.808 \\
+record 100 & 1 & 8 & drop-oldest & 187 & 20.2 & 1.010 \\
+record 100 & 1 & 8 & drop-newest & 187 & 20.2 & 1.010 \\
+record 100 & 1 & 8 & block & 187 & 20.2 & 1.010 \\
+record 100 & 1 & 8 & capped-growth (50$\times$) & 187 & 20.2 & 1.010 \\
+record 100 & 1 & 16 & drop-oldest & 94 & 20.2 & 1.010 \\
+record 100 & 1 & 16 & drop-newest & 94 & 20.2 & 1.010 \\
+record 100 & 1 & 16 & block & 94 & 20.2 & 1.010 \\
+record 100 & 1 & 16 & capped-growth (50$\times$) & 94 & 20.2 & 1.010 \\
+record 100 & 1 & 32 & drop-oldest & 48 & 20.2 & 1.010 \\
+record 100 & 1 & 32 & drop-newest & 48 & 20.2 & 1.010 \\
+record 100 & 1 & 32 & block & 48 & 20.2 & 1.010 \\
+record 100 & 1 & 32 & capped-growth (50$\times$) & 48 & 20.2 & 1.010 \\
+record 100 & 1.25 & 8 & drop-oldest & 150 & 20.2 & 1.262 \\
+record 100 & 1.25 & 8 & drop-newest & 150 & 20.2 & 1.262 \\
+record 100 & 1.25 & 8 & block & 150 & 20.2 & 1.262 \\
+record 100 & 1.25 & 8 & capped-growth (50$\times$) & 150 & 20.2 & 1.262 \\
+record 100 & 1.25 & 16 & drop-oldest & 75 & 20.2 & 1.263 \\
+record 100 & 1.25 & 16 & drop-newest & 75 & 20.2 & 1.263 \\
+record 100 & 1.25 & 16 & block & 75 & 20.2 & 1.262 \\
+record 100 & 1.25 & 16 & capped-growth (50$\times$) & 76 & 20.2 & 1.262 \\
+record 100 & 1.25 & 32 & drop-oldest & 38 & 20.2 & 1.262 \\
+record 100 & 1.25 & 32 & drop-newest & 38 & 20.2 & 1.262 \\
+record 100 & 1.25 & 32 & block & 38 & 20.2 & 1.262 \\
+record 100 & 1.25 & 32 & capped-growth (50$\times$) & 38 & 20.2 & 1.262 \\
+record 100 & 1.5 & 8 & drop-oldest & 125 & 20.2 & 1.515 \\
+record 100 & 1.5 & 8 & drop-newest & 125 & 20.1 & 1.508 \\
+record 100 & 1.5 & 8 & block & 125 & 20.2 & 1.515 \\
+record 100 & 1.5 & 8 & capped-growth (50$\times$) & 125 & 20.2 & 1.515 \\
+record 100 & 1.5 & 16 & drop-oldest & 63 & 20.2 & 1.515 \\
+record 100 & 1.5 & 16 & drop-newest & 63 & 20.2 & 1.515 \\
+record 100 & 1.5 & 16 & block & 63 & 20.2 & 1.515 \\
+record 100 & 1.5 & 16 & capped-growth (50$\times$) & 63 & 20.2 & 1.515 \\
+record 100 & 1.5 & 32 & drop-oldest & 32 & 20.2 & 1.515 \\
+record 100 & 1.5 & 32 & drop-newest & 32 & 20.2 & 1.515 \\
+record 100 & 1.5 & 32 & block & 32 & 20.2 & 1.515 \\
+record 100 & 1.5 & 32 & capped-growth (50$\times$) & 32 & 20.2 & 1.515 \\
+record 100 & 2 & 8 & drop-oldest & 94 & 20.2 & 2.020 \\
+record 100 & 2 & 8 & drop-newest & 94 & 20.2 & 2.020 \\
+record 100 & 2 & 8 & block & 94 & 20.2 & 2.020 \\
+record 100 & 2 & 8 & capped-growth (50$\times$) & 94 & 20.2 & 2.020 \\
+record 100 & 2 & 16 & drop-oldest & 47 & 20.2 & 2.020 \\
+record 100 & 2 & 16 & drop-newest & 47 & 20.2 & 2.020 \\
+record 100 & 2 & 16 & block & 47 & 20.2 & 2.020 \\
+record 100 & 2 & 16 & capped-growth (50$\times$) & 47 & 20.2 & 2.020 \\
+record 100 & 2 & 32 & drop-oldest & 24 & 20.2 & 2.020 \\
+record 100 & 2 & 32 & drop-newest & 24 & 20.2 & 2.020 \\
+record 100 & 2 & 32 & block & 24 & 20.2 & 2.020 \\
+record 100 & 2 & 32 & capped-growth (50$\times$) & 24 & 20.2 & 2.020 \\
+record 100 & 3 & 8 & drop-oldest & 63 & 20.1 & 3.015 \\
+record 100 & 3 & 8 & drop-newest & 63 & 20.2 & 3.030 \\
+record 100 & 3 & 8 & block & 63 & 20.2 & 3.030 \\
+record 100 & 3 & 8 & capped-growth (50$\times$) & 63 & 20.2 & 3.030 \\
+record 100 & 3 & 16 & drop-oldest & 32 & 20.1 & 3.015 \\
+record 100 & 3 & 16 & drop-newest & 32 & 20.1 & 3.015 \\
+record 100 & 3 & 16 & block & 32 & 20.2 & 3.030 \\
+record 100 & 3 & 16 & capped-growth (50$\times$) & 32 & 20.2 & 3.030 \\
+record 100 & 3 & 32 & drop-oldest & 17 & 20.2 & 3.030 \\
+record 100 & 3 & 32 & drop-newest & 17 & 20.2 & 3.030 \\
+record 100 & 3 & 32 & block & 17 & 20.2 & 3.030 \\
+record 100 & 3 & 32 & capped-growth (50$\times$) & 17 & 20.1 & 3.015 \\
+\bottomrule
+\end{longtable}
+\setcounter{table}{\stabTableNumber}%
+\endgroup
+
+\section{GW150914 cells}
+\label{sec:s5}
+
+Table~\ref{tab:s5} is the capacity-8 subset of E1 on the 32\,s GW150914 excerpt~\cite{abbott2021}.
+The same 3000-datagram runs and the same four policies are used.
+Ratios are 0.5, 1.0, and 3.0.
+
+\stab{GW150914 at capacity 8.}{tab:s5}
+\begin{center}
+\footnotesize
+\begin{tabular}{llrr}
+\toprule
+Ratio & Policy & Staleness p95 & FIFO discards \\
+\midrule
+0.5 & drop-oldest & 9.0 [9.0, 10.0] & 0 [0, 0] \\
+0.5 & drop-newest & 9.0 [9.0, 9.0] & 0 [0, 0] \\
+0.5 & block & 9.0 [9.0, 10.0] & 0 [0, 0] \\
+0.5 & capped-growth (50$\times$) & 9.0 [9.0, 9.0] & 0 [0, 0] \\
+1.0 & drop-oldest & 6.0 [6.0, 6.0] & 32 [27, 35] \\
+1.0 & drop-newest & 6.0 [5.0, 6.75] & 35 [31, 37] \\
+1.0 & block & 36.0 [36.0, 37.0] & 0 [0, 0] \\
+1.0 & capped-growth (50$\times$) & 6.0 [6.0, 6.0] & 0 [0, 0] \\
+3.0 & drop-oldest & 3.9 [3.0, 3.95] & 1004 [1000, 1004] \\
+3.0 & drop-newest & 17.0 [17.0, 17.0] & 1002 [1000, 1004] \\
+3.0 & block & 810.05 [797.7, 810.6] & 980 [980, 986] \\
+3.0 & capped-growth (50$\times$) & 5.0 [5.0, 5.0] & 0 [0, 0] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\section{The 30\,s matrix}
+\label{sec:s7}
+
+Table~\ref{tab:s7} is every cell of the 30\,s matrix.
+The source FIFO is drop-oldest with capacity 64, and only the frame FIFO changes policy.
+The two rows marked 800\,ms use an injected tick of 800\,ms at 11.776\,Mbit/s.
+Their nominal load at that tick is 80, and the effective-load column is the measured value.
+The runner is \path{experiments/replay/run_e1_fixed.py}.
+The host is the same Dell tower, on Python 3.14.10.
+\stab{Fold count, tick, and effective load for every 30\,s cell.}{tab:s7}
+\begingroup
+\footnotesize
+\def\LTcaptype{}%
+\edef\stabTableNumber{\arabic{table}}%
+\stabLTnext
+\begin{longtable}{llrrrr}
+\toprule
+Setting & Capacity & Policy & \(n\) & Tick (ms) & Effective load \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\textbf{Table~\thetable\ (continued)}}\\
+\toprule
+Setting & Capacity & Policy & \(n\) & Tick (ms) & Effective load \\
+\midrule
+\endhead
+0.5 & 8 & block & 1487 & 20.2 & 0.505 \\
+0.5 & 8 & drop-newest & 1488 & 20.2 & 0.505 \\
+0.5 & 8 & drop-oldest & 1488 & 20.2 & 0.505 \\
+0.5 & 8 & capped-growth & 1487 & 20.2 & 0.505 \\
+1.25 & 8 & block & 1488 & 20.2 & 1.262 \\
+1.25 & 8 & drop-newest & 1489 & 20.2 & 1.262 \\
+1.25 & 8 & drop-oldest & 1487 & 20.2 & 1.263 \\
+1.25 & 8 & capped-growth & 1488 & 20.2 & 1.262 \\
+1.25 & 16 & block & 1488 & 20.2 & 1.262 \\
+1.25 & 16 & drop-newest & 1484 & 20.2 & 1.263 \\
+1.25 & 16 & drop-oldest & 1484 & 20.2 & 1.263 \\
+1.25 & 16 & capped-growth & 1486 & 20.2 & 1.263 \\
+1.25 & 32 & block & 1489 & 20.2 & 1.262 \\
+1.25 & 32 & drop-newest & 1488 & 20.2 & 1.262 \\
+1.25 & 32 & drop-oldest & 1489 & 20.2 & 1.262 \\
+1.25 & 32 & capped-growth & 1485 & 20.2 & 1.263 \\
+1.5 & 8 & block & 1488 & 20.2 & 1.515 \\
+1.5 & 8 & drop-newest & 1488 & 20.2 & 1.515 \\
+1.5 & 8 & drop-oldest & 1488 & 20.2 & 1.515 \\
+1.5 & 8 & capped-growth & 1487 & 20.2 & 1.515 \\
+1.5 & 16 & block & 1489 & 20.2 & 1.515 \\
+1.5 & 16 & drop-newest & 1489 & 20.1 & 1.508 \\
+1.5 & 16 & drop-oldest & 1488 & 20.2 & 1.515 \\
+1.5 & 16 & capped-growth & 1488 & 20.2 & 1.515 \\
+1.5 & 32 & block & 1488 & 20.2 & 1.515 \\
+1.5 & 32 & drop-newest & 1488 & 20.2 & 1.515 \\
+1.5 & 32 & drop-oldest & 1485 & 20.2 & 1.515 \\
+1.5 & 32 & capped-growth & 1489 & 20.2 & 1.515 \\
+2 & 8 & block & 1488 & 20.2 & 2.020 \\
+2 & 8 & drop-newest & 1487 & 20.2 & 2.020 \\
+2 & 8 & drop-oldest & 1488 & 20.2 & 2.020 \\
+2 & 8 & capped-growth & 1487 & 20.2 & 2.020 \\
+2 & 16 & block & 1489 & 20.2 & 2.020 \\
+2 & 16 & drop-newest & 1488 & 20.2 & 2.020 \\
+2 & 16 & drop-oldest & 1487 & 20.2 & 2.020 \\
+2 & 16 & capped-growth & 1489 & 20.2 & 2.020 \\
+2 & 32 & block & 1489 & 20.2 & 2.020 \\
+2 & 32 & drop-newest & 1485 & 20.2 & 2.020 \\
+2 & 32 & drop-oldest & 1486 & 20.2 & 2.020 \\
+2 & 32 & capped-growth & 1481 & 20.2 & 2.020 \\
+800\,ms & 8 & drop-oldest & 37 & 800.2 & 80.020 \\
+800\,ms & 8 & capped-growth & 37 & 800.2 & 80.020 \\
+\bottomrule
+\end{longtable}
+\setcounter{table}{\stabTableNumber}%
+\endgroup
+
+
+\section{Staleness and discards in the 30\,s matrix}
+\label{sec:s8}
+
+Table~\ref{tab:s8} is every 20\,ms cell of the 30\,s matrix.
+Frame-FIFO discards are display packets.
+Source-FIFO discards are datagrams, including datagrams that do not enter the frame FIFO.
+The last column is the display-bound share of the source-FIFO discards.
+It is reconstructed, not observed: the raw record does not store the header of each discarded datagram.
+Each recorded frame emits four datagrams in a fixed order, two of them display-bound, so the share is the display-bound datagrams sent minus the display-bound datagrams that entered the frame FIFO.
+The reconstruction relies on the closure recorded on every run: UDP loss, parsing failures, and duplicates are zero, and parsed datagrams plus source-FIFO discards equal the number received.
+On every run with source-FIFO discards, the reconstructed count differs from half the source-FIFO discards by at most two datagrams.
+The display-packet loss of a policy is its frame-FIFO discards plus its reconstructed display-bound source-FIFO discards.
+The 800\,ms runs are reported in the main text.
+
+\stab{Staleness and discards for every 30\,s cell on the 20\,ms tick.}{tab:s8}
+\begingroup
+\footnotesize
+\def\LTcaptype{}%
+\edef\stabTableNumber{\arabic{table}}%
+\setlength{\tabcolsep}{3pt}
+\stabLTnext
+\begin{longtable}{@{}w{l}{12mm}@{\hspace{1.6mm}}w{c}{16mm}@{\hspace{1.6mm}}w{l}{23mm}@{\hspace{1.6mm}}w{r}{15mm}@{\hspace{1.6mm}}w{r}{22mm}@{\hspace{1.6mm}}w{r}{24mm}@{\hspace{1.6mm}}w{r}{24mm}@{}}
+\toprule
+Ratio & Capacity & Policy & Staleness &
+\shortstack[r]{Frame-FIFO\\discards\\(packets)} &
+\shortstack[r]{Source-FIFO\\discards\\(datagrams)} &
+\shortstack[r]{of which\\display-bound\\(reconstructed)} \\
+\midrule
+\endfirsthead
+\multicolumn{7}{@{}l@{}}{\textbf{Table~\thetable\ (continued)}}\\
+\toprule
+Ratio & Capacity & Policy & Staleness &
+\shortstack[r]{Frame-FIFO\\discards\\(packets)} &
+\shortstack[r]{Source-FIFO\\discards\\(datagrams)} &
+\shortstack[r]{of which\\display-bound\\(reconstructed)} \\
+\midrule
+\endhead
+0.5 & 8 & drop-oldest & 10 & 0 & 0 & 0 \\
+0.5 & 8 & drop-newest & 9 & 0 & 0 & 0 \\
+0.5 & 8 & block & 10 & 0 & 0 & 0 \\
+0.5 & 8 & capped-growth & 9 & 0 & 0 & 0 \\
+1.25 & 8 & drop-oldest & 5 & 3114 & 0 & 0 \\
+1.25 & 8 & drop-newest & 9 & 3094 & 0 & 0 \\
+1.25 & 8 & block & 87 & 18 & 6130 & 3064 \\
+1.25 & 8 & capped-growth & 5 & 0 & 0 & 0 \\
+1.25 & 16 & drop-oldest & 4 & 6266 & 0 & 0 \\
+1.25 & 16 & drop-newest & 9 & 6275 & 0 & 0 \\
+1.25 & 16 & block & 48 & 0 & 12340 & 6170 \\
+1.25 & 16 & capped-growth & 5 & 0 & 0 & 0 \\
+1.25 & 32 & drop-oldest & 4 & 12386 & 0 & 0 \\
+1.25 & 32 & drop-newest & 9 & 12411 & 0 & 0 \\
+1.25 & 32 & block & 27 & 0 & 24759 & 12380 \\
+1.25 & 32 & capped-growth & 5 & 0 & 0 & 0 \\
+1.5 & 8 & drop-oldest & 5 & 6103 & 0 & 0 \\
+1.5 & 8 & drop-newest & 12 & 6100 & 0 & 0 \\
+1.5 & 8 & block & 90 & 16 & 12126 & 6063 \\
+1.5 & 8 & capped-growth & 5 & 0 & 0 & 0 \\
+1.5 & 16 & drop-oldest & 5 & 12199 & 0 & 0 \\
+1.5 & 16 & drop-newest & 12 & 12188 & 0 & 0 \\
+1.5 & 16 & block & 44 & 0 & 24310 & 12156 \\
+1.5 & 16 & capped-growth & 5 & 0 & 0 & 0 \\
+1.5 & 32 & drop-oldest & 4 & 24502 & 0 & 0 \\
+1.5 & 32 & drop-newest & 11 & 24413 & 0 & 0 \\
+1.5 & 32 & block & 26 & 0 & 48757 & 24379 \\
+1.5 & 32 & capped-growth & 7 & 0 & 0 & 0 \\
+2 & 8 & drop-oldest & 5 & 12097 & 0 & 0 \\
+2 & 8 & drop-newest & 15 & 12106 & 0 & 0 \\
+2 & 8 & block & 88 & 28 & 24105 & 12053 \\
+2 & 8 & capped-growth & 5 & 0 & 0 & 0 \\
+2 & 16 & drop-oldest & 5 & 24208 & 0 & 0 \\
+2 & 16 & drop-newest & 15 & 24203 & 0 & 0 \\
+2 & 16 & block & 45 & 0 & 48326 & 24163 \\
+2 & 16 & capped-growth & 5 & 0 & 0 & 0 \\
+2 & 32 & drop-oldest & 6 & 48449 & 0 & 0 \\
+2 & 32 & drop-newest & 16 & 48509 & 0 & 0 \\
+2 & 32 & block & 26 & 0 & 96727 & 48364 \\
+2 & 32 & capped-growth & 7 & 0 & 0 & 0 \\
+\bottomrule
+\end{longtable}
+\setcounter{table}{\stabTableNumber}%
+\endgroup
+
+\needspace{50\baselineskip}
+\section{Test-oracle assertions}
+\label{sec:s-oracle}
+
+Table~\ref{tab:s-oracle} groups the 77 assertions of E4 by the constructed case that exercises them.
+An assertion compares an expected value, derived by the test oracle or written from the constructed input, with the value that the pipeline produced on the same input, and passes when the two are equal.
+Every assertion passed.
+The measurement contract in the main text gives the settings of the constructed cases.
+The twelve policy checks are run once for each policy, and block and capped-growth each add one check that their own discard path was taken.
+
+\stab{The 77 test oracle assertions by group.}{tab:s-oracle}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.2\textwidth}r p{0.66\textwidth}@{}}
+\toprule
+Group & Assertions & Values compared \\
+\midrule
+Each policy & 12 & That the parser drained the source; the identifiers of the kept packets; the identifiers of the discarded packets; the discard count; hard-cap discards; block-timeout discards; the maximum occupancy; the discard ages; pushed $=$ kept $+$ discarded; one staleness sample per folded view; staleness equal to the fold clock minus the newest source timestamp; the packets in the folded view \\
+Block only & 1 & That the block-timeout path was triggered \\
+Capped-growth only & 1 & That the hard-cap path was triggered \\
+\addlinespace
+Routing case & 10 & That the parser drained the source; the identifiers of the kept packets; parsed $+$ malformed $+$ duplicate $=$ received; malformed discards; duplicate discards; audio packets parsed but not displayed; display packets pushed; pushed $=$ displayed $+$ FIFO discards $+$ shutdown $+$ occupancy; the number of folded views; the staleness identity \\
+Folding & 8 & That each of two batches was parsed; the packet count of each view; the number of views; each of two staleness samples; displayed packets equal to the packets in both views \\
+Shutdown & 4 & That the parser drained the source; the residual packets; FIFO discards; pushed $=$ displayed $+$ FIFO discards $+$ shutdown \\
+Loopback case & 5 & That the sender finished; at least one datagram was received; parsed $+$ parse discards $+$ duplicates $=$ received; the frame chain closed; the sent count was recorded \\
+\midrule
+Total & 77 & All passed \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{22\baselineskip}
+\section{Seeded test-oracle comparisons}
+\label{sec:s-seeded}
+
+Table~\ref{tab:s-seeded} gives the counts of the seeded batch described in the main text.
+A generator with the seed 20261209 draws the 1000 sequences.
+A sequence has 1 to 200 packets, a capacity of 1 to 16 packets, and source timestamps 1 to 39\,ms apart.
+Its fold clock lies 1 to 499\,ms after its last packet.
+Under each policy the sequence is pushed into the production buffer with a wait budget of zero and a growth factor of 50, and the test oracle predicts the same sequence.
+The production buffer stores a summary of the discard ages and not each age, so the batch compares the number of discards and the greatest discard age with the buffer, and leaves the identifiers of the discarded packets to the constructed assertions.
+The planted mistakes and the second writing are compared with the test oracle on the identifiers of the kept and discarded packets, on the identifiers discarded at the hard cap and on the block timeout, on the discard ages, and on the maximum occupancy.
+The batch took the block-timeout path in 961 sequences, with 92\,220 timeouts, and the hard-cap path in 106 sequences, with 7376 hard-cap discards.
+The report is written by the runner named in Table~\ref{tab:runners}, and its counts were obtained again from the code in the repository.
+
+\stab{The seeded batch: 1000 sequences under four policies. Quantities is the number of compared quantities, and disagreements counts those on which the two sides differ.}{tab:s-seeded}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.36\textwidth}rr@{}}
+\toprule
+Comparison with the test oracle & Case & Quantities & Disagreements \\
+\midrule
+Production buffer & drop-oldest & 6000 & 0 \\
+ & drop-newest & 6000 & 0 \\
+ & block & 6000 & 0 \\
+ & capped-growth & 6000 & 0 \\
+\midrule
+Rule with one planted mistake & Drop-oldest discards the newest packet & 24\,000 & 2883 \\
+ & A full queue is treated as one packet over its limit & 24\,000 & 13\,088 \\
+ & Growth factor one less than configured & 24\,000 & 560 \\
+ & Fold clock 1\,s later than configured & 24\,000 & 2989 \\
+\midrule
+Second writing of the rules & All four policies & 4000 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{50\baselineskip}
+\section{Ten recordings on a second host}
+\label{sec:s-e5}
+
+The E5 batches of Table~\ref{tab:runners} ran on a second host with four logical processors and Python 3.12.3.
+The batches before them ran on the Dell tower, and so did E1-R (Section~\ref{sec:s-split}).
+Every run of E5, E5-C, and E5-L replayed its recording over loopback with the frame FIFO at 8 packets.
+Section~\ref{sec:s-split} reports the batches that place the producer on a separate machine.
+Table~\ref{tab:s-records} lists the ten recordings with the reference of each.
+Those references are repeated in the reference list at the end of this material.
+A run cycles through all channels of its recording.
+The annotations that some recordings carry, such as seizure times and anomaly labels, are not used.
+The rate is the sampling rate stored with the recording.
+
+Table~\ref{tab:s-e5short} is every cell of E5.
+Each run sent 3000 datagrams and installed the frame-FIFO policy on the source FIFO as well.
+The effective load, computed from the median interval between folds, was 0.50, 1.00, and 2.01 at the three ratios.
+The three run lengths are 7.5, 3.75, and 1.875\,s, and the numbers of non-empty folds are 373 to 374, 187 to 188, and 94 to 95.
+
+Table~\ref{tab:s-e5steady} is every cell of E5-C.
+Each run lasted 30\,s, sent 30\,000 datagrams at the rate of ratio 1.25, and fixed the source FIFO to drop-oldest with 64 datagrams.
+The effective load was 1.26, the median interval between folds was 20.1\,ms, and each run had 1492 to 1494 non-empty folds.
+The slope is the least-squares slope of staleness against time within a run.
+Block's display-packet loss, computed as for Table~\ref{tab:s8}, is 0.990 to 0.995 of the drop-oldest count on each execution.
+
+Table~\ref{tab:s-e5long} reports E5-L.
+Staleness is in milliseconds, the two discard columns are in packets and in datagrams, and the maximum occupancy is the largest frame-FIFO occupancy in packets.
+It replays the Sleep-EDF recording for 600\,s, which sends 600\,000 datagrams, at the setting of E5-C.
+The median interval between folds was 20.1\,ms over the ten minutes, and each run had 29\,833 to 29\,842 non-empty folds.
+
+\stab{The ten recordings of E5.}{tab:s-records}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.24\textwidth}rrr@{}}
+\toprule
+Recording & Field & Source & Channels & Rate (Hz) & Samples per channel \\
+\midrule
+Record 100 & Electrocardiogram & MIT-BIH Arrhythmia Database~\cite{moody2001,goldberger2000} & 2 & 360 & 650\,000 \\
+GW150914 & Gravitational-wave strain & GWTC-1 strain release~\cite{abbott2021} & 2 & 4096 & 131\,072 \\
+CWRU bearing & Bearing vibration & Case Western Reserve University Bearing Data Center~\cite{smith2015} & 2 & 12\,000 & 120\,832 \\
+CHB-MIT EEG & Scalp electroencephalogram & CHB-MIT Scalp EEG Database~\cite{goldberger2000} & 23 & 256 & 921\,600 \\
+Sleep-EDF & Polysomnography & Sleep-EDF Expanded~\cite{kemp2000,goldberger2000} & 3 & 100 & 7\,949\,312 \\
+IRIS ANMO & Seismometer & Global Seismograph Network, station ANMO~\cite{iu2014} & 3 & 20 & 2\,048 \\
+PAMAP2 & Hand accelerometer & PAMAP2 physical activity monitoring~\cite{reiss2012} & 3 & 100 & 374\,784 \\
+SKAB & Valve rig & Skoltech Anomaly Benchmark~\cite{katser2020} & 8 & 1 & 1\,024 \\
+MetroPT-3 & Railway air compressor & MetroPT-3 dataset~\cite{davari2021} & 15 & 1 & 19\,456 \\
+IMS bearing & Test-rig accelerometer & IMS bearing run-to-failure data set~\cite{lee2007} & 8 & 20\,000 & 20\,480 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\stab{Every E5 cell: post-fold staleness p95 in milliseconds / frame-FIFO discards in packets.}{tab:s-e5short}
+\begingroup
+\footnotesize
+\def\LTcaptype{}%
+\edef\stabTableNumber{\arabic{table}}%
+\stabLTnext
+\begin{longtable}{llrrrr}
+\toprule
+Recording & Ratio & Drop-oldest & Drop-newest & Block & Capped-growth \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\textbf{Table~\thetable\ (continued)}}\\
+\toprule
+Recording & Ratio & Drop-oldest & Drop-newest & Block & Capped-growth \\
+\midrule
+\endhead
+Record 100 & 0.5 & 8 / 0 & 8 / 0 & 9 / 0 & 9 / 0 \\
+Record 100 & 1 & 5 / 40 & 6 / 39 & 22 / 0 & 5 / 0 \\
+Record 100 & 2 & 4 / 748 & 14 / 750 & 904 / 730 & 4 / 0 \\
+GW150914 & 0.5 & 9 / 0 & 8 / 0 & 8 / 0 & 8 / 0 \\
+GW150914 & 1 & 5.7 / 39 & 6 / 41 & 21.65 / 0 & 5 / 0 \\
+GW150914 & 2 & 4 / 751 & 14 / 748 & 902.5 / 732 & 5 / 0 \\
+CWRU bearing & 0.5 & 8 / 0 & 8 / 0 & 8 / 0 & 8 / 0 \\
+CWRU bearing & 1 & 5 / 43 & 5.7 / 43 & 22 / 0 & 5 / 0 \\
+CWRU bearing & 2 & 4 / 751 & 14 / 748 & 903.5 / 732 & 4.35 / 0 \\
+CHB-MIT EEG & 0.5 & 8.4 / 0 & 9 / 0 & 8 / 0 & 8 / 0 \\
+CHB-MIT EEG & 1 & 6 / 40 & 6 / 43 & 23 / 0 & 5 / 0 \\
+CHB-MIT EEG & 2 & 4 / 751 & 14 / 752 & 905 / 730 & 4.35 / 0 \\
+Sleep-EDF & 0.5 & 9 / 0 & 8 / 0 & 8 / 0 & 9 / 0 \\
+Sleep-EDF & 1 & 5 / 45 & 6 / 38 & 22 / 0 & 5 / 0 \\
+Sleep-EDF & 2 & 4 / 750 & 14 / 752 & 906.3 / 728 & 4.35 / 0 \\
+IRIS ANMO & 0.5 & 8 / 0 & 9 / 0 & 9 / 0 & 8 / 0 \\
+IRIS ANMO & 1 & 5 / 44 & 5 / 41 & 24 / 0 & 6 / 0 \\
+IRIS ANMO & 2 & 4 / 748 & 14 / 750 & 898.5 / 732 & 4 / 0 \\
+PAMAP2 & 0.5 & 9 / 0 & 8 / 0 & 9 / 0 & 8 / 0 \\
+PAMAP2 & 1 & 6 / 42 & 6 / 44 & 22 / 0 & 6 / 0 \\
+PAMAP2 & 2 & 4 / 750 & 14 / 752 & 905.3 / 731 & 5 / 0 \\
+SKAB & 0.5 & 8 / 0 & 8 / 0 & 8 / 0 & 8 / 0 \\
+SKAB & 1 & 6 / 42 & 6 / 43 & 23 / 0 & 5 / 0 \\
+SKAB & 2 & 4 / 748 & 14 / 749 & 900.5 / 732 & 4 / 0 \\
+MetroPT-3 & 0.5 & 9 / 0 & 8 / 0 & 8 / 0 & 8 / 0 \\
+MetroPT-3 & 1 & 5 / 41 & 6 / 43 & 22 / 0 & 5 / 0 \\
+MetroPT-3 & 2 & 4 / 748 & 14 / 748 & 902.5 / 732 & 5 / 0 \\
+IMS bearing & 0.5 & 8 / 0 & 8.35 / 0 & 9 / 0 & 9 / 0 \\
+IMS bearing & 1 & 5 / 44 & 5 / 41 & 22 / 0 & 6 / 0 \\
+IMS bearing & 2 & 4 / 750 & 14 / 751 & 898.5 / 732 & 5 / 0 \\
+\bottomrule
+\end{longtable}
+\setcounter{table}{\stabTableNumber}%
+\endgroup
+
+\stab{Every E5-C cell at ratio 1.25: post-fold staleness p95 in milliseconds / frame-FIFO discards in packets.}{tab:s-e5steady}
+\begingroup
+\footnotesize
+\def\LTcaptype{}%
+\edef\stabTableNumber{\arabic{table}}%
+\stabLTnext
+\begin{longtable}{lrrrrrr}
+\toprule
+Recording & Drop-oldest & Drop-newest & Block & Capped-growth & \shortstack[r]{Source-FIFO\\discards of block\\(datagrams)} & \shortstack[r]{Block slope\\(ms/s)} \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\textbf{Table~\thetable\ (continued)}}\\
+\toprule
+Recording & Drop-oldest & Drop-newest & Block & Capped-growth & \shortstack[r]{Source-FIFO\\discards of block\\(datagrams)} & \shortstack[r]{Block slope\\(ms/s)} \\
+\midrule
+\endhead
+Record 100 & 5 / 3063 & 9 / 3062 & 95 / 15 & 5 / 0 & 6047 & 0.12 \\
+GW150914 & 5 / 3063 & 9 / 3065 & 85 / 17 & 5 / 0 & 6055 & 0.10 \\
+CWRU bearing & 5 / 3064 & 9 / 3064 & 96 / 18 & 5 / 0 & 6047 & 0.12 \\
+CHB-MIT EEG & 5 / 3064 & 9 / 3063 & 95 / 13 & 5 / 0 & 6054 & 0.12 \\
+Sleep-EDF & 5 / 3060 & 9 / 3064 & 93 / 15 & 5 / 0 & 6049 & 0.12 \\
+IRIS ANMO & 5 / 3063 & 9 / 3064 & 95 / 21 & 5 / 0 & 6050 & 0.12 \\
+PAMAP2 & 5 / 3062 & 9 / 3063 & 93 / 16 & 5 / 0 & 6047 & 0.11 \\
+SKAB & 5 / 3064 & 9 / 3061 & 93 / 17 & 5 / 0 & 6050 & 0.12 \\
+MetroPT-3 & 5 / 3064 & 9 / 3062 & 93 / 17 & 5 / 0 & 6038 & 0.12 \\
+IMS bearing & 5 / 3064 & 9 / 3061 & 85 / 17 & 4 / 0 & 6051 & 0.10 \\
+\bottomrule
+\end{longtable}
+\setcounter{table}{\stabTableNumber}%
+\endgroup
+
+\stab{E5-L: one Sleep-EDF recording replayed for 600\,s at ratio 1.25.}{tab:s-e5long}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Policy & Frame-FIFO discards & Source-FIFO discards & Staleness p50 & Staleness p95 & Maximum occupancy \\
+\midrule
+Drop-oldest & 61302 [61281, 61310] & 0 [0, 0] & 3 [2, 3] & 5 [4, 5] & 8 \\
+Drop-newest & 61316 [61292, 61336] & 0 [0, 0] & 7 [6, 7] & 9 [9, 9] & 8 \\
+Block & 16 [15, 20] & 122585 [122464, 122615] & 88 [78, 88] & 95 [85, 95] & 8 \\
+Capped-growth & 0 [0, 0] & 0 [0, 0] & 3 [3, 3] & 5 [5, 5] & 12 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\needspace{45\baselineskip}
+\section{Repeated cells and a path between two machines}
+\label{sec:s-split}
+
+Three batches add to the runs of Table~\ref{tab:runners}.
+E1-R repeats 24 cells of E1 on the Dell tower with the consumer wait of the second host: record 100 and GW150914 at a frame FIFO of 8 packets and ratios 0.5, 1, and 2, each with three executions.
+E1 has no GW150914 cell at ratio 2, so 20 of the 24 cells have an E1 counterpart.
+E5-S sends the ten recordings from a separate machine to the second host at ratio 2 and a frame FIFO of 8 packets, with one policy on both FIFOs and three executions.
+E5-P sends record 100 from that machine to the second host at 8\,Mbit/s into a frame FIFO of 8 packets for 6000 datagrams, under all four policies.
+Its five modes are no dashboard, the dashboard server started and left idle, and polling at 1, 4, and 8\,Hz.
+The dashboard server records no request in the idle mode, so that mode differs from the two-contact mode of E3.
+The sender is a workstation with 16 logical processors that runs Windows~11.
+The two machines are joined by a Wi-Fi local network.
+
+The tracing consumer waits for the rest of its tick in one of two ways.
+E1, E1-B, E1-C, E2, E2-B, and E3 wait on a condition variable (\texttt{threading.Event.wait}), and E1-R, E5, E5-C, E5-L, E5-S, and E5-P wait with a timed sleep (\texttt{time.sleep}).
+Both are set to 20\,ms.
+The median interval between consecutive ticks is 20.1 to 20.2\,ms in every run of E1, E1-R, E5, E5-S, and E5-P.
+
+In E5-S and E5-P the source timestamp is read on the sender and the fold time on the receiver.
+The receiver's clock was ahead of the sender's by 0.231\,s before E5-S and 0.237\,s after it, and by 0.239\,s before E5-P and 0.244\,s after it; each value is the median of five comparisons.
+The clocks were compared in that one direction only.
+Every staleness value in Tables~\ref{tab:s-e5split} and \ref{tab:s-e5poll} contains that difference, and the two tables are to be read by comparing policies on one path.
+In E5-S all 360\,000 datagrams sent were received.
+In E5-P one of 360\,000 datagrams was not received, in the 1\,Hz cell of drop-newest.
+No run of E1-R, E5, E5-S, or E5-P discarded a datagram at the source FIFO or reached the hard cap of the frame FIFO.
+
+\stab{E1-R on the first host: post-fold staleness p95 in milliseconds / frame-FIFO discards in packets, as the median of three executions with their range in brackets. E1 has no GW150914 cell at ratio 2.}{tab:s-e1r}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Recording & Ratio & Policy & E1 & E1-R \\
+\midrule
+Record 100 & 0.5 & drop-oldest & 9 [9, 9.4] / 0 & 9 [8, 9] / 0 \\
+Record 100 & 0.5 & drop-newest & 10 [9, 10] / 0 & 9 [9, 10] / 0 \\
+Record 100 & 0.5 & block & 10 [9, 10] / 0 & 9 [9, 10] / 0 \\
+Record 100 & 0.5 & capped-growth & 9 / 0 & 9 [9, 10] / 0 \\
+\midrule
+Record 100 & 1 & drop-oldest & 5 / 32 [32, 38] & 5 / 35 [33, 37] \\
+Record 100 & 1 & drop-newest & 6 [6, 7] / 34 [28, 39] & 6 / 33 [15, 34] \\
+Record 100 & 1 & block & 36 [35, 36.7] / 0 & 30 [28.65, 30.65] / 0 \\
+Record 100 & 1 & capped-growth & 6 [5, 6] / 0 & 5 / 0 \\
+\midrule
+Record 100 & 2 & drop-oldest & 4.35 [4, 5] / 752 [752, 754] & 5 / 753 [752, 754] \\
+Record 100 & 2 & drop-newest & 15 [14, 15] / 752 [752, 754] & 14.35 [14, 15] / 752 [750, 753] \\
+Record 100 & 2 & block & 911.3 [904.5, 913.5] / 732 [730, 732] & 910 [909.3, 913.5] / 730 [728, 732] \\
+Record 100 & 2 & capped-growth & 5 / 0 & 5 / 0 \\
+\midrule
+GW150914 & 0.5 & drop-oldest & 9 [9, 10] / 0 & 9.4 [9, 10] / 0 \\
+GW150914 & 0.5 & drop-newest & 9 / 0 & 9 [9, 10] / 0 \\
+GW150914 & 0.5 & block & 9 [9, 10] / 0 & 9 [9, 10] / 0 \\
+GW150914 & 0.5 & capped-growth & 9 / 0 & 9 / 0 \\
+\midrule
+GW150914 & 1 & drop-oldest & 6 / 32 [27, 35] & 5 [5, 6] / 35 [32, 36] \\
+GW150914 & 1 & drop-newest & 6 [5, 6.75] / 35 [31, 37] & 6 / 33 [12, 33] \\
+GW150914 & 1 & block & 36 [36, 37] / 0 & 31 [29, 33] / 0 \\
+GW150914 & 1 & capped-growth & 6 / 0 & 5 [5, 6] / 0 \\
+\midrule
+GW150914 & 2 & drop-oldest & -- & 5 [4.35, 5] / 754 [753, 754] \\
+GW150914 & 2 & drop-newest & -- & 14.35 [14, 15] / 753 [752, 756] \\
+GW150914 & 2 & block & -- & 907.5 [906.5, 908] / 732 [731, 732] \\
+GW150914 & 2 & capped-growth & -- & 5 / 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\stab{E5-S: the ten recordings sent from a separate machine to the second host at ratio 2 and a frame FIFO of 8 packets. Post-fold staleness p95 in milliseconds / frame-FIFO discards in packets, as the median of three executions with their range in brackets. Loopback is E5 at ratio 2 on the same receiver.}{tab:s-e5split}
+\begingroup
+\footnotesize
+\def\LTcaptype{}%
+\edef\stabTableNumber{\arabic{table}}%
+\stabLTnext
+\begin{longtable}{@{}llrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Separate machine to second host} & \multicolumn{2}{c}{Loopback on the second host} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Recording & Policy & Staleness p95 & Discards & Staleness p95 & Discards \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\textbf{Table~\thetable\ (continued)}}\\
+\toprule
+Recording & Policy & Staleness p95 & Discards & Staleness p95 & Discards \\
+\midrule
+\endhead
+Record 100 & drop-oldest & 232 [232, 246.8] & 759 [752, 837] & 4 & 748 [748, 752] \\
+Record 100 & drop-newest & 242 [242, 263] & 752 [750, 823] & 14 & 750 [750, 751] \\
+Record 100 & block & 1152 [1132, 1163.5] & 713 [706, 728] & 904 [896.5, 904.3] & 730 [728, 732] \\
+Record 100 & capped-growth & 232 [232, 233] & 0 & 4 [4, 5] & 0 \\
+\addlinespace
+GW150914 & drop-oldest & 232 [232, 232.35] & 750 [750, 752] & 4 & 751 [750, 752] \\
+GW150914 & drop-newest & 242 [242, 243] & 748 [748, 750] & 14 [14, 14.35] & 748 [748, 750] \\
+GW150914 & block & 1159 [1125.5, 1163.5] & 708 [706, 738] & 902.5 [901.85, 905.3] & 732 [731, 732] \\
+GW150914 & capped-growth & 233 [232, 234] & 0 & 5 [4, 5] & 0 \\
+\addlinespace
+CWRU bearing & drop-oldest & 233 & 750 [748, 751] & 4 & 751 [750, 751] \\
+CWRU bearing & drop-newest & 243 & 750 [748, 751] & 14 & 748 [748, 750] \\
+CWRU bearing & block & 1161.5 [1128.5, 1172.5] & 702 [700, 732] & 903.5 [898.5, 907.5] & 732 \\
+CWRU bearing & capped-growth & 233.35 [233.35, 234] & 0 & 4.35 [4.3, 4.35] & 0 \\
+\addlinespace
+CHB-MIT EEG & drop-oldest & 234.35 [234, 239] & 752 [751, 752] & 4 & 751 [750, 752] \\
+CHB-MIT EEG & drop-newest & 244 & 750 & 14 [14, 15] & 752 [750, 754] \\
+CHB-MIT EEG & block & 1170.5 [1150, 1181.55] & 704 [688, 724] & 905 [897.5, 907] & 730 [726, 732] \\
+CHB-MIT EEG & capped-growth & 238.4 [235.35, 241] & 0 & 4.35 [4, 5] & 0 \\
+\addlinespace
+Sleep-EDF & drop-oldest & 238 [237, 239.35] & 748 [748, 758] & 4 & 750 [748, 753] \\
+Sleep-EDF & drop-newest & 245 [244, 248] & 752 [748, 753] & 14 & 752 [748, 752] \\
+Sleep-EDF & block & 1176 [1157.5, 1179] & 695 [692, 716] & 906.3 [906, 908] & 728 [724, 730] \\
+Sleep-EDF & capped-growth & 240.6 [236, 242] & 0 & 4.35 [4, 5] & 0 \\
+\addlinespace
+IRIS ANMO & drop-oldest & 235 [235, 238.35] & 748 & 4 & 748 \\
+IRIS ANMO & drop-newest & 245 [245, 248.35] & 748 [748, 750] & 14 & 750 [748, 752] \\
+IRIS ANMO & block & 1137 [1130.5, 1137.3] & 730 [726, 732] & 898.5 [897.5, 907.5] & 732 \\
+IRIS ANMO & capped-growth & 236 [235.35, 236] & 0 & 4 [4, 5] & 0 \\
+\addlinespace
+PAMAP2 & drop-oldest & 235 [235, 236] & 751 [750, 752] & 4 & 750 [750, 752] \\
+PAMAP2 & drop-newest & 246 & 748 [748, 750] & 14 & 752 [748, 752] \\
+PAMAP2 & block & 1155.25 [1138, 1157] & 716 [714, 728] & 905.3 [905, 906.5] & 731 [727, 732] \\
+PAMAP2 & capped-growth & 237 [236, 237] & 0 & 5 [4, 5] & 0 \\
+\addlinespace
+SKAB & drop-oldest & 237 [236, 237] & 749 [748, 752] & 4 & 748 [748, 751] \\
+SKAB & drop-newest & 246.35 [246, 247] & 748 [748, 751] & 14 [14, 14.35] & 749 [748, 754] \\
+SKAB & block & 1130.5 [1130, 1130.5] & 734 [732, 740] & 900.5 [897.85, 905.3] & 732 [724, 732] \\
+SKAB & capped-growth & 237 & 0 & 4 [4, 4.35] & 0 \\
+\addlinespace
+MetroPT-3 & drop-oldest & 237 [236.35, 237] & 752 [748, 754] & 4 & 748 [748, 754] \\
+MetroPT-3 & drop-newest & 247 & 748 [748, 752] & 14 & 748 \\
+MetroPT-3 & block & 1153.5 [1146.5, 1161] & 716 [708, 718] & 902.5 [900.5, 905.5] & 732 \\
+MetroPT-3 & capped-growth & 238 [237.35, 238] & 0 & 5 [4, 5] & 0 \\
+\addlinespace
+IMS bearing & drop-oldest & 238 [237, 251] & 749 [748, 960] & 4 & 750 [748, 751] \\
+IMS bearing & drop-newest & 247.3 [247, 248] & 751 [748, 752] & 14 & 751 \\
+IMS bearing & block & 1159 [1152.5, 1159] & 711 [708, 716] & 898.5 [897.5, 898.5] & 732 \\
+IMS bearing & capped-growth & 238 & 0 & 5 [4, 5] & 0 \\
+\bottomrule
+\end{longtable}
+\setcounter{table}{\stabTableNumber}%
+\endgroup
+
+\stab{E5-P: record 100 sent from a separate machine to the second host at 8\,Mbit/s into a frame FIFO of 8 packets for 6000 datagrams. Polls is the number of requests recorded in a run, and latency is the median request time in milliseconds over the requests of the three executions. Staleness contains the clock difference between the two machines.}{tab:s-e5poll}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Mode & Policy & Staleness p95 & Discards & Polls & Latency \\
+\midrule
+no dashboard & drop-oldest & 240 & 808 [800, 824] & 0 & -- \\
+no dashboard & drop-newest & 245 [245, 246] & 801 [800, 810] & 0 & -- \\
+no dashboard & block & 1671.25 [1663.6, 1672.25] & 752 [744, 756] & 0 & -- \\
+no dashboard & capped-growth & 241 [241, 246.4] & 0 & 0 & -- \\
+\midrule
+dashboard idle & drop-oldest & 241 & 801 [801, 802] & 0 & -- \\
+dashboard idle & drop-newest & 247 [246, 247] & 802 [800, 804] & 0 & -- \\
+dashboard idle & block & 1657.05 [1647.25, 1669.25] & 760 [747, 780] & 0 & -- \\
+dashboard idle & capped-growth & 242 & 0 & 0 & -- \\
+\midrule
+poll 1\,Hz & drop-oldest & 242 & 801 [800, 803] & 6 & 4.32 \\
+poll 1\,Hz & drop-newest & 248 & 804 [802, 808] & 6 & 4.86 \\
+poll 1\,Hz & block & 1723.3 [1721.3, 1723.75] & 664 & 6 & 3.69 \\
+poll 1\,Hz & capped-growth & 243.3 [243, 244] & 0 & 6 & 4.34 \\
+\midrule
+poll 4\,Hz & drop-oldest & 244 [243.25, 244] & 802 [800, 803] & 23 & 3.93 \\
+poll 4\,Hz & drop-newest & 250 [249, 251] & 810 [809, 816] & 23 & 4.13 \\
+poll 4\,Hz & block & 1660.9 [1660.75, 1663.75] & 760 [760, 762] & 23 & 3.49 \\
+poll 4\,Hz & capped-growth & 245 & 0 & 23 & 3.7 \\
+\midrule
+poll 8\,Hz & drop-oldest & 245 & 800 [800, 804] & 46 & 2.07 \\
+poll 8\,Hz & drop-newest & 251 & 802 [802, 804] & 46 & 2.14 \\
+poll 8\,Hz & block & 1671.3 [1663.75, 1694.25] & 744 [716, 760] & 46/47 & 2.23 \\
+poll 8\,Hz & capped-growth & 246 [246, 246.3] & 0 & 46 & 2.7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{00}
+
+\bibitem{moody2001}
+G.~B. Moody, R.~G. Mark,
+The impact of the MIT-BIH Arrhythmia Database,
+IEEE Engineering in Medicine and Biology Magazine 20 (3) (2001) 45--50.
+\url{https://doi.org/10.1109/51.932724}
+
+\bibitem{goldberger2000}
+A.~L. Goldberger, L.~A.~N. Amaral, L.~Glass, J.~M. Hausdorff, P.~Ch. Ivanov, R.~G. Mark, et~al.,
+PhysioBank, PhysioToolkit, and PhysioNet,
+Circulation 101 (23) (2000) e215.
+\url{https://doi.org/10.1161/01.CIR.101.23.e215}
+
+\bibitem{abbott2021}
+R.~Abbott, et~al.,
+Open data from the first and second observing runs of Advanced LIGO and Advanced Virgo,
+SoftwareX 13 (2021) 100658.
+\url{https://doi.org/10.1016/j.softx.2021.100658}
+
+\bibitem{smith2015}
+W.~A. Smith, R.~B. Randall,
+Rolling element bearing diagnostics using the Case Western Reserve University data: A benchmark study,
+Mechanical Systems and Signal Processing 64--65 (2015) 100--131.
+\url{https://doi.org/10.1016/j.ymssp.2015.04.021}
+
+\bibitem{kemp2000}
+B.~Kemp, A.~H. Zwinderman, B.~Tuk, H.~A.~C. Kamphuisen, J.~J.~L. Oberyé,
+Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG,
+IEEE Transactions on Biomedical Engineering 47 (9) (2000) 1185--1194.
+\url{https://doi.org/10.1109/10.867928}
+
+\bibitem{iu2014}
+Albuquerque Seismological Laboratory (ASL)/USGS,
+Global Seismograph Network (GSN--IRIS/USGS),
+International Federation of Digital Seismograph Networks, 2014.
+\url{https://doi.org/10.7914/SN/IU}
+
+\bibitem{reiss2012}
+A.~Reiss, D.~Stricker,
+Introducing a new benchmarked dataset for activity monitoring,
+in: Proceedings of the 16th International Symposium on Wearable Computers, 2012, pp. 108--109.
+\url{https://doi.org/10.1109/ISWC.2012.13}
+
+\bibitem{katser2020}
+I.~Katser, V.~Kozitsin,
+Skoltech Anomaly Benchmark (SKAB),
+Kaggle, 2020.
+\url{https://doi.org/10.34740/kaggle/dsv/1693952}
+
+\bibitem{davari2021}
+N.~Davari, B.~Veloso, R.~Ribeiro, J.~Gama,
+MetroPT-3 Dataset,
+UCI Machine Learning Repository, 2021.
+\url{https://doi.org/10.24432/C5VW3R}
+
+\bibitem{lee2007}
+J.~Lee, H.~Qiu, G.~Yu, J.~Lin, Rexnord Technical Services,
+IMS bearing data set,
+NASA Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA, 2007.
+
+\end{thebibliography}
+
+\end{document}

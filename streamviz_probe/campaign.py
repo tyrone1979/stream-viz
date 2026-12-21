@@ -63,6 +63,9 @@ def build_specs(cfg: dict, overrides: dict | None = None) -> list[RunSpec]:
                 outage_s=float(load_cfg.get("outage_s", 0.0)),
                 payload_bytes=int(load_cfg.get("payload_bytes", 32)),
                 seed=int(load_cfg.get("seed", 11)) + rep,
+                dataset_path=str(load_cfg.get("dataset_path", "")),
+                dataset_format=str(load_cfg.get("dataset_format", "auto")),
+                dataset_options=dict(load_cfg.get("dataset_options") or {}),
             )
             spec = RunSpec(
                 sut=sut["name"],

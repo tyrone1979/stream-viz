@@ -24,8 +24,14 @@ class LoadGenerator:
 
     def run(self, stop_flag=None) -> dict:
         load = self.load
+        recording = None
+        if load.dataset_path:
+            from .datasets import open_recording
+            recording = open_recording(load.dataset_path, load.dataset_format,
+                                       load.dataset_options)
         payload = b"x" * max(0, load.payload_bytes)
-        chan_seq = [0] * load.channels
+        channels = recording.channels if recording is not None else load.channels
+        chan_seq = [0] * max(1, channels)
         count = 0
         t0 = time.time()
         last = t0
@@ -50,10 +56,13 @@ class LoadGenerator:
                 debt -= n
                 batch = []
                 for _ in range(n):
-                    ch = count % load.channels
+                    ch = count % len(chan_seq)
                     seq = chan_seq[ch]
                     chan_seq[ch] += 1
-                    batch.append(wire.encode(seq, ch, time.time(), payload))
+                    body = payload
+                    if recording is not None:
+                        body = recording.pack(recording.next_row())
+                    batch.append(wire.encode(seq, ch, time.time(), body))
                     count += 1
                 self.source.publish(batch)
                 produced_batches += 1
@@ -70,4 +79,5 @@ class LoadGenerator:
             "t0": t0,
             "t_end": t0 + load.duration_s,
             "t_end_all": time.time(),
+            "dataset": recording.summary() if recording is not None else None,
         }

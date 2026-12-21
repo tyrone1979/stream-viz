@@ -40,6 +40,56 @@ DEFAULT_ADDRESS = {"kafka": ":9092", "nats": ":4222", "redis": ":6379",
                    "loopback": ""}
 
 
+def split_address(address: str) -> tuple[str, str]:
+    """Return ``(host, port)`` from ``host:port``.  A bare ``:port`` has no host."""
+    text = (address or "").strip()
+    if not text:
+        return "", ""
+    if text.startswith("["):
+        end = text.find("]")
+        if end != -1:
+            host = text[1:end]
+            rest = text[end + 1:]
+            port = rest[1:] if rest.startswith(":") else ""
+            return host, port
+    if text.startswith(":"):
+        return "", text[1:]
+    if text.count(":") == 1:
+        host, port = text.split(":", 1)
+        return host, port
+    return text, ""
+
+
+def replace_host(address: str, host: str) -> str:
+    """Keep the port of ``address`` and point it at ``host``."""
+    host = (host or "").strip()
+    if not address or not host:
+        return address
+    _, port = split_address(address)
+    if ":" in host and not host.startswith("["):
+        host = f"[{host}]"
+    return f"{host}:{port}" if port else host
+
+
+def campaign_targets(cfg: dict) -> list[dict]:
+    """Systems and addresses declared by one campaign file."""
+    out: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    entries = list(cfg.get("suts") or []) + list(cfg.get("runs") or [])
+    for item in entries:
+        name = item.get("name") or item.get("sut") or ""
+        label = item.get("label") or name
+        address = item.get("address") or ""
+        key = (label, address)
+        if not name or key in seen:
+            continue
+        seen.add(key)
+        host, port = split_address(address)
+        out.append({"sut": name, "label": label, "address": address,
+                    "host": host, "port": port})
+    return out
+
+
 def _now() -> str:
     return time.strftime("%H:%M:%S")
 
@@ -100,10 +150,14 @@ class Registry:
 
     # -- a campaign -------------------------------------------------------
     def run_campaign(self, job: dict, cfg_path: str, overrides: dict | None,
-                     out_name: str | None) -> None:
+                     out_name: str | None, host: str = "") -> None:
         try:
             cfg = load_campaign(cfg_path)
             specs = build_specs(cfg, overrides or {})
+            host = (host or "").strip()
+            if host:
+                for spec in specs:
+                    spec.address = replace_host(spec.address, host)
             name = out_name or os.path.splitext(os.path.basename(cfg_path))[0]
             out_dir = os.path.join(self.runs_dir, name)
             os.makedirs(out_dir, exist_ok=True)
@@ -144,6 +198,9 @@ def _spec_from_payload(p: dict) -> RunSpec:
         tail_s=float(p.get("tail_s", 2.0)),
         tail_rate=float(p.get("tail_rate", 20.0)),
         payload_bytes=int(p.get("payload_bytes", 32)),
+        dataset_path=str(p.get("dataset_path") or ""),
+        dataset_format=str(p.get("dataset_format") or "auto"),
+        dataset_options=p.get("dataset_options") or {},
     )
     sink = SinkSpec(capacity=int(p.get("capacity", 8)),
                     policy=p.get("policy", "drop_oldest"),
@@ -318,6 +375,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         url = urlparse(self.path)
         body = self._body()
+        if url.path == "/api/dataset/inspect":
+            from .datasets import DatasetError, recognize
+            path = str(body.get("path") or "").strip()
+            if not path:
+                self._json({"error": "recording path is empty"}, 400)
+                return
+            try:
+                info = recognize(path, body.get("format") or "auto",
+                                 body.get("options") or {})
+            except (DatasetError, OSError, ValueError) as exc:
+                self._json({"error": str(exc)}, 400)
+                return
+            self._json(info.as_dict())
+            return
         if url.path == "/api/run":
             payload = body or {}
             job = self.registry.start("run", lambda j: self.registry.run_one(j, payload))
@@ -332,9 +403,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
             overrides = body.get("overrides") or {}
             out_name = body.get("out") or None
+            host = (body.get("host") or "").strip()
             job = self.registry.start(
                 "campaign",
-                lambda j: self.registry.run_campaign(j, cfg, overrides, out_name))
+                lambda j: self.registry.run_campaign(j, cfg, overrides, out_name, host))
             self._json(_job_view(job))
             return
         if url.path == "/api/report":
@@ -378,6 +450,8 @@ class Handler(BaseHTTPRequestHandler):
                 item["note"] = str(exc)[:160]
             adapters.append(item)
         campaigns = []
+        targets: list[dict] = []
+        hosts: list[str] = []
         if os.path.isdir(self.campaigns_dir):
             for fn in sorted(os.listdir(self.campaigns_dir)):
                 if not fn.endswith(".json"):
@@ -385,14 +459,23 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     cfg = load_campaign(os.path.join(self.campaigns_dir, fn))
                     n = len(build_specs(cfg))
+                    found = campaign_targets(cfg)
                     campaigns.append({"file": fn, "name": cfg.get("name", fn),
-                                      "comment": cfg.get("comment", ""), "runs": n})
+                                      "comment": cfg.get("comment", ""), "runs": n,
+                                      "targets": found})
+                    for item in found:
+                        if item["host"] and item["host"] not in hosts:
+                            hosts.append(item["host"])
+                        if item["port"]:
+                            targets.append(item)
                 except Exception as exc:
                     campaigns.append({"file": fn, "name": fn, "comment": str(exc)[:120],
-                                      "runs": 0})
+                                      "runs": 0, "targets": []})
         return {"version": __version__, "runs_dir": self.registry.runs_dir,
                 "adapters": adapters, "campaigns": campaigns, "mutants": MUTANTS,
                 "policies": [{"value": p, "label": POLICY_LABELS[p]} for p in POLICIES],
+                "hosts": hosts, "default_host": hosts[0] if hosts else "",
+                "targets": targets,
                 "jobs": [_job_view(j) for j in self.registry.list()]}
 
     def _records(self, dirs: list[str]) -> dict:
@@ -528,8 +611,10 @@ font-size:12px}
 .bar{height:8px;background:#e9ecf1;border-radius:99px;overflow:hidden;margin:6px 0 2px}
 .bar i{display:block;height:100%;background:var(--accent);width:0}
 .muted{color:var(--muted);font-size:12px}
-.camp{display:flex;gap:14px;align-items:center;justify-content:space-between;
+.camp{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;
 padding:10px 0;border-bottom:1px solid var(--line)}
+.targets{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.6}
+.targets code{margin-right:4px}
 .camp:last-child{border-bottom:0}
 .pick{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0}
 #reportPane img{max-width:100%;border:1px solid var(--line);border-radius:6px}
@@ -549,18 +634,42 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
   <button id="lang">EN</button>
 </header>
 <nav>
-  <button class="on" data-tab="run">单次运行</button>
-  <button data-tab="camp">战役</button>
-  <button data-tab="rec">记录</button>
-  <button data-tab="rep">报告</button>
+  <button class="on" data-tab="run" data-t="tabRun">单次运行</button>
+  <button data-tab="camp" data-t="tabCamp">战役</button>
+  <button data-tab="rec" data-t="tabRec">记录</button>
+  <button data-tab="rep" data-t="tabRep">报告</button>
 </nav>
 <main>
+<div class="card">
+  <h2 data-t="hostTitle">测试主机</h2>
+  <div class="grid">
+    <div><label data-t="host">主机 IP</label><input id="host" placeholder="172.17.19.239"></div>
+    <div><label data-t="port">端口</label><input id="port" placeholder="19092"></div>
+    <div><label data-t="addr">连接地址 host:port</label><input id="address" readonly></div>
+  </div>
+  <p class="muted" id="hostHint" data-t="hostHint">单次运行和战役都使用这里的主机 IP。端口随所选系统变化，战役保留各系统自己的端口。</p>
+</div>
+<div class="card">
+  <h2 data-t="dsTitle">数据集</h2>
+  <div class="grid">
+    <div><label data-t="dsPath">记录路径</label><input id="dataset_path" placeholder="D:\\data\\100.hea"></div>
+    <div><label data-t="dsFmt">格式</label><select id="dataset_format"></select></div>
+    <div><label data-t="dsDelim">分隔符（可空）</label><input id="dataset_delimiter" placeholder=","></div>
+    <div><label data-t="dsCols">通道列（可空，逗号分隔）</label><input id="dataset_columns" placeholder="MLII,V5"></div>
+    <div><label data-t="dsRate">记录采样率 Hz（可空）</label><input id="dataset_rate" type="number" step="any"></div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button class="ghost" id="inspectDs" data-t="dsInspect">识别格式</button>
+    <label class="pick"><input type="checkbox" id="dataset_use_rate"><span data-t="dsUseRate">用记录采样率作为投放速率</span></label>
+  </div>
+  <p class="muted" id="datasetHint" data-t="dsHint">留空则发送合成负载。识别后仍可改格式和通道；运行时按识别结果循环读取样本，探针自己写序号和时间戳。</p>
+  <pre id="datasetPreview" style="display:none;margin-top:10px"></pre>
+</div>
 <section id="tab-run" class="on">
   <div class="card">
-    <h2>配置一次运行</h2>
+    <h2 data-t="runTitle">配置一次运行</h2>
     <div class="grid">
       <div><label data-t="sut">被测系统</label><select id="sut"></select></div>
-      <div><label data-t="addr">地址 host:port</label><input id="address" placeholder="10.0.0.5:6379"></div>
       <div><label data-t="label">标签（可选）</label><input id="label" placeholder="prod-redis"></div>
       <div><label data-t="rate">投放速率 samples/s</label><input id="rate" type="number" value="200"></div>
       <div><label data-t="dur">主负载时长 s</label><input id="duration_s" type="number" value="6" step="1"></div>
@@ -589,7 +698,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
 
 <section id="tab-camp">
   <div class="card">
-    <h2>战役（campaigns）</h2>
+    <h2 data-t="campaign">战役（campaigns）</h2>
     <p class="muted" data-t="campIntro">战役文件是 runs 的矩阵：系统 × 策略 × 容量 × 速率 × 重复次数。</p>
     <div id="campList"></div>
   </div>
@@ -606,7 +715,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     <div id="dirPicks"></div>
     <div style="margin:12px 0;display:flex;gap:10px;align-items:center">
       <button class="ghost" id="loadRecs" data-t="load">读取记录</button>
-      <input id="filter" placeholder="过滤：系统 / 名字" style="max-width:260px">
+      <input id="filter" data-ph="filter" placeholder="过滤：系统 / 名字" style="max-width:260px">
       <span class="muted" id="recCount"></span>
     </div>
     <div id="recTable"></div>
@@ -620,7 +729,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     <div id="repPicks"></div>
     <div style="margin:12px 0;display:flex;gap:10px;align-items:center">
       <button class="primary" id="genRep" data-t="gen">生成报告</button>
-      <a id="dlMd" class="muted" style="display:none" download="report.md">下载 Markdown</a>
+      <a id="dlMd" class="muted" style="display:none" download="report.md" data-t="dlMd">下载 Markdown</a>
     </div>
   </div>
   <div class="card" id="reportPane" style="display:none"></div>
@@ -628,7 +737,15 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
 </main>
 <script>
 const T = {
- zh:{ver:'版本',sut:'被测系统',addr:'地址 host:port',label:'标签（可选）',
+ zh:{tabRun:'单次运行',tabCamp:'战役',tabRec:'记录',tabRep:'报告',
+  runTitle:'配置一次运行',filter:'过滤：系统 / 名字',dlMd:'下载 Markdown',
+  ver:'版本',dsTitle:'数据集',dsPath:'记录路径',dsFmt:'格式',dsDelim:'分隔符（可空）',
+  dsCols:'通道列（可空，逗号分隔）',dsRate:'记录采样率 Hz（可空）',dsInspect:'识别格式',
+  dsUseRate:'用记录采样率作为投放速率',
+  dsHint:'留空则发送合成负载。识别后仍可改格式和通道；运行时按识别结果循环读取样本，探针自己写序号和时间戳。',
+  hostTitle:'测试主机',host:'主机 IP',port:'端口',
+  hostHint:'单次运行和战役都使用这里的主机 IP。端口随所选系统变化，战役保留各系统自己的端口。',
+  sut:'被测系统',addr:'连接地址 host:port',label:'标签（可选）',
   rate:'投放速率 samples/s',dur:'主负载时长 s',cap:'视图缓冲容量',pol:'缓冲策略',
   tick:'折叠周期 s',mut:'植入故障',p95:'陈旧度预算 p95 ms',p99:'投递延迟预算 p99 ms',
   rec:'恢复预算 s',enf:'延迟类判据参与判定',nsl:'要求系统不丢帧（at-most-once 系统请取消）',
@@ -639,7 +756,16 @@ const T = {
   start:'开始',running:'运行中…',done:'完成',failed:'失败',none:'（无）',
   checks:'判据',metrics:'指标',raw:'原始记录 JSON',pickDirs:'运行目录',
   no_figures:'本机没有 matplotlib，报告只有表格没有图；装 `pip install "streamviz-probe[report]"` 后再生成即可出图。'},
- en:{ver:'version',sut:'system under test',addr:'address host:port',label:'label (optional)',
+ en:{tabRun:'single run',tabCamp:'campaigns',tabRec:'records',tabRep:'report',
+  runTitle:'configure one run',filter:'filter: system / name',dlMd:'download Markdown',
+  ver:'version',dsTitle:'dataset',dsPath:'recording path',dsFmt:'format',
+  dsDelim:'delimiter (optional)',dsCols:'channel columns (optional, comma separated)',
+  dsRate:'recording sample rate, Hz (optional)',dsInspect:'recognise format',
+  dsUseRate:'use the recording sample rate as the offered rate',
+  dsHint:'Leave the path empty to send a synthetic payload. Recognition can still be overridden. A run loops over the samples; the probe writes the sequence number and the timestamps.',
+  hostTitle:'test host',host:'host IP',port:'port',
+  hostHint:'Single runs and campaigns use this host IP. The port follows the selected system; a campaign keeps each system on its own port.',
+  sut:'system under test',addr:'connect address host:port',label:'label (optional)',
   rate:'offered rate, samples/s',dur:'main duration, s',cap:'view buffer capacity',pol:'buffer policy',
   tick:'fold period, s',mut:'planted fault',p95:'staleness budget p95, ms',p99:'delivery latency p99, ms',
   rec:'recovery budget, s',enf:'latency checks decide the verdict',
@@ -658,6 +784,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 
 function applyLang(){
   document.querySelectorAll('[data-t]').forEach(n=>{const k=n.dataset.t;if(T[LANG][k])n.textContent=T[LANG][k];});
+  document.querySelectorAll('[data-ph]').forEach(n=>{const k=n.dataset.ph;if(T[LANG][k])n.placeholder=T[LANG][k];});
   $('lang').textContent = LANG==='zh' ? 'EN' : '中文';
   document.documentElement.lang = LANG==='zh'?'zh':'en';
 }
@@ -667,22 +794,82 @@ async function api(path,opts){
   return r.json();
 }
 let STATE=null;
+function portFor(sut){
+  const host=($('host').value||'').trim();
+  const hit=(STATE.targets||[]).find(t=>t.sut===sut && t.port && (!host || t.host===host));
+  if(hit) return hit.port;
+  const addr=(STATE.adapters.find(a=>a.name===sut)||{}).address||'';
+  return addr.startsWith(':') ? addr.slice(1) : '';
+}
+function syncAddress(){
+  const host=($('host').value||'').trim();
+  const port=($('port').value||'').trim();
+  const loop=$('sut').value==='loopback';
+  $('port').disabled=loop;
+  if(loop){ $('address').value=''; return; }
+  $('address').value = host && port ? host+':'+port : (host || (port?':'+port:''));
+}
 function fillSelects(){
+  if(!$('host').value){
+    $('host').value = localStorage.getItem('svprobe.host') || STATE.default_host || '';
+  }
   const s=$('sut'); s.innerHTML='';
   STATE.adapters.forEach(a=>{
     const o=el('option',null,a.name + (a.available?'':' · not installed'));
     o.value=a.name; o.disabled=!a.available; s.appendChild(o);
   });
-  s.onchange=()=>{ $('address').value = (STATE.adapters.find(a=>a.name===s.value)||{}).address||''; };
+  s.onchange=()=>{ $('port').value = s.value==='loopback' ? '' : portFor(s.value); syncAddress(); };
+  $('host').oninput=()=>{ localStorage.setItem('svprobe.host',$('host').value.trim()); syncAddress(); fillCampaigns(); };
+  $('port').oninput=syncAddress;
   s.onchange();
   const p=$('policy'); p.innerHTML='';
   STATE.policies.forEach(x=>{const o=el('option',null,x.label);o.value=x.value;p.appendChild(o);});
   const m=$('mutant'); m.innerHTML='';
   STATE.mutants.forEach(v=>{const o=el('option',null,v||T[LANG].none);o.value=v;m.appendChild(o);});
+  const fmtSel=$('dataset_format');
+  if(fmtSel && !fmtSel.options.length){
+    ['auto','delimited','json','jsonl','npy','wfdb','edf','hdf5','mat','mseed'].forEach(v=>{
+      const o=el('option',null,v); o.value=v; fmtSel.appendChild(o);
+    });
+  }
+}
+function datasetOptions(){
+  const opt={};
+  const delim=$('dataset_delimiter').value;
+  if(delim) opt.delimiter = delim==='\\t' ? '\t' : delim;
+  const cols=$('dataset_columns').value.trim();
+  if(cols) opt.columns = cols;
+  const rate=$('dataset_rate').value.trim();
+  if(rate) opt.sample_rate_hz = +rate;
+  return opt;
+}
+async function inspectDataset(){
+  const path=$('dataset_path').value.trim();
+  if(!path){ $('datasetHint').textContent=T[LANG].dsHint; $('datasetPreview').style.display='none'; return; }
+  try{
+    const info=await api('/api/dataset/inspect',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({path, format:$('dataset_format').value, options:datasetOptions()})});
+    $('dataset_format').value = info.format || 'auto';
+    if(info.sample_rate_hz) $('dataset_rate').value = info.sample_rate_hz;
+    if(info.columns && info.columns.length) $('dataset_columns').value = info.columns.join(',');
+    if(info.delimiter) $('dataset_delimiter').value = info.delimiter==='\t' ? '\\t' : info.delimiter;
+    const bits=[info.format, info.channels+' ch'];
+    if(info.rows!=null) bits.push(info.rows+' rows');
+    if(info.sample_rate_hz) bits.push(info.sample_rate_hz+' Hz');
+    if(!info.readable) bits.push(info.missing||'not readable');
+    $('datasetHint').textContent = bits.join(' · ');
+    $('datasetPreview').style.display='block';
+    $('datasetPreview').textContent = JSON.stringify({columns:info.columns, preview:info.preview, notes:info.notes}, null, 1);
+    if($('dataset_use_rate').checked && info.sample_rate_hz) $('rate').value = info.sample_rate_hz;
+  }catch(e){
+    $('datasetHint').textContent = e.message;
+    $('datasetPreview').style.display='none';
+  }
 }
 function fmt(v,d){ if(v==null) return '—'; if(typeof v==='number') return v.toFixed(d==null?1:d); return String(v); }
 
 async function startRun(){
+  syncAddress();
   const payload={
     sut:$('sut').value, address:$('address').value.trim(), label:$('label').value.trim(),
     rate:+$('rate').value, duration_s:+$('duration_s').value, capacity:+$('capacity').value,
@@ -692,8 +879,12 @@ async function startRun(){
     recovery_budget_s:+$('recovery_budget_s').value,
     enforce_sla:$('enforce_sla').checked,
     expect_no_system_loss:$('expect_no_system_loss').checked,
-    burst_factor:$('burst').checked?3:1
+    burst_factor:$('burst').checked?3:1,
+    dataset_path:$('dataset_path').value.trim(),
+    dataset_format:$('dataset_format').value || 'auto',
+    dataset_options:datasetOptions()
   };
+  if($('dataset_use_rate').checked && $('dataset_rate').value) payload.rate = +$('dataset_rate').value;
   $('go').disabled=true; $('hint').textContent=T[LANG].running;
   $('resultCard').style.display='block'; $('jobBody').innerHTML='';
   try{
@@ -718,6 +909,13 @@ async function pollJob(id){
 }
 function renderRecord(rec){
   if(!rec){ return; }
+  if(rec.status==='error'){
+    $('jobBody').innerHTML='<div class="err">'+(rec.error||'run failed')+'</div>';
+    const d=el('details'); d.appendChild(el('summary',null,T[LANG].raw));
+    d.appendChild(el('pre',null,JSON.stringify(rec,null,1)));
+    $('jobBody').appendChild(d);
+    return;
+  }
   const m=rec.metrics||{}, c=rec.checks||[];
   const v=rec.verdict||'?';
   const head=el('div');
@@ -739,7 +937,7 @@ function renderRecord(rec){
     const state=x.passed?'ok':(x.advisory?'adv':'bad');
     tr.innerHTML='<td><span class="'+state+'">'+(x.passed?'ok':(x.advisory?'advisory':'FAIL'))+
       '</span> <code>'+x.name+'</code></td><td class="num">'+fmt(x.value,2)+
-      '</td><td class="num">'+fmt(x.limit,2)+'</td><td class="muted">'+(x.note||'')+'</td>';
+      '</td><td class="num">'+fmt(x.limit,2)+'</td><td class="muted">'+(x.detail||'')+'</td>';
     body.appendChild(tr);
   });
   tb.appendChild(body); $('jobBody').appendChild(tb);
@@ -757,7 +955,7 @@ function showCampaign(j){
 }
 async function startCampaign(file){
   const job=await api('/api/campaign',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({config:file})});
+    body:JSON.stringify({config:file, host:($('host').value||'').trim()})});
   $('campCard').style.display='block'; $('campBar').style.width='0%';
   pollJob(job.id);
 }
@@ -767,8 +965,14 @@ function fillCampaigns(){
   STATE.campaigns.forEach(c=>{
     const row=el('div','camp');
     const left=el('div');
+    const shown=(c.targets||[]).filter(t=>t.address);
+    const host=($('host').value||'').trim();
+    const lines=shown.map(t=>{
+      const addr=host && t.port ? host+':'+t.port : t.address;
+      return t.label+' <code>'+addr+'</code>';
+    }).join(' · ');
     left.innerHTML='<b>'+c.name+'</b> <span class="muted">'+c.runs+' runs</span><br><span class="muted">'+
-      (c.comment||'')+'</span>';
+      (c.comment||'')+'</span>'+(lines?'<div class="targets">'+lines+'</div>':'');
     const b=el('button','primary',T[LANG].start); b.onclick=()=>startCampaign(c.file);
     row.appendChild(left); row.appendChild(b); box.appendChild(row);
   });
@@ -833,7 +1037,15 @@ async function boot(){
   $('ver').textContent='v'+STATE.version; $('runsdir').textContent=STATE.runs_dir;
   applyLang(); fillSelects(); fillCampaigns();
   dirCheckboxes($('dirPicks'),'d-'); dirCheckboxes($('repPicks'),'r-');
-  $('go').onclick=startRun; $('loadRecs').onclick=refreshRecords;
+  $('go').onclick=startRun; $('inspectDs').onclick=inspectDataset; $('loadRecs').onclick=refreshRecords;
+  $('dataset_path').onchange=()=>{
+    $('dataset_format').value='auto';
+    $('dataset_delimiter').value='';
+    $('dataset_columns').value='';
+    $('dataset_rate').value='';
+    $('datasetHint').textContent=T[LANG].dsHint;
+    $('datasetPreview').style.display='none';
+  };
   $('genRep').onclick=buildReport; $('filter').oninput=refreshRecords;
   $('lang').onclick=()=>{LANG=LANG==='zh'?'en':'zh';applyLang();fillSelects();fillCampaigns();
     dirCheckboxes($('dirPicks'),'d-');dirCheckboxes($('repPicks'),'r-');};

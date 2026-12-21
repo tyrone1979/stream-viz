@@ -1,0 +1,82 @@
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lllrrrrrrl}
+\caption{Every recording replay: p95 staleness, loss, and verdict.}\label{tab:runs-recording}\\
+\toprule
+Campaign & System & Policy & Cap. & Rate & p95 ms & Loss \% & Sink & System & Verdict \\
+\midrule
+\endfirsthead
+\toprule
+Campaign & System & Policy & Cap. & Rate & p95 ms & Loss \% & Sink & System & Verdict \\
+\midrule
+\endhead
+recording & Kafka 3.7 & drop\_oldest & 8 & 200 & 14.7 & 0.0 & 0 & 0 & PASS \\
+recording & NATS JetStream & drop\_oldest & 8 & 200 & 19.5 & 0.0 & 0 & 0 & PASS \\
+recording & NATS core & drop\_oldest & 8 & 200 & 18.1 & 0.0 & 0 & 0 & PASS \\
+recording & etcd 3.4 & drop\_oldest & 8 & 200 & 17.9 & 1.9 & 23 & 0 & PASS \\
+recording & Redis 7 & drop\_oldest & 8 & 200 & 10.4 & 0.0 & 0 & 0 & PASS \\
+recording & RabbitMQ 3.12 & drop\_oldest & 8 & 200 & 16.9 & 0.0 & 0 & 0 & PASS \\
+recording & MQTT QoS 1 & drop\_oldest & 8 & 200 & 24.5 & 4.4 & 55 & 0 & PASS \\
+recording & MQTT QoS 0 & drop\_oldest & 8 & 200 & 12.0 & 0.0 & 0 & 0 & PASS \\
+recording & RocketMQ 5.5 & drop\_oldest & 8 & 200 & 12.3 & 0.0 & 0 & 0 & PASS \\
+recording & Flink 1.20 & drop\_oldest & 8 & 200 & 20.2 & 0.0 & 0 & 0 & PASS \\
+recording & Spark 3.5 & drop\_oldest & 8 & 200 & 18.5 & 0.0 & 0 & 0 & PASS \\
+recording-skab & Kafka 3.7 & drop\_oldest & 8 & 200 & 17.0 & 0.0 & 0 & 0 & PASS \\
+recording-skab & NATS JetStream & drop\_oldest & 8 & 200 & 12.4 & 0.0 & 0 & 0 & PASS \\
+recording-skab & NATS core & drop\_oldest & 8 & 200 & 16.3 & 0.0 & 0 & 0 & PASS \\
+recording-skab & etcd 3.4 & drop\_oldest & 8 & 200 & 15.1 & 1.9 & 24 & 0 & PASS \\
+recording-skab & Redis 7 & drop\_oldest & 8 & 200 & 12.6 & 0.0 & 0 & 0 & PASS \\
+recording-skab & RabbitMQ 3.12 & drop\_oldest & 8 & 200 & 14.6 & 0.0 & 0 & 0 & PASS \\
+recording-skab & MQTT QoS 1 & drop\_oldest & 8 & 200 & 24.5 & 4.8 & 59 & 0 & PASS \\
+recording-skab & MQTT QoS 0 & drop\_oldest & 8 & 200 & 11.1 & 0.0 & 0 & 0 & PASS \\
+recording-skab & RocketMQ 5.5 & drop\_oldest & 8 & 200 & 13.0 & 0.0 & 0 & 0 & PASS \\
+recording-skab & Flink 1.20 & drop\_oldest & 8 & 200 & 14.5 & 0.0 & 0 & 0 & PASS \\
+recording-skab & Spark 3.5 & drop\_oldest & 8 & 200 & 22.1 & 0.0 & 0 & 0 & PASS \\
+recording-overload & Kafka 3.7 & block & 8 & 800 & 3794.8 & 0.0 & 0 & 0 & PASS \\
+recording-overload & Kafka 3.7 & block & 8 & 1600 & 10003.3 & 12.9 & 0 & 830 & PASS \\
+recording-overload & Kafka 3.7 & capped & 8 & 800 & 847.7 & 37.2 & 1205 & 0 & PASS \\
+recording-overload & Kafka 3.7 & capped & 8 & 1600 & 778.6 & 68.4 & 4405 & 0 & PASS \\
+recording-overload & NATS JetStream & block & 8 & 800 & 254.2 & 0.0 & 0 & 0 & PASS \\
+recording-overload & NATS JetStream & block & 8 & 1600 & 176.1 & 0.0 & 0 & 0 & PASS \\
+recording-overload & NATS JetStream & capped & 8 & 800 & 846.0 & 37.2 & 1206 & 0 & PASS \\
+recording-overload & NATS JetStream & capped & 8 & 1600 & 778.8 & 68.4 & 4404 & 0 & PASS \\
+recording-overload & NATS core & block & 8 & 800 & 19.4 & 0.0 & 0 & 0 & PASS \\
+recording-overload & NATS core & block & 8 & 1600 & 19.4 & 0.0 & 0 & 0 & PASS \\
+recording-overload & NATS core & capped & 8 & 800 & 846.1 & 37.2 & 1206 & 0 & PASS \\
+recording-overload & NATS core & capped & 8 & 1600 & 778.5 & 68.4 & 4405 & 0 & PASS \\
+recording-overload & etcd 3.4 & block & 8 & 800 & 2843.8 & 0.0 & 0 & 0 & PASS \\
+recording-overload & etcd 3.4 & block & 8 & 1600 & 3621.3 & 0.0 & 0 & 0 & PASS \\
+recording-overload & etcd 3.4 & capped & 8 & 800 & 861.7 & 25.4 & 823 & 0 & PASS \\
+recording-overload & etcd 3.4 & capped & 8 & 1600 & 865.6 & 26.5 & 979 & 0 & PASS \\
+recording-overload & Redis 7 & block & 8 & 800 & 3797.2 & 0.0 & 0 & 0 & PASS \\
+recording-overload & Redis 7 & block & 8 & 1600 & 11411.8 & 0.0 & 0 & 0 & PASS \\
+recording-overload & Redis 7 & capped & 8 & 800 & 845.4 & 37.3 & 1207 & 0 & PASS \\
+recording-overload & Redis 7 & capped & 8 & 1600 & 778.3 & 68.4 & 4405 & 0 & PASS \\
+recording-overload & RabbitMQ 3.12 & block & 8 & 800 & 3796.6 & 0.0 & 0 & 0 & PASS \\
+recording-overload & RabbitMQ 3.12 & block & 8 & 1600 & 11410.0 & 0.0 & 0 & 0 & PASS \\
+recording-overload & RabbitMQ 3.12 & capped & 8 & 800 & 846.1 & 37.2 & 1206 & 0 & PASS \\
+recording-overload & RabbitMQ 3.12 & capped & 8 & 1600 & 778.5 & 68.4 & 4404 & 0 & PASS \\
+recording-overload & MQTT QoS 1 & block & 8 & 800 & 3817.2 & 0.0 & 0 & 0 & PASS \\
+recording-overload & MQTT QoS 1 & block & 8 & 1600 & 11431.2 & 0.0 & 0 & 0 & PASS \\
+recording-overload & MQTT QoS 1 & capped & 8 & 800 & 865.0 & 37.3 & 1208 & 0 & PASS \\
+recording-overload & MQTT QoS 1 & capped & 8 & 1600 & 816.3 & 68.3 & 4399 & 0 & PASS \\
+recording-overload & MQTT QoS 0 & block & 8 & 800 & 3797.3 & 0.0 & 0 & 0 & PASS \\
+recording-overload & MQTT QoS 0 & block & 8 & 1600 & 11411.0 & 0.0 & 0 & 0 & PASS \\
+recording-overload & MQTT QoS 0 & capped & 8 & 800 & 846.9 & 37.2 & 1206 & 0 & PASS \\
+recording-overload & MQTT QoS 0 & capped & 8 & 1600 & 778.7 & 68.4 & 4405 & 0 & PASS \\
+recording-overload & RocketMQ 5.5 & block & 8 & 800 & 3796.8 & 0.0 & 0 & 0 & PASS \\
+recording-overload & RocketMQ 5.5 & block & 8 & 1600 & 9989.0 & 12.9 & 8 & 822 & FAIL \\
+recording-overload & RocketMQ 5.5 & capped & 8 & 800 & 849.3 & 37.2 & 1204 & 0 & FAIL \\
+recording-overload & RocketMQ 5.5 & capped & 8 & 1600 & 794.2 & 68.4 & 4402 & 0 & FAIL \\
+recording-overload & Flink 1.20 & block & 8 & 800 & 3796.8 & 0.0 & 0 & 0 & PASS \\
+recording-overload & Flink 1.20 & block & 8 & 1600 & 10003.8 & 12.9 & 0 & 830 & PASS \\
+recording-overload & Flink 1.20 & capped & 8 & 800 & 849.0 & 37.2 & 1204 & 0 & PASS \\
+recording-overload & Flink 1.20 & capped & 8 & 1600 & 787.6 & 68.4 & 4403 & 0 & PASS \\
+recording-overload & Spark 3.5 & block & 8 & 800 & 3794.7 & 0.0 & 0 & 0 & PASS \\
+recording-overload & Spark 3.5 & block & 8 & 1600 & 10000.5 & 12.9 & 0 & 829 & PASS \\
+recording-overload & Spark 3.5 & capped & 8 & 800 & 849.1 & 37.2 & 1204 & 0 & PASS \\
+recording-overload & Spark 3.5 & capped & 8 & 1600 & 796.3 & 68.3 & 4399 & 0 & PASS \\
+\bottomrule
+\end{longtable}
+\endgroup

@@ -35,6 +35,14 @@ You need an address the probe can reach:
 | Redis | `server:6379` | uses a Stream, one key per run |
 | etcd | `server:2379` | gRPC watch, needs the v3 API |
 
+To replay a recording instead of a synthetic payload, name the file. The format
+is recognised from the file, and `svprobe inspect` prints the layout:
+
+```bash
+svprobe inspect path/to/100.hea
+svprobe run --sut loopback --dataset path/to/100.hea --rate 200 --duration 4
+```
+
 ```bash
 svprobe run --sut nats --address 10.0.0.5:4222 \
             --rate 400 --duration 8 --capacity 8 --policy drop_oldest
@@ -121,8 +129,8 @@ Open `http://127.0.0.1:8765/`. The page has four tabs:
 
 | tab | what it does |
 |---|---|
-| 单次运行 | the same fields as `svprobe run`; shows the verdict, every check with its limit, and the raw record |
-| 战役 | lists `campaigns/*.json`, shows how many runs each will expand to, starts one, shows per-run progress |
+| 单次运行 | the same fields as `svprobe run`, plus the test host IP and port; shows the verdict, every check with its limit, and the raw record |
+| 战役 | lists `campaigns/*.json` with each system's address, shows how many runs each will expand to, starts one against the host IP on the page, shows per-run progress |
 | 记录 | every run record on disk, filterable; click a row for the record |
 | 报告 | tick the run directories, rebuild the report in the page, download the Markdown |
 

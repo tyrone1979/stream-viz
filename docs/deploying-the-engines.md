@@ -19,7 +19,7 @@ to it.
 
 | engine | `--sut` | job | topics (default) | how it moves a frame |
 |---|---|---|---|---|
-| Spark Structured Streaming | `spark` | `scripts/engines/spark_pipeline.py` | `svprobe.spark.in` → `svprobe.spark.out` | one column, `select(value)`, micro-batch every 200 ms |
+| Spark Structured Streaming | `spark` | `scripts/engines/spark_pipeline.py` | `svprobe.spark.in` → `svprobe.spark.out` | one column, `select(value)`, continuous mode |
 | Flink (Table API) | `flink` | `scripts/engines/flink_job.py` | `svprobe.flink.in` → `svprobe.flink.out` | `INSERT INTO dst SELECT value FROM src`, record at a time |
 
 Both jobs do nothing to the payload: the probe's frame goes in one side and out the
@@ -53,7 +53,11 @@ runs both jobs and the probe; only one of them is under load at a time.
 ## 3. Starting
 
 ```bash
-# Spark: 8 GB of JVM for a local[2] job is plenty; driver memory is set in the script
+# Spark: local[3] and a 3g driver on the 4 vCPU / 15 GB probe host.
+# One core stays with the probe. The default trigger is continuous mode
+# with a 1 s checkpoint. Set SPARK_TRIGGER="200 milliseconds" for micro-batch.
+# The Kafka source uses fetch.max.wait.ms=1, so a quiet topic does not hold
+# the next record for the default 500 ms wait.
 scripts/engines/spark_job.sh start     # status | stop
 
 # Flink: the mini cluster lives inside the process
@@ -72,7 +76,7 @@ s, and a run is 8 s, so starting a job per run would measure the job start.
 ```bash
 svprobe run --sut spark --address 10.0.0.5:19092 --rate 200 --duration 6 \
             --capacity 8 --policy drop_oldest \
-            --sla-p95-ms 300 --sla-p99-ms 500 --recovery-budget 5
+            --sla-p95-ms 50 --sla-p99-ms 200 --recovery-budget 2
 ```
 
 Two things differ from a broker run:
@@ -85,20 +89,11 @@ Two things differ from a broker run:
 ## 5. The budget is part of the claim
 
 A broker answers in single-digit milliseconds because it moves bytes and returns. An
-engine also schedules: Spark's floor is its trigger interval, so a 200 ms trigger
-cannot produce a 50 ms p95, and judging it against a broker's budget says nothing
-except that the trigger is 200 ms. Declare the budget per system:
-
-```json
-{"name": "spark", "label": "spark", "address": "10.0.0.5:19092",
- "sla": {"p95_staleness_ms": 300.0, "p99_latency_ms": 500.0, "recovery_budget_s": 5.0}}
-```
-
-Measured on the same 200 ms trigger, same offered rate: Flink p95 14–21 ms (it meets
-the broker's budget), Spark p95 204–225 ms with 71–73 % of the frames discarded by a
-buffer of eight under the discarding policies — the same engine discards nothing with
-the capped policy. Both numbers are real; only the pair tells you what an operator
-would see.
+engine also schedules. The campaign job runs Spark in continuous mode, which moves
+records without waiting for a micro-batch boundary, and it meets the same 50 ms
+budget a broker uses. A 200 ms micro-batch is still available through
+`SPARK_TRIGGER`. At 200 samples/s that trigger delivers about 40 frames at once,
+and a buffer of eight cannot hold the burst.
 
 ## 6. What bites
 

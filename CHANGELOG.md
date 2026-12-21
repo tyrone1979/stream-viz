@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.0 — 2026-12-21
+
+A run can replay a real recording. The format is recognised from the file, the
+web UI can inspect and override that layout, and the probe still writes the
+sequence number, the channel and the produce time.
+
+### Recordings
+
+* `svprobe inspect` and the dataset card on the local page recognise delimited
+  text, JSON, JSON Lines, NumPy, WFDB and EDF. HDF5, MATLAB and miniSEED are
+  recognised from their headers and read when `streamviz-probe[datasets]` is
+  installed.
+* Channel names and indices are both accepted as overrides, including the names
+  the recogniser itself fills in. Changing the recording path clears the previous
+  format and column overrides.
+* Campaign files may set `dataset_path`, `dataset_format` and `dataset_options`
+  under `load`.
+
+### Measurement
+
+* Spark Structured Streaming runs in continuous mode with a 1 ms Kafka fetch
+  wait, and both engines use the broker budget of 50 ms. Spark's Kafka sink
+  remains at-least-once.
+
 ## 0.2.0 — 2026-12-18
 
 Brokers and stream engines: the adapter set grows from five systems to nine

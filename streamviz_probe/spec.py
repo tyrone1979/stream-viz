@@ -33,6 +33,11 @@ class LoadSpec:
     tail_rate: float = 20.0
     payload_bytes: int = 32
     seed: int = 11
+    # A real recording fills the payload.  The probe still stamps sequence,
+    # channel and produce time.  ``dataset_format`` ``auto`` recognises the file.
+    dataset_path: str = ""
+    dataset_format: str = "auto"
+    dataset_options: dict = field(default_factory=dict)
 
     def rate_at(self, t: float) -> float:
         """Instantaneous offered rate at elapsed time ``t`` seconds.

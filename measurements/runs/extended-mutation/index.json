@@ -51,8 +51,8 @@
     "mutant": "silent_drop",
     "status": "ok",
     "verdict": "FAIL",
-    "p95_staleness_ms": 207.29,
-    "loss_rate": 0.780629,
+    "p95_staleness_ms": 23.69,
+    "loss_rate": 0.235407,
     "system_loss": 31
   },
   {

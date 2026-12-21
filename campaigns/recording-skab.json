@@ -1,0 +1,37 @@
+{
+  "name": "recording-skab",
+  "comment": "Replay the SKAB valve-1 recording through every configuration at half the fold rate. Sensor columns only; the datetime, anomaly and changepoint columns are not sent. The offered rate stays 200 samples/s.",
+  "sla": {"p95_staleness_ms": 50.0, "p99_latency_ms": 200.0, "recovery_budget_s": 2.0},
+  "enforce_sla": true,
+  "load": {
+    "dataset_path": "/opt/svprobe/recordings/skab-valve1-1.csv",
+    "dataset_format": "delimited",
+    "dataset_options": {
+      "delimiter": ";",
+      "columns": "Accelerometer1RMS,Accelerometer2RMS,Current,Pressure,Temperature,Thermocouple,Voltage,Volume Flow RateRMS"
+    }
+  },
+  "suts": [
+    {"name": "kafka", "label": "kafka", "address": "172.17.19.239:19092"},
+    {"name": "nats", "label": "nats-js", "address": "172.17.19.239:4222"},
+    {"name": "nats", "label": "nats-core", "address": "172.17.19.239:4222", "options": {"core": true}, "expect_no_system_loss": false},
+    {"name": "etcd", "label": "etcd", "address": "172.17.19.239:2379"},
+    {"name": "redis", "label": "redis", "address": "172.17.19.239:6379"},
+    {"name": "amqp", "label": "amqp", "address": "172.17.19.239:5672"},
+    {"name": "mqtt", "label": "mqtt-qos1", "address": "172.17.19.239:1883", "options": {"qos": 1}},
+    {"name": "mqtt", "label": "mqtt-qos0", "address": "172.17.19.239:1883", "options": {"qos": 0}, "expect_no_system_loss": false},
+    {"name": "rocketmq", "label": "rocketmq", "address": "172.17.19.239:9876"},
+    {"name": "flink", "label": "flink", "address": "172.17.19.239:19092", "options": {"prime_budget_s": 120}},
+    {"name": "spark", "label": "spark", "address": "172.17.19.239:19092",
+     "options": {"prime_budget_s": 120}}
+  ],
+  "matrix": {
+    "policies": ["drop_oldest"],
+    "capacities": [8],
+    "rates": [200],
+    "repeats": 1,
+    "duration_s": 6,
+    "channels": 8,
+    "tick_s": 0.020
+  }
+}

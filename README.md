@@ -157,8 +157,8 @@ svprobe report   --runs runs/contract --out report/
 rate, characterising where the loss lands) and `mutation.json` (planted faults, to
 measure what the checks detect), plus `extended*.json` — the same three shapes over
 the brokers and engines added later (AMQP, MQTT at two QoS levels, RocketMQ, Spark,
-Flink). A system entry may declare its own `sla`, which is how a micro-batch engine
-gets a latency budget its trigger interval actually meets.
+Flink). A system entry may declare its own `sla` when the deployment cannot meet
+the broker budget.
 
 ## The same thing in a browser
 
@@ -198,6 +198,7 @@ you have caught it?" with a number rather than an opinion.
 * [`docs/quickstart.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/quickstart.md) — from install to a first FAIL.
 * [`docs/architecture.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/architecture.md) — the run sequence and the counters.
 * [`docs/checks.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/checks.md) — every check, its threshold and its blind spots.
+* [`docs/datasets.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/datasets.md) — replay a recording; the format is recognised and can be overridden.
 * [`docs/writing-an-adapter.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/writing-an-adapter.md) — about 60 lines to add a system.
 * [`docs/deploying-the-engines.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/deploying-the-engines.md) — standing up the Spark and Flink jobs and what breaks.
 
@@ -224,4 +225,4 @@ See [`CITATION.cff`](https://github.com/tyrone1979/stream-viz/blob/main/CITATION
 ## Status
 
 Research software: the measurement model and the checks are stable, the adapter set
-covers brokers, log stores and stream engines. Version `0.2.0`.
+covers brokers, log stores and stream engines. Version `0.3.0`.

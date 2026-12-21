@@ -1,0 +1,33 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Checks that fired on each planted fault.}
+\label{tab:detection}
+\begin{tabular}{ll}
+\toprule
+Planted fault & checks that fired (count) \\
+\midrule
+amqp-silent\_drop & no\_system\_loss (1) \\
+flink-reorder & latency\_sla (1), ordering (1) \\
+loopback-delay & freshness\_sla (1), latency\_sla (1), recovery (1) \\
+loopback-duplicate & ordering (1) \\
+loopback-outage & no\_system\_loss (1) \\
+loopback-reorder & latency\_sla (1), ordering (1) \\
+loopback-silent\_drop & no\_system\_loss (1) \\
+loopback-stale\_view & view\_consistency (1) \\
+mqtt-duplicate & ordering (1) \\
+redis-delay & freshness\_sla (1), latency\_sla (1), recovery (1) \\
+redis-duplicate & ordering (1) \\
+redis-outage & no\_system\_loss (1) \\
+redis-reorder & latency\_sla (1), ordering (1) \\
+redis-silent\_drop & no\_system\_loss (1) \\
+redis-stale\_view & view\_consistency (1) \\
+rocketmq-delay & freshness\_sla (1), latency\_sla (1), recovery (1) \\
+spark-silent\_drop & no\_system\_loss (1) \\
+\midrule
+\multicolumn{2}{l}{Specificity: 366 of 370 unmutated runs stayed green (1.1\% false alarms).} \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize Each fault was planted once and detected once. A run counts as detected when at least one deciding check fails. The count is the number of firing occurrences on that run.}
+\end{table}
