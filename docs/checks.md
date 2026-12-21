@@ -1,6 +1,6 @@
 # Checks
 
-Eight checks, three kinds: one identity, four contract assertions, three
+Nine checks, three kinds: one identity, five contract assertions, three
 liveness/consistency assertions. A check is either **deciding** (it can fail the
 run) or **advisory** (it is reported and plotted, but does not decide).
 
@@ -72,6 +72,20 @@ Measured after the main load ends and during the low-rate tail, so that "the vie
 came back" is an observation rather than an inference. If no fold at all happens
 after the load ends, the last fold before it decides: a view that was already
 inside budget counts as recovered at 0 s.
+
+## `view_freeze` — deciding or advisory
+
+*Observed:* longest interval of the load window, in seconds, without a non-empty
+fold, counting the start and the end of the window. *Limit:* `sla_max_freeze_s`
+(default 1.0).
+
+Staleness is scored on the folds that happen. A partition that stops delivery
+leaves the last sample on screen; when the connection returns, the view resumes
+with fresh samples and its p95 staleness stays low. The freeze is the measure of
+that pause. Set the limit above a few inter-arrival times of the offered rate: at
+200 samples/s a healthy view updates every 20 ms. Stored records can be scored
+against it with `svprobe rescore --runs DIR`, which re-applies the current checks
+without touching the measurements (`--write` saves the result).
 
 ## `view_consistency` — deciding
 

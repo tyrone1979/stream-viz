@@ -25,7 +25,8 @@ import json
 
 from .spec import LoadSpec, RunSpec, SinkSpec
 
-DEFAULT_SLA = {"p95_staleness_ms": 50.0, "p99_latency_ms": 200.0, "recovery_budget_s": 2.0}
+DEFAULT_SLA = {"p95_staleness_ms": 50.0, "p99_latency_ms": 200.0, "recovery_budget_s": 2.0,
+               "max_freeze_s": 1.0}
 
 
 def load(path: str) -> dict:
@@ -79,6 +80,7 @@ def build_specs(cfg: dict, overrides: dict | None = None) -> list[RunSpec]:
                 sla_p95_staleness_ms=float(sut_sla["p95_staleness_ms"]),
                 sla_p99_latency_ms=sut_sla["p99_latency_ms"],
                 recovery_budget_s=sut_sla["recovery_budget_s"],
+                sla_max_freeze_s=float(sut_sla["max_freeze_s"]),
                 enforce_sla=bool(sut.get("enforce_sla", cfg.get("enforce_sla", True))),
                 expect_no_system_loss=bool(sut.get("expect_no_system_loss", True)),
                 mutant=sut.get("mutant", ""),
@@ -102,6 +104,7 @@ def _spec_from_dict(run: dict, sla: dict, overrides: dict) -> RunSpec:
         sla_p95_staleness_ms=float(run.get("sla_p95_staleness_ms", sla["p95_staleness_ms"])),
         sla_p99_latency_ms=float(run.get("sla_p99_latency_ms", sla["p99_latency_ms"])),
         recovery_budget_s=float(run.get("recovery_budget_s", sla["recovery_budget_s"])),
+        sla_max_freeze_s=float(run.get("sla_max_freeze_s", sla["max_freeze_s"])),
         enforce_sla=bool(run.get("enforce_sla", True)),
         expect_no_system_loss=bool(run.get("expect_no_system_loss", True)),
         mutant=run.get("mutant", ""),

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.1 — 2026-12-21
+
+A view that stops updating fails the contract.
+
+### Checks
+
+* `view_freeze` reports the longest interval of the load window without a view
+  update, window edges included, and fails it against `sla_max_freeze_s`
+  (`--sla-max-freeze`, `max_freeze_s` in a campaign's `sla`, a field on the local
+  page; default 1 s). Like the other latency checks it is advisory under
+  `--no-sla`. Staleness is scored on the folds that happen, so a partition that
+  froze the view and then healed used to pass.
+* `svprobe rescore --runs DIR [--write]` re-applies the current checks to stored
+  records without touching the measurements.
+
+### Records
+
+* Every record in `measurements/runs/` carries the new check. Six runs change
+  verdict, all 3 s partitions of NATS core and Redis, which now fail on
+  `view_freeze`; no other verdict moves.
+
 ## 0.4.0 — 2026-12-21
 
 The fold rate and the queue depth can be set apart.

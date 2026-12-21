@@ -104,10 +104,10 @@ not the system.
 Thresholds are arguments, not constants:
 
 ```bash
-svprobe run ... --sla-p95-ms 20 --sla-p99-ms 80 --recovery-budget 1.0
+svprobe run ... --sla-p95-ms 20 --sla-p99-ms 80 --recovery-budget 1.0 --sla-max-freeze 0.5
 ```
 
-`--no-sla` turns the three latency checks into advisory ones: they are still
+`--no-sla` turns the four latency checks into advisory ones: they are still
 measured and printed, but they no longer decide the verdict. Use it when you are
 characterising a system rather than judging it.
 

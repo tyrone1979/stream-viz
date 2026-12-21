@@ -213,6 +213,7 @@ def _spec_from_payload(p: dict) -> RunSpec:
         sla_p95_staleness_ms=float(p.get("sla_p95_staleness_ms", 50)),
         sla_p99_latency_ms=float(p.get("sla_p99_latency_ms", 200)),
         recovery_budget_s=float(p.get("recovery_budget_s", 2.0)),
+        sla_max_freeze_s=float(p.get("sla_max_freeze_s", 1.0)),
         enforce_sla=bool(p.get("enforce_sla", True)),
         expect_no_system_loss=bool(p.get("expect_no_system_loss", True)),
         label=p.get("label", ""),
@@ -680,6 +681,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
       <div><label data-t="p95">陈旧度预算 p95 ms</label><input id="sla_p95_staleness_ms" type="number" value="50"></div>
       <div><label data-t="p99">投递延迟预算 p99 ms</label><input id="sla_p99_latency_ms" type="number" value="200"></div>
       <div><label data-t="rec">恢复预算 s</label><input id="recovery_budget_s" type="number" value="2" step="0.5"></div>
+      <div><label data-t="frz">视图冻结上限 s</label><input id="sla_max_freeze_s" type="number" value="1" step="0.5"></div>
     </div>
     <div style="margin-top:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
       <label class="pick"><input type="checkbox" id="enforce_sla" checked><span data-t="enf">延迟类判据参与判定</span></label>
@@ -748,7 +750,7 @@ const T = {
   sut:'被测系统',addr:'连接地址 host:port',label:'标签（可选）',
   rate:'投放速率 samples/s',dur:'主负载时长 s',cap:'视图缓冲容量',pol:'缓冲策略',
   tick:'折叠周期 s',mut:'植入故障',p95:'陈旧度预算 p95 ms',p99:'投递延迟预算 p99 ms',
-  rec:'恢复预算 s',enf:'延迟类判据参与判定',nsl:'要求系统不丢帧（at-most-once 系统请取消）',
+  rec:'恢复预算 s',frz:'视图冻结上限 s',enf:'延迟类判据参与判定',nsl:'要求系统不丢帧（at-most-once 系统请取消）',
   burst:'突发负载（3× / 0.9s of 3s）',go:'开始运行',result:'结果',
   campaign:'战役（campaigns）',campIntro:'战役文件是 runs 的矩阵：系统 × 策略 × 容量 × 速率 × 重复次数。',
   progress:'进度',records:'记录',load:'读取记录',report:'报告',
@@ -768,7 +770,7 @@ const T = {
   sut:'system under test',addr:'connect address host:port',label:'label (optional)',
   rate:'offered rate, samples/s',dur:'main duration, s',cap:'view buffer capacity',pol:'buffer policy',
   tick:'fold period, s',mut:'planted fault',p95:'staleness budget p95, ms',p99:'delivery latency p99, ms',
-  rec:'recovery budget, s',enf:'latency checks decide the verdict',
+  rec:'recovery budget, s',frz:'longest view freeze, s',enf:'latency checks decide the verdict',
   nsl:'require no frame lost by the system (uncheck for at-most-once)',
   burst:'bursty load (3x for 0.9s of every 3s)',go:'run it',result:'result',
   campaign:'campaigns',campIntro:'A campaign file is a matrix of runs: system x policy x capacity x rate x repeat.',
@@ -877,6 +879,7 @@ async function startRun(){
     sla_p95_staleness_ms:+$('sla_p95_staleness_ms').value,
     sla_p99_latency_ms:+$('sla_p99_latency_ms').value,
     recovery_budget_s:+$('recovery_budget_s').value,
+    sla_max_freeze_s:+$('sla_max_freeze_s').value,
     enforce_sla:$('enforce_sla').checked,
     expect_no_system_loss:$('expect_no_system_loss').checked,
     burst_factor:$('burst').checked?3:1,
