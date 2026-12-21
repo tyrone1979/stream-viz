@@ -1,5 +1,0 @@
-A black-box probe measures loss and view age on a live streaming path.
-A conservation identity splits consumer discards from undelivered frames.
-Eleven configurations pass one declared contract at half the fold rate.
-Past the fold rate, drop-oldest discards about three quarters of frames.
-Seventeen planted faults were each caught by the check that owns them.

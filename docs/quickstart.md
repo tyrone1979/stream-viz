@@ -11,6 +11,7 @@ pip install "streamviz-probe[all]"
 `[all]` pulls the client libraries for every bundled adapter, plus matplotlib and
 numpy for the report. If you only need one system, install just its extra
 (`[kafka]`, `[nats]`, `[redis]`, `[etcd]`, `[amqp]`, `[mqtt]`, `[rocketmq]`).
+HDF5, MATLAB and miniSEED recordings need `[datasets]`.
 The RocketMQ client has no Windows wheel; on Windows install that extra only on
 Linux or macOS.
 
@@ -36,11 +37,14 @@ You need an address the probe can reach:
 | etcd | `server:2379` | gRPC watch, needs the v3 API |
 
 To replay a recording instead of a synthetic payload, name the file. The format
-is recognised from the file, and `svprobe inspect` prints the layout:
+is recognised from the file, and `svprobe inspect` prints the layout. Channel
+names and indices are both accepted as overrides:
 
 ```bash
-svprobe inspect path/to/100.hea
-svprobe run --sut loopback --dataset path/to/100.hea --rate 200 --duration 4
+svprobe inspect measurements/recordings/100.hea
+svprobe run --sut loopback --dataset measurements/recordings/100.hea --rate 200 --duration 4
+svprobe run --sut loopback --dataset measurements/recordings/skab-valve1-1.csv \
+            --dataset-option columns=Accelerometer1RMS,Current --rate 200 --duration 4
 ```
 
 ```bash
@@ -127,12 +131,14 @@ svprobe serve --runs runs --campaigns campaigns --port 8765
 
 Open `http://127.0.0.1:8765/`. The page has four tabs:
 
+The page opens in Chinese. **EN** switches the labels to English.
+
 | tab | what it does |
 |---|---|
-| 单次运行 | the same fields as `svprobe run`, plus the test host IP and port; shows the verdict, every check with its limit, and the raw record |
-| 战役 | lists `campaigns/*.json` with each system's address, shows how many runs each will expand to, starts one against the host IP on the page, shows per-run progress |
-| 记录 | every run record on disk, filterable; click a row for the record |
-| 报告 | tick the run directories, rebuild the report in the page, download the Markdown |
+| single run | the same fields as `svprobe run`, plus the test host IP and port and an optional recording; **Inspect** fills the recognised layout; shows the verdict, every check with its limit, and the raw record |
+| campaigns | lists `campaigns/*.json` with each system's address, shows how many runs each will expand to, starts one against the host IP on the page, shows per-run progress |
+| records | every run record on disk, filterable; click a row for the record |
+| report | tick the run directories, rebuild the report in the page, download the Markdown |
 
 The UI is `http.server` from the standard library plus one HTML string — no
 framework, no build step, nothing to install. Runs started from the page are

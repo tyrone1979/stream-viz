@@ -42,30 +42,31 @@ The repository *is* the tool: the package sits at the top level, and everything 
 is not needed to run it is in its own directory.
 
 ```
-streamviz_probe/     the package (adapters, sink, checks, report, web UI)
-campaigns/           run matrices: contract, overload, mutation, extended*
-docs/                quickstart, architecture, checks, adapters, engine deployment
-tests/               the unit tests (no external service needed)
-scripts/             the Spark/Flink engine jobs, SUT start/stop, server-side SUT start/stop
-report/              the generated report and its figures
-measurements/runs/   every record the evaluation produced, as plain JSON
-paper/probe/         the manuscript and the tables built from those records
-dist/                the release archive
+streamviz_probe/          the package (adapters, sink, checks, report, web UI)
+campaigns/                run matrices: contract, overload, mutation, extended*, recording*
+docs/                     quickstart, architecture, checks, datasets, adapters, engines
+tests/                    the unit tests (no external service needed)
+scripts/                  the Spark/Flink engine jobs and SUT start/stop
+report/                   the generated report and its figures
+measurements/recordings/  the MIT-BIH and SKAB files used by the recording campaigns
+measurements/runs/        every record the evaluation produced, as plain JSON
 ```
 
 Nothing under `measurements/` is read at run time: it is the evidence, and the report
-and the manuscript tables are rebuilt from it without touching a system.
+is rebuilt from it without touching a system.
 
 ## Install
 
 ```bash
-pip install streamviz-probe            # core, no third-party dependencies
-pip install "streamviz-probe[all]"     # every adapter client, plus matplotlib and numpy
-pip install "streamviz-probe[report]"  # + matplotlib, numpy, for `svprobe report`
+pip install streamviz-probe              # core, no third-party dependencies
+pip install "streamviz-probe[all]"       # every adapter client, plus matplotlib and numpy
+pip install "streamviz-probe[report]"    # + matplotlib, numpy, for `svprobe report`
+pip install "streamviz-probe[datasets]"  # HDF5, MATLAB and miniSEED recordings
 ```
 
 Python 3.10+. The core package needs nothing outside the standard library, so the
-loopback adapter and the checks run anywhere.
+loopback adapter, the checks, and the delimited / JSON / NumPy / WFDB / EDF
+readers run anywhere.
 
 ## First run, no server needed
 
@@ -82,6 +83,29 @@ Four policies against the in-process adapter, no external service:
   unbounded    PASS
 selfcheck PASS
 ```
+
+## Replay a recording
+
+A run can fill each frame with one sample from a real file. The probe still writes
+the sequence number, the channel and the produce time, so loss and staleness are
+measured the same way as on a synthetic payload. The format is recognised from the
+file; `svprobe inspect` prints the layout, and every recognised field can be
+overridden.
+
+```bash
+svprobe inspect measurements/recordings/100.hea
+svprobe run --sut loopback --dataset measurements/recordings/100.hea \
+            --rate 200 --duration 4
+svprobe inspect measurements/recordings/skab-valve1-1.csv
+svprobe run --sut loopback --dataset measurements/recordings/skab-valve1-1.csv \
+            --dataset-option columns=Accelerometer1RMS,Accelerometer2RMS,Current,Pressure \
+            --rate 200 --duration 4
+```
+
+Delimited text, JSON, JSON Lines, NumPy, WFDB and EDF are read with the standard
+library. HDF5, MATLAB and miniSEED need `streamviz-probe[datasets]`. Channel names
+and indices are both accepted. Details are in
+[`docs/datasets.md`](https://github.com/tyrone1979/stream-viz/blob/main/docs/datasets.md).
 
 ## Against a real system
 
@@ -157,8 +181,11 @@ svprobe report   --runs runs/contract --out report/
 rate, characterising where the loss lands) and `mutation.json` (planted faults, to
 measure what the checks detect), plus `extended*.json` — the same three shapes over
 the brokers and engines added later (AMQP, MQTT at two QoS levels, RocketMQ, Spark,
-Flink). A system entry may declare its own `sla` when the deployment cannot meet
-the broker budget.
+Flink). `recording.json`, `recording-skab.json` and `recording-overload.json`
+replay the files in `measurements/recordings/`. Those paths are the lab paths
+(`/opt/svprobe/recordings/`); point `dataset_path` at a local copy before running
+them here. A system entry may declare its own `sla` when the deployment cannot
+meet the broker budget.
 
 ## The same thing in a browser
 
@@ -168,9 +195,13 @@ svprobe serve --runs runs --campaigns campaigns --port 8765
 
 ![one run from the UI](https://raw.githubusercontent.com/tyrone1979/stream-viz/main/docs/ui-run.png)
 
-Four tabs: configure a single run (the fields of `svprobe run`), pick and watch a
-campaign with per-run progress, browse and filter every record on disk, and rebuild
-the report in the page from whichever run directories you tick.
+The page opens in Chinese; **EN** switches it to English. Four tabs: configure a
+single run (the fields of `svprobe run`, plus the test host and an optional
+recording), pick and watch a campaign with per-run progress, browse and filter
+every record on disk, and rebuild the report in the page from whichever run
+directories you tick. On the run tab, **Inspect** recognises the recording and
+fills the format, delimiter, columns and sample rate; changing the path clears
+those overrides.
 
 ![the report, rebuilt in the page](https://raw.githubusercontent.com/tyrone1979/stream-viz/main/docs/ui-report.png)
 
@@ -204,19 +235,21 @@ you have caught it?" with a number rather than an opinion.
 
 ## What the evaluation measured
 
-Eleven system configurations, all on hardware that is not the probe's own, in six
-campaigns (387 runs, about an hour of wall clock):
+Eleven system configurations, all on hardware that is not the probe's own. The
+synthetic campaigns are 387 runs. The recording campaigns are a separate set of
+66 runs and are not mixed into that total.
 
 | campaign | shape | what it answers |
 |---|---|---|
-| `contract` | 176 runs | does each system meet the contract it promises at half its fold rate? |
-| `overload` | 156 runs | where does the excess go when the consumer falls behind: queue, drop or age? |
-| `mutation` | 19 runs | would the checks have caught a known fault? |
-| `extended*` | the same three shapes over AMQP, MQTT, RocketMQ, Spark, Flink | does the answer survive a different transport, and a different delivery model? |
+| `contract` + `extended` | 176 runs | does each system meet the contract it promises at half its fold rate? |
+| `overload` + `extended-overload` | 192 runs | where does the excess go when the consumer falls behind: queue, drop or age? |
+| `mutation` + `extended-mutation` | 19 runs | would the checks have caught a known fault? |
+| `recording` | 11 runs | does MIT-BIH record 100 pass the same contract at half the fold rate? |
+| `recording-skab` | 11 runs | does the SKAB valve-1 recording pass that contract on eight sensor channels? |
+| `recording-overload` | 44 runs | under `block` and capped growth, where does the excess of a real recording go? |
 
 The report in [`report/report.md`](https://github.com/tyrone1979/stream-viz/blob/main/report/report.md) is generated from
-`measurements/runs/`; the manuscript uses the same records. Neither needs the
-systems to be up.
+`measurements/runs/`. It does not need the systems to be up.
 
 ## Citing
 

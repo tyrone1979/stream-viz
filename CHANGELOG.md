@@ -34,9 +34,8 @@ records in the report, 192 of them in the four-policy overload campaign).
 
 * The package now *is* the repository: `probe/` was flattened into the root, the
   earlier StreamViz dashboard study is retired (recoverable at tag
-  `archive/streamviz-1.0`), and the evaluation records, the generated report and the
-  manuscript each have one directory (`measurements/runs/`, `report/`,
-  `paper/probe/`).
+  `archive/streamviz-1.0`), and the evaluation records and the generated report
+  each have one directory (`measurements/runs/`, `report/`).
 
 ### Adapters
 
